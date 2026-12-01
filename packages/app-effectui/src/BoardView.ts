@@ -234,9 +234,9 @@ export const BoardViewNoDeps = Html.component({
 		const names = namesOf(sourcesOf(h.queries, contents));
 
 		const card = (row: Row) =>
-			h.div
+			kit
+				.card(h, { look: "board" })
 				.key(row.record.id)
-				.class(ui.card)
 				.draggable({ [CARD]: row.record.id })
 				.children(
 					kit

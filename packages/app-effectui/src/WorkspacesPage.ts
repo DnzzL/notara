@@ -164,9 +164,9 @@ export const WorkspacesPageNoDeps = Html.component({
 				onSuccess: ({ value }) =>
 					h.div.class("workspace-list").children(
 						value.map((w) =>
-							h.a
+							kit
+								.cardLink(h, { look: "workspace" })
 								.key(w.id)
-								.class("workspace-card")
 								.attr("aria-label", `${w.name} (${w.role})`)
 								.attr(
 									"href",

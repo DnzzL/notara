@@ -237,6 +237,13 @@ export const looks = {
 		auditKey:
 			"mb-2 px-2 py-1 border border-border rounded-lg text-[12px] bg-surface-2 text-text",
 	},
+	card: {
+		auth: "auth-card",
+		pdf: "block-pdf-card",
+		board:
+			"group bg-surface border border-border rounded py-2.5 px-3 cursor-pointer transition-[border-color,box-shadow,opacity] duration-[var(--t)] ease-[var(--ease)] relative hover:border-[var(--accent-glow)] hover:shadow-sm",
+		workspace: "workspace-card",
+	},
 } as const;
 
 export type Look<T extends keyof typeof looks> = keyof (typeof looks)[T];

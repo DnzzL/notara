@@ -60,7 +60,6 @@ export const ui = {
 		"text-[11px] text-text-3 mb-2.5 ml-0.5 font-bold tracking-[0.07em] uppercase flex items-center gap-1.5",
 	columnBody: (over: boolean) =>
 		`flex flex-col gap-[7px] flex-1 overflow-y-auto min-h-[40px] py-0.5 [&::-webkit-scrollbar]:w-[3px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-surface-4 [&::-webkit-scrollbar-thumb]:rounded-sm${over ? " bg-[var(--accent-dim)] rounded outline-2 outline-dashed outline-border-mid -outline-offset-2" : ""}`,
-	card: `group bg-surface border border-border rounded py-2.5 px-3 cursor-pointer transition-[border-color,box-shadow,opacity] ${T} relative hover:border-[var(--accent-glow)] hover:shadow-sm`,
 	cardTitle: "text-[13.5px] font-medium text-text block leading-[1.45] pl-5",
 	cardProp: "flex items-baseline gap-[5px] text-[12px]",
 	cardPropName: "font-medium text-text-3 shrink-0",

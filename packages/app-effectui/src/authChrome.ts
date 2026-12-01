@@ -1,5 +1,6 @@
 import type { View } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
+import * as kit from "./ui/index.ts";
 
 export const square = <M>(
 	h: Html.H<M>,
@@ -46,7 +47,7 @@ export const authCard = <M, R, const B extends View.Children<M, R>>(
 ) =>
 	h.main
 		.class("auth-page")
-		.children(h.div.class("auth-card").children(brand(h), ...body));
+		.children(kit.card(h, { look: "auth" }).children(brand(h), ...body));
 
 /** Label + control, as `Field` in packages/app (`.auth-field`). */
 export const authField = <M, R>(

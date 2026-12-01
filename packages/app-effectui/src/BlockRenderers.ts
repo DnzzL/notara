@@ -108,7 +108,7 @@ export const PdfBlock = <M>(
 		return h.div.class("block-image-placeholder").children("PDF not found");
 	const fileName = data.fileName || "document.pdf";
 	return h.div.class("block-pdf").children(
-		h.div.class("block-pdf-card").children(
+		kit.card(h, { look: "pdf" }).children(
 			h.span.class("block-pdf-card-icon").children("📄"),
 			h.div
 				.class("block-pdf-card-info")
