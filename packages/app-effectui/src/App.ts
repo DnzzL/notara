@@ -18,7 +18,7 @@ import { ResetPasswordPage } from "./ResetPasswordPage.ts";
 import { AppRoute } from "./routes.ts";
 import { SessionProvider } from "./SessionProvider.ts";
 import { SettingsPage } from "./SettingsPage.ts";
-import { WorkspaceList, WorkspaceRoute } from "./Workspace.ts";
+import { WorkspaceRoute } from "./Workspace.ts";
 import { WorkspacesPage } from "./WorkspacesPage.ts";
 
 export const AppMessage = UiSchema.TaggedEnum({
@@ -199,7 +199,7 @@ export const AppNoDeps = Html.component({
 									StartedDemo: ({ slug }) => AppMessage.StartedDemo({ slug }),
 								},
 							})
-						: WorkspaceList(h, {}),
+						: WorkspacesPage(h, {}),
 			Login: () =>
 				model.session === "SignedIn"
 					? h.p.children("Redirecting…")
