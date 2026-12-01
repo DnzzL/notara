@@ -185,6 +185,23 @@ it.layer(AppTest("/w/spike/p/p1"), { buildPerTest: true })("App", (it) => {
 	);
 });
 
+// `/` and `/workspaces` once rendered two different pages: `/` was a bare
+// unstyled list. Both must be the themed workspace cards.
+it.layer(AppTest("/", true), { buildPerTest: true })(
+	"App (signed in, /)",
+	(it) => {
+		it.effect("/ shows the same themed workspace page as /workspaces", () =>
+			Effect.gen(function* () {
+				const play = yield* HtmlPlay.make(App, yield* appProps);
+				yield* TestClock.adjust("1 second");
+				yield* play
+					.expect(HtmlLocator.role("link", { name: "Spike WS (owner)" }))
+					.toHaveAttribute("class", "workspace-card");
+			}),
+		);
+	},
+);
+
 it.layer(AppTest("/w/spike/p/p1", true), { buildPerTest: true })(
 	"App (signed in)",
 	(it) => {

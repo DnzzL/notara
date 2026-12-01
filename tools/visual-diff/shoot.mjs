@@ -96,6 +96,8 @@ const ROUTES = [
 	{ name: "share-viewref", path: `/p/${seed.viewRefToken}`, auth: false },
 	{ name: "share-gallery", path: `/p/${seed.galleryToken}`, auth: false },
 	{ name: "workspaces", path: "/workspaces", auth: true },
+	{ name: "admin", path: "/admin", auth: true },
+	{ name: "admin-workspaces", path: "/admin", auth: true, act: "click((e) => /^Workspaces \\(/.test(text(e)), 'button')" },
 	{ name: "tree", path: `/${seed.slug}`, newPath: `/w/${seed.slug}`, auth: true },
 	{ name: "page", path: `/${seed.slug}?page=${seed.pageId}`, newPath: `/w/${seed.slug}/p/${seed.pageId}`, auth: true },
 	{ name: "settings", path: `/settings/${seed.slug}`, auth: true },

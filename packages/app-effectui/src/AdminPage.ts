@@ -2,6 +2,8 @@ import { Command, Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { buttonClass } from "./appUi.ts";
+import { square } from "./authChrome.ts";
 import { NotaraApi } from "./NotaraApi.ts";
 import { AdminDirectory } from "./queries.ts";
 
@@ -104,18 +106,31 @@ export const AdminPageNoDeps = Html.component({
 						.on("click", AdminMessage.SelectedTab({ tab: id }))
 						.children(`${label} (${n})`);
 				return h.div.class("admin-page").children(
-					h.header
-						.class("admin-header")
-						.children(
-							h.div
-								.class("admin-header-inner")
-								.children(
-									h.div
-										.class("admin-brand")
-										.children(h.span.children("Notara Admin")),
-									h.a.attr("href", "/").children("← Back to app"),
-								),
+					h.header.class("admin-header").children(
+						h.div.class("admin-header-inner").children(
+							h.div.class("admin-brand").children(
+								h.svg
+									.attrs({
+										width: "18",
+										height: "18",
+										viewBox: "0 0 20 20",
+										fill: "none",
+										"aria-hidden": "true",
+									})
+									.children(
+										square(h, "2", "2", "0.9"),
+										square(h, "11", "2", "0.5"),
+										square(h, "2", "11", "0.5"),
+										square(h, "11", "11", "0.25"),
+									),
+								h.span.children("Notara Admin"),
+							),
+							h.a
+								.attr("href", "/")
+								.class(`${buttonClass.secondary} no-underline`)
+								.children("← Back to app"),
 						),
+					),
 					h.div.class("admin-content").children(
 						model.error !== null &&
 							h.p
@@ -151,6 +166,7 @@ export const AdminPageNoDeps = Html.component({
 														? [
 																h.button
 																	.attr("type", "button")
+																	.class(buttonClass.danger)
 																	.attr(
 																		"aria-label",
 																		`Confirm delete ${u.email}`,
@@ -159,11 +175,13 @@ export const AdminPageNoDeps = Html.component({
 																	.children("Delete for good"),
 																h.button
 																	.attr("type", "button")
+																	.class(buttonClass.secondary)
 																	.on("click", AdminMessage.ClickedCancel())
 																	.children("Cancel"),
 															]
 														: h.button
 																.attr("type", "button")
+																.class(buttonClass.danger)
 																.attr("aria-label", `Delete ${u.email}`)
 																.on(
 																	"click",

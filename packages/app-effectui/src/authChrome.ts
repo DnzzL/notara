@@ -1,7 +1,12 @@
 import type { View } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
 
-const square = <M>(h: Html.H<M>, x: string, y: string, opacity: string) =>
+export const square = <M>(
+	h: Html.H<M>,
+	x: string,
+	y: string,
+	opacity: string,
+) =>
 	h.rect.attrs({
 		x,
 		y,
