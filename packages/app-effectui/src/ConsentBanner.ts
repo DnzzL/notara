@@ -2,6 +2,7 @@ import { Command, Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
 import { enableAnalyticsIfConsented, getConsent, setConsent } from "#consent";
+import * as kit from "./ui/index.ts";
 
 // The opt-in rule itself (nothing analytical before an explicit Accept) stays
 // in packages/app's consent.ts, reached through "#consent". This component only
@@ -92,18 +93,16 @@ export const ConsentBannerNoDeps = Html.component({
 									".",
 								),
 							h.div.class("consent-banner-actions").children(
-								h.button
-									.attr("type", "button")
-									.class("consent-btn consent-btn-secondary")
+								kit
+									.button(h, { look: "consentSecondary" })
 									.attr("aria-label", "Reject analytics cookies")
 									.on(
 										"click",
 										ConsentMessage.ChoseConsent({ decision: "rejected" }),
 									)
 									.children("Reject"),
-								h.button
-									.attr("type", "button")
-									.class("consent-btn consent-btn-primary")
+								kit
+									.button(h, { look: "consentPrimary" })
 									.attr("aria-label", "Accept analytics cookies")
 									.on(
 										"click",

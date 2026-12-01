@@ -1,6 +1,7 @@
 import { UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
+import * as kit from "./ui/index.ts";
 
 // Toasts live in one Provider mounted at the shell root; any component below
 // it pushes with `$.send(ToastProvider, ToastMessage.Pushed(...))`.
@@ -114,9 +115,8 @@ export const Toaster = Html.component({
 									t.description !== undefined &&
 										h.div.class("toast-description").children(t.description),
 								),
-							h.button
-								.class("toast-close")
-								.attr("type", "button")
+							kit
+								.button(h, { look: "toastClose" })
 								.attr("aria-label", "Dismiss")
 								.on("click", DismissMessage.ClickedDismiss({ id: t.id }))
 								.children(

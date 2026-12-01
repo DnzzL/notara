@@ -1,12 +1,9 @@
 // Class strings copied verbatim from packages/app's database components
-// (DatabaseView, db/*, ui/Badge, ui/Input, ui/Tabs, ui/MenuItem), as appUi.ts
-// does for Modal and Button: the port reuses the app's utilities, it does not
+// (DatabaseView, db/*, ui/Badge, ui/Input, ui/Tabs, ui/MenuItem), as ui/ does for
+// Modal and Button: the port reuses the app's utilities, it does not
 // restyle. Keep in step with those files.
 
 const T = "duration-[var(--t)] ease-[var(--ease)]";
-// No `leading-none`: every variant below sets a text size, and tailwind-merge
-// drops it next to one, as packages/app's buttonClass does.
-const BUTTON = `inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] ${T} disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3`;
 
 /**
  * A column menu row (FieldComponents' menu items, divs there): a button that
@@ -18,20 +15,7 @@ const MENU_ROW = `w-full text-left bg-transparent border-none [text-transform:in
 export const ui = {
 	toolbar: "db-toolbar flex gap-1.5 mb-2.5 items-center flex-wrap py-1",
 	toolbarControls: "db-toolbar-controls contents",
-	/** ui/Button ghost sm. */
-	ghost: `${BUTTON} text-text-3 hover:text-text py-[5px] px-[11px] text-[12.5px]`,
-	/** The view switcher's trigger: ghost, in ink. */
-	ghostInk: `${BUTTON} hover:text-text py-[5px] px-[11px] text-[12.5px] text-text`,
-	/** ui/IconButton ghost sm. */
-	iconButton: `${BUTTON} text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-sm`,
-	menu: "z-[200] absolute top-[calc(100%+4px)] left-0 bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-lg)] min-w-[200px] py-1",
-	menuItem: (active: boolean) =>
-		`flex items-center gap-2 w-full text-left cursor-pointer bg-transparent border-none [font-family:var(--font-ui)] rounded transition-[background,color] ${T} disabled:opacity-50 disabled:cursor-not-allowed pointer-coarse:min-h-11 px-2.5 py-[7px] text-[13px] rounded-none data-[active]:bg-surface-3 ${active ? "bg-accent-dim text-accent-2 font-medium" : "text-text-2 hover:bg-surface-3 hover:text-text"}`,
 	tabList: "inline-flex bg-sb border border-border rounded p-0.5 gap-0",
-	tab: (active: boolean) =>
-		`border-none cursor-pointer font-medium transition-[background,color,box-shadow] ${T} whitespace-nowrap py-1 px-3 rounded-sm text-[12px] ${active ? "bg-accent text-white" : "bg-transparent text-text-3 hover:text-text-2"}`,
-	groupBySelect:
-		"border border-border rounded px-2 py-[3px] text-[13px] bg-surface text-text cursor-pointer [font-family:var(--font-ui)]",
 	chips: "flex flex-wrap gap-2 items-center",
 	chip: "flex flex-wrap gap-1 items-center bg-surface-2 rounded py-1 px-2 border border-border",
 	/** ui/Input and ui/Select. */
@@ -58,21 +42,8 @@ export const ui = {
 		"db-cell px-2 py-[3px] border-b border-border border-r border-border last:border-r-0 align-middle min-h-[32px] relative",
 	cell: `px-1.5 py-1 rounded cursor-pointer min-h-[24px] transition-[background] ${T} text-text-2 hover:bg-surface-3 hover:text-text`,
 	emptyTd: "text-text-3 text-[13px] pt-7 pb-3 px-3 text-center italic",
-	/** ui/ListButton, as the "+ New record" row. */
-	newRecord: `flex items-center gap-2 w-full text-left cursor-pointer bg-transparent border-none [font-family:var(--font-ui)] transition-[background,color] ${T} disabled:opacity-50 disabled:cursor-not-allowed pointer-coarse:min-h-11 text-text-2 hover:bg-surface-3 hover:text-text text-[13px] rounded-none border-t border-border px-3.5 py-2.5`,
 
-	/** The header's "+": ui/IconButton ghost sm (its default), at 16px. */
-	addProperty: `${BUTTON} text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px]`,
-	/** A row's "↗": ui/IconButton ghost sm (its default), at 13px, accent on hover. */
-	openRecord: `${BUTTON} text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent`,
-	/** A saved view's row action (★ ✏️ 🗑️): ui/IconButton ghost md, at 11px. */
-	viewAction: `${BUTTON} text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px]`,
 	menuRow: MENU_ROW,
-	/** The current type in the "change type" list: what tailwind-merge leaves. */
-	menuRowActive: MENU_ROW.replace("bg-transparent ", "bg-accent-dim ").replace(
-		"text-text-2 ",
-		"text-accent ",
-	),
 
 	/** ui/Badge. */
 	badge: (variant: "dot" | "outline" | "neutral") =>
@@ -88,11 +59,9 @@ export const ui = {
 		"text-[11px] text-text-3 mb-2.5 ml-0.5 font-bold tracking-[0.07em] uppercase flex items-center gap-1.5",
 	columnBody: (over: boolean) =>
 		`flex flex-col gap-[7px] flex-1 overflow-y-auto min-h-[40px] py-0.5 [&::-webkit-scrollbar]:w-[3px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-surface-4 [&::-webkit-scrollbar-thumb]:rounded-sm${over ? " bg-[var(--accent-dim)] rounded outline-2 outline-dashed outline-border-mid -outline-offset-2" : ""}`,
-	card: `group bg-surface border border-border rounded py-2.5 px-3 cursor-pointer transition-[border-color,box-shadow,opacity] ${T} relative hover:border-[var(--accent-glow)] hover:shadow-sm`,
 	cardTitle: "text-[13.5px] font-medium text-text block leading-[1.45] pl-5",
 	cardProp: "flex items-baseline gap-[5px] text-[12px]",
 	cardPropName: "font-medium text-text-3 shrink-0",
-	addCard: `w-full bg-transparent border-[1.5px] border-dashed border-border-mid rounded py-[7px] px-3 text-[13px] text-text-3 cursor-pointer transition-[border-color,color] ${T} hover:border-accent hover:text-accent`,
 
 	/** CalendarView: month stepper, grid, day cells, record chips. */
 	calendarNav: "flex items-center gap-3 mb-3",
@@ -104,12 +73,7 @@ export const ui = {
 		`border-r border-b border-border min-h-[96px] p-1.5 relative group ${inMonth ? "bg-surface" : "bg-surface-2"}`,
 	calendarDate: (today: boolean, inMonth: boolean) =>
 		`text-[12px] font-medium w-6 h-6 flex items-center justify-center rounded-full ${today ? "bg-accent text-white" : inMonth ? "text-text" : "text-text-3"}`,
-	/** ui/IconButton ghost sm at 16px, shown on cell hover. */
-	calendarAdd: `${BUTTON} text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px] opacity-0 group-hover:opacity-100`,
-	calendarChip: `w-full text-left bg-surface-3 border border-border rounded-sm px-1.5 py-0.5 text-[11.5px] text-text truncate cursor-pointer transition-[background,border-color] ${T} hover:bg-surface-4 hover:border-border-mid`,
 	calendarEmpty: "bg-surface-2 rounded p-8 text-center text-text-3 text-[14px]",
-	calendarInput:
-		"w-full border border-border rounded px-3 py-2 text-[14px] bg-surface text-text placeholder:text-text-3 outline-none focus:border-accent [font-family:var(--font-ui)]",
 } as const;
 
 /** See MENU_ROW. */

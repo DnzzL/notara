@@ -2,10 +2,10 @@ import { Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { buttonClass } from "#button-styles";
 import { WorkspacePages } from "./queries.ts";
 import { AppRoute } from "./routes.ts";
 import { WorkspaceMembers } from "./shellQueries.ts";
+import * as kit from "./ui/index.ts";
 
 // packages/app's blocks/*-block.tsx, one for one: same markup, same classes.
 
@@ -108,7 +108,7 @@ export const PdfBlock = <M>(
 		return h.div.class("block-image-placeholder").children("PDF not found");
 	const fileName = data.fileName || "document.pdf";
 	return h.div.class("block-pdf").children(
-		h.div.class("block-pdf-card").children(
+		kit.card(h, { look: "pdf" }).children(
 			h.span.class("block-pdf-card-icon").children("📄"),
 			h.div
 				.class("block-pdf-card-info")
@@ -118,9 +118,8 @@ export const PdfBlock = <M>(
 						h.span.class("block-pdf-card-size").children(formatSize(data.size)),
 				),
 			h.div.class("block-pdf-card-actions").children(
-				h.button
-					.class("block-pdf-card-btn")
-					.attr("type", "button")
+				kit
+					.button(h, { look: "pdfCardAction" })
 					.on("click", onToggle)
 					.children(preview ? "Hide preview" : "Preview"),
 				h.a
@@ -140,9 +139,6 @@ export const PdfBlock = <M>(
 };
 
 // ── Link to page ─────────────────────────────────────────────────────────────
-
-const PICKER_ROW =
-	"flex items-center gap-2 px-2 py-[7px] border-none bg-transparent cursor-pointer rounded text-[13px] text-text-2 text-left [font-family:var(--font-ui)] transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text";
 
 export const PageLinkMessage = UiSchema.TaggedEnum({
 	ChangedQuery: { value: Schema.String },
@@ -204,10 +200,8 @@ export const PageLinkBlockNoDeps = Html.component({
 					"flex flex-col w-[320px] max-w-full bg-surface border border-border-mid rounded shadow-[var(--shadow-md)] p-1.5",
 				)
 				.children(
-					h.input
-						.class(
-							"border border-border rounded-lg px-2 py-[7px] text-[13px] outline-none bg-surface-2 text-text [font-family:var(--font-ui)] focus:border-accent",
-						)
+					kit
+						.input(h, { look: "pageLinkSearch" })
 						.attr("name", "page-link-search")
 						.attr("placeholder", "Link to page…")
 						.attr("aria-label", "Link to page")
@@ -226,10 +220,9 @@ export const PageLinkBlockNoDeps = Html.component({
 										.class("p-3 text-text-3 text-[13px] text-center")
 										.children("No pages")
 								: visible.map((p) =>
-										h.button
+										kit
+											.menuItem(h, { look: "pickerRow" })
 											.key(p.id)
-											.class(PICKER_ROW)
-											.attr("type", "button")
 											.on(
 												"click",
 												PageLinkMessage.ClickedPage({ pageId: p.id }),
@@ -397,22 +390,16 @@ export const PeopleBlockNoDeps = Html.component({
 								h.span
 									.class("overflow-hidden text-ellipsis whitespace-nowrap")
 									.children(name),
-								h.button
-									.class(
-										"bg-transparent border-none cursor-pointer text-text-3 text-[14px] p-0 pl-1 leading-none opacity-0 transition-[opacity] duration-[var(--t)] ease-[var(--ease)] group-hover:opacity-100 hover:opacity-100",
-									)
-									.attr("type", "button")
+								kit
+									.button(h, { look: "chipRemove" })
 									.attr("title", "Remove")
 									.attr("aria-label", `Remove ${name}`)
 									.on("click", PeopleMessage.ClickedPerson({ userId: uid }))
 									.children("×"),
 							);
 					}),
-					h.button
-						.class(
-							"bg-transparent border-[1.5px] border-dashed border-border-mid rounded-full w-7 h-7 inline-flex items-center justify-center cursor-pointer text-text-3 text-[16px] transition-[border-color,color] duration-[var(--t)] ease-[var(--ease)] hover:border-accent hover:text-accent",
-						)
-						.attr("type", "button")
+					kit
+						.button(h, { look: "addPeople" })
 						.attr("aria-label", "Add people")
 						.on("click", PeopleMessage.ClickedOpen())
 						.children("+"),
@@ -423,10 +410,8 @@ export const PeopleBlockNoDeps = Html.component({
 						"bg-surface border border-border-mid rounded-lg p-1.5 shadow-[var(--shadow-lg)] max-h-[280px] flex flex-col",
 					)
 					.children(
-						h.input
-							.class(
-								"w-full border border-border rounded-lg px-2 py-1.5 text-[13px] outline-none bg-surface-2 text-text box-border",
-							)
+						kit
+							.input(h, { look: "peopleSearch" })
 							.attr("name", "people-search")
 							.attr("placeholder", "Search people…")
 							.attr("aria-label", "Search people")
@@ -443,12 +428,9 @@ export const PeopleBlockNoDeps = Html.component({
 										.class("px-2 py-2.5 text-text-3 text-[13px]")
 										.children("No people found")
 								: visible.map((m) =>
-										h.button
+										kit
+											.menuItem(h, { look: "peopleRow" })
 											.key(m.userId)
-											.class(
-												"flex items-center gap-2 w-full px-2 py-1.5 bg-transparent border-none rounded cursor-pointer text-left text-[13px] text-text transition-[background] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3",
-											)
-											.attr("type", "button")
 											.on(
 												"click",
 												PeopleMessage.ClickedPerson({ userId: m.userId }),
@@ -471,11 +453,8 @@ export const PeopleBlockNoDeps = Html.component({
 									),
 						),
 						ids.length > 0 &&
-							h.button
-								.class(
-									`${buttonClass({ variant: "primary", size: "sm" })} w-full mt-1`,
-								)
-								.attr("type", "button")
+							kit
+								.button(h, { look: "embedCreate" })
 								.on("click", PeopleMessage.ClickedDone())
 								.children("Done"),
 					),

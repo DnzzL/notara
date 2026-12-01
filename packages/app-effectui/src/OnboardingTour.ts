@@ -2,6 +2,7 @@ import { Command, Component, UiSchema } from "@effect/ui";
 import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { capture } from "#analytics";
+import * as kit from "./ui/index.ts";
 
 const TOUR_COMPLETED_KEY = "notara:tourCompleted";
 
@@ -159,11 +160,6 @@ const measure = (step: number) => {
 const SPOTLIGHT = 10;
 const GUTTER = 10;
 
-const BUTTON =
-	"text-[13px] font-medium px-[14px] py-[7px] rounded-md border cursor-pointer whitespace-nowrap transition-colors";
-const PRIMARY = `${BUTTON} bg-[var(--accent)] text-white border-[var(--accent)] hover:bg-[var(--accent-2)]`;
-const SECONDARY = `${BUTTON} bg-surface text-[var(--text)] border-[var(--border-mid)] hover:bg-surface-2`;
-
 /**
  * The guided tour Help starts: a dialog, four tooltips on the sidebar,
  * search, New page and the editor, then a closing dialog. Mounting starts it.
@@ -278,11 +274,8 @@ export const OnboardingTourNoDeps = Html.component({
 											"text-[15px] font-semibold text-[var(--text)] leading-tight m-0",
 										)
 										.children(step?.title ?? ""),
-									h.button
-										.class(
-											"bg-transparent border-none cursor-pointer text-[var(--text-3)] p-1 -mt-0.5 -mr-1 rounded shrink-0 flex items-center justify-center hover:text-[var(--text)] hover:bg-surface-3 transition-colors",
-										)
-										.attr("type", "button")
+									kit
+										.button(h, { look: "tourClose" })
 										.attr("aria-label", "Close tour")
 										.on("click", TourMessage.ClickedClose())
 										.children(
@@ -318,10 +311,12 @@ export const OnboardingTourNoDeps = Html.component({
 										.children(`${model.step + 1} of ${STEPS.length}`),
 									h.div.class("flex items-center gap-2").children(
 										(step?.actions ?? []).map((a) =>
-											h.button
+											kit
+												.button(h, {
+													look: "tourAction",
+													on: a.action === "prev",
+												})
 												.key(a.label)
-												.class(a.action === "prev" ? SECONDARY : PRIMARY)
-												.attr("type", "button")
 												.on(
 													"click",
 													TourMessage.ClickedAction({ action: a.action }),

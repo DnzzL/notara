@@ -4,6 +4,7 @@ import { Effect, Schema } from "effect";
 import { AuthApi } from "./AuthApi.ts";
 import { authCard, authField } from "./authChrome.ts";
 import { AppRoute } from "./routes.ts";
+import * as kit from "./ui/index.ts";
 
 export const MIN_PASSWORD = 8;
 
@@ -135,7 +136,8 @@ export const ResetPasswordPageNoDeps = Html.component({
 								h,
 								"auth-password",
 								"New password",
-								h.input
+								kit
+									.input(h)
 									.attr("id", "auth-password")
 									.attr("type", "password")
 									.attr("placeholder", "At least 8 characters")
@@ -150,7 +152,8 @@ export const ResetPasswordPageNoDeps = Html.component({
 								h,
 								"auth-confirm",
 								"Confirm password",
-								h.input
+								kit
+									.input(h)
 									.attr("id", "auth-confirm")
 									.attr("type", "password")
 									.attr("placeholder", "Repeat your password")
@@ -166,9 +169,8 @@ export const ResetPasswordPageNoDeps = Html.component({
 									.class("auth-error")
 									.attr("role", "alert")
 									.children(model.error),
-							h.button
-								.class("auth-submit")
-								.attr("type", "submit")
+							kit
+								.button(h, { look: "authSubmit", submit: true })
 								.attr("disabled", model.submitting ? "" : undefined)
 								.children(model.submitting ? "Updating..." : "Update password"),
 						),

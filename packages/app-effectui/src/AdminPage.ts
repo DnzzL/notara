@@ -2,10 +2,10 @@ import { Command, Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { buttonClass } from "./appUi.ts";
 import { square } from "./authChrome.ts";
 import { NotaraApi } from "./NotaraApi.ts";
 import { AdminDirectory } from "./queries.ts";
+import * as kit from "./ui/index.ts";
 
 export const AdminMessage = UiSchema.TaggedEnum({
 	SelectedTab: { tab: Schema.Literals(["users", "workspaces"]) },
@@ -98,11 +98,8 @@ export const AdminPageNoDeps = Html.component({
 			onSuccess: ({ value }) => {
 				const users = value.users.filter((u) => !model.deleted.includes(u.id));
 				const tab = (id: "users" | "workspaces", label: string, n: number) =>
-					h.button
-						.attr("type", "button")
-						.class(
-							model.tab === id ? "admin-tab admin-tab--active" : "admin-tab",
-						)
+					kit
+						.tab(h, { look: "adminTab", on: model.tab === id })
 						.on("click", AdminMessage.SelectedTab({ tab: id }))
 						.children(`${label} (${n})`);
 				return h.div.class("admin-page").children(
@@ -125,9 +122,9 @@ export const AdminPageNoDeps = Html.component({
 									),
 								h.span.children("Notara Admin"),
 							),
-							h.a
+							kit
+								.buttonLink(h, { variant: "secondary", size: "sm" })
 								.attr("href", "/")
-								.class(`${buttonClass.secondary} no-underline`)
 								.children("← Back to app"),
 						),
 					),
@@ -164,24 +161,24 @@ export const AdminPageNoDeps = Html.component({
 												h.td.children(
 													model.confirming === u.id
 														? [
-																h.button
-																	.attr("type", "button")
-																	.class(buttonClass.danger)
+																kit
+																	.button(h, { variant: "danger", size: "sm" })
 																	.attr(
 																		"aria-label",
 																		`Confirm delete ${u.email}`,
 																	)
 																	.on("click", AdminMessage.ConfirmedDelete())
 																	.children("Delete for good"),
-																h.button
-																	.attr("type", "button")
-																	.class(buttonClass.secondary)
+																kit
+																	.button(h, {
+																		variant: "secondary",
+																		size: "sm",
+																	})
 																	.on("click", AdminMessage.ClickedCancel())
 																	.children("Cancel"),
 															]
-														: h.button
-																.attr("type", "button")
-																.class(buttonClass.danger)
+														: kit
+																.button(h, { variant: "danger", size: "sm" })
 																.attr("aria-label", `Delete ${u.email}`)
 																.on(
 																	"click",

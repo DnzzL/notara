@@ -2,9 +2,7 @@
 @import "../../app/src/styles.css";
 @import "./public.css";
 
-/* Tailwind only scans this package; the shared button recipe lives in packages/app. */
-@source "../../app/src/components/ui/buttonStyles.ts";
-/* So does the page-reference menu the editor reuses as is. */
+/* Tailwind only scans this package; the page-reference menu the editor reuses as is lives in packages/app. */
 @source "../../app/src/components/PageReferenceMenu.tsx";
 
 /* Effect UI renders navigation as links where the shipping app uses buttons. */

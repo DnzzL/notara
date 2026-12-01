@@ -2,11 +2,11 @@ import { Command, Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { buttonClass } from "./appUi.ts";
 import { AppRoute } from "./routes.ts";
 import { ShareApi } from "./ShareApi.ts";
 import { PageShareToken, ShareTag } from "./shellQueries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 
 // The switch that puts a page on the open web. It sits inside the share modal
 // (one place answers "who can see this"), and is hidden from anyone who cannot
@@ -141,7 +141,8 @@ export const ShareToWebSectionNoDeps = Html.component({
 			h.label
 				.class("flex items-center gap-2 text-[13px] text-text-2 cursor-pointer")
 				.children(
-					h.input
+					kit
+						.input(h)
 						.attr("type", "checkbox")
 						.attr("name", "share-to-web")
 						.checked(token !== null)
@@ -158,9 +159,8 @@ export const ShareToWebSectionNoDeps = Html.component({
 							"flex-1 [font-family:var(--font-mono)] text-[12.5px] bg-surface-2 border border-border rounded-lg px-2.5 py-[7px] text-text overflow-hidden text-ellipsis whitespace-nowrap block",
 						)
 						.children(url),
-					h.button
-						.class(buttonClass.primary)
-						.attr("type", "button")
+					kit
+						.button(h, { variant: "primary", size: "sm" })
 						.on("click", ShareToWebMessage.ClickedCopy({ url }))
 						.children(model.copied ? "Copied!" : "Copy"),
 				),

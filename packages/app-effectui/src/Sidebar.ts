@@ -13,6 +13,7 @@ import { LockedPageIds } from "./shellQueries.ts";
 import { TemplatePicker } from "./TemplatePicker.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import { TrashModal } from "./TrashModal.ts";
+import * as kit from "./ui/index.ts";
 import { WorkspaceBar } from "./WorkspaceBar.ts";
 
 /** Where a dragged page lands relative to the row it is over. */
@@ -233,11 +234,7 @@ const IconRef = Html.ref("Sidebar.icon", "span");
 const INDENT_STEP = 12;
 const MAX_VISUAL_DEPTH = 6;
 
-const MENU_ROW =
-	"flex items-center gap-2.5 w-full bg-transparent border-none text-left px-2.5 py-2 text-[13px] rounded-md cursor-pointer [font-family:var(--font-ui)] transition-[background,color] duration-[var(--t)] ease-[var(--ease)]";
 const MENU_ICON = "w-4 text-center text-[13px] leading-none shrink-0";
-const FOOTER_BUTTON =
-	"flex items-center gap-2 bg-transparent border-none cursor-pointer px-2.5 py-1.5 text-[12.5px] text-text-sb-3 rounded-lg text-left transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-[var(--hover-ink)] hover:text-text-sb";
 const FOOTER_GLYPH =
 	"text-text-sb-3 text-[14px] w-4 text-center transition-[color] duration-[var(--t)] ease-[var(--ease)]";
 const SECTION_LABEL =
@@ -460,11 +457,8 @@ export const SidebarNoDeps = Html.component({
 				)
 				.attr("aria-label", "Sidebar (collapsed)")
 				.children(
-					h.button
-						.class(
-							"bg-transparent border-none cursor-pointer text-text-sb-3 text-[13px] px-[5px] py-[3px] rounded-lg transition-[color,background] duration-[var(--t)] ease-[var(--ease)] hover:bg-sb-2 hover:text-text-sb",
-						)
-						.attr("type", "button")
+					kit
+						.button(h, { look: "sidebarExpand" })
 						.attr("title", "Expand sidebar (⌘\\)")
 						.on("click", SidebarMessage.ToggledCollapsed())
 						.children("»"),
@@ -480,43 +474,33 @@ export const SidebarNoDeps = Html.component({
 		const kids = (parentId: string | null) => childrenOf(shown, parentId);
 
 		const menu = (page: PageSummary) =>
-			h.div
-				.class(
-					"absolute right-0 top-full bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-lg)] min-w-[210px] p-1.5 z-[200] outline-none! flex flex-col gap-0.5 [animation:modal-pop_0.12s_var(--ease-spring)]",
-				)
-				.attr("role", "menu")
-				.children(
-					h.button
-						.class(`${MENU_ROW} text-text-2 hover:bg-surface-3 hover:text-text`)
-						.attr("type", "button")
-						.attr("role", "menuitem")
-						.on(
-							"click",
-							SidebarMessage.ClickedFavorite({
-								pageId: page.id,
-								isFavorite: !page.isFavorite,
-							}),
-						)
-						.children(
-							h.span.class(MENU_ICON).children(page.isFavorite ? "★" : "☆"),
-							page.isFavorite ? "Remove from favorites" : "Add to favorites",
-						),
-					h.button
-						.class(`${MENU_ROW} text-text-2 hover:bg-surface-3 hover:text-text`)
-						.attr("type", "button")
-						.attr("role", "menuitem")
-						.on("click", SidebarMessage.ClickedIcon({ pageId: page.id }))
-						.children(h.span.class(MENU_ICON).children("😀"), "Change icon"),
-					h.div.attr("role", "separator").class("h-px bg-border my-1 -mx-1.5"),
-					h.button
-						.class(
-							`${MENU_ROW} text-danger hover:bg-danger-dim hover:text-danger`,
-						)
-						.attr("type", "button")
-						.attr("role", "menuitem")
-						.on("click", SidebarMessage.ClickedDelete({ pageId: page.id }))
-						.children(h.span.class(MENU_ICON).children("🗑"), "Delete"),
-				);
+			kit.menu(h, { look: "sidebarPage" }).children(
+				kit
+					.menuItem(h, { look: "sidebarRow" })
+					.attr("role", "menuitem")
+					.on(
+						"click",
+						SidebarMessage.ClickedFavorite({
+							pageId: page.id,
+							isFavorite: !page.isFavorite,
+						}),
+					)
+					.children(
+						h.span.class(MENU_ICON).children(page.isFavorite ? "★" : "☆"),
+						page.isFavorite ? "Remove from favorites" : "Add to favorites",
+					),
+				kit
+					.menuItem(h, { look: "sidebarRow" })
+					.attr("role", "menuitem")
+					.on("click", SidebarMessage.ClickedIcon({ pageId: page.id }))
+					.children(h.span.class(MENU_ICON).children("😀"), "Change icon"),
+				h.div.attr("role", "separator").class("h-px bg-border my-1 -mx-1.5"),
+				kit
+					.menuItem(h, { look: "sidebarRowDanger" })
+					.attr("role", "menuitem")
+					.on("click", SidebarMessage.ClickedDelete({ pageId: page.id }))
+					.children(h.span.class(MENU_ICON).children("🗑"), "Delete"),
+			);
 
 		// Rows hold no components, so a row is a plain element (no requirement).
 		const plainRow = () => h.div.children("");
@@ -587,11 +571,8 @@ export const SidebarNoDeps = Html.component({
 								)
 								.on("dragend", SidebarMessage.EndedDrag())
 								.children("⋮⋮"),
-							h.button
-								.class(
-									"inline-flex items-center justify-center w-3.5 h-3.5 p-0 bg-transparent border-none text-[8px] text-text-sb-3 cursor-pointer transition-[transform,color] duration-[var(--t)] ease-[var(--ease)] shrink-0 rounded-sm data-[state=open]:rotate-90 data-[state=closed]:rotate-0 hover:text-text-sb-2 hover:bg-sb-2",
-								)
-								.attr("type", "button")
+							kit
+								.button(h, { look: "sidebarCaret" })
 								.attr("data-state", open ? "open" : "closed")
 								.attr("aria-label", open ? "Collapse" : "Expand")
 								.on("click", SidebarMessage.ToggledBranch({ pageId: page.id }))
@@ -628,11 +609,8 @@ export const SidebarNoDeps = Html.component({
 									.attr("data-active", "true")
 									.attr("aria-label", "Favorited")
 									.children("★"),
-							h.button
-								.class(
-									`bg-transparent border-none cursor-pointer text-text-sb-3 px-1 py-px pointer-coarse:px-3 pointer-coarse:py-2.5 text-[14px] leading-none rounded ml-auto opacity-0 pointer-coarse:opacity-100 transition-opacity duration-[var(--t)] ease-[var(--ease)] shrink-0 group-hover:opacity-100 focus:opacity-100 hover:bg-sb-3 hover:text-text-sb${model.menu === page.id ? " opacity-100" : ""}`,
-								)
-								.attr("type", "button")
+							kit
+								.button(h, { look: "sidebarMore", on: model.menu === page.id })
 								.attr("title", "More actions")
 								.attr("aria-haspopup", "menu")
 								.attr("aria-expanded", String(model.menu === page.id))
@@ -671,11 +649,8 @@ export const SidebarNoDeps = Html.component({
 									SidebarMessage.OpenedOverlay({ overlay: "trash" }),
 							},
 							slots: {
-								trailing: h.button
-									.class(
-										"shrink-0 bg-transparent border-none cursor-pointer text-text-sb-3 text-[15px] w-7 h-7 flex items-center justify-center rounded transition-[color,background] duration-[var(--t)] ease-[var(--ease)] hover:bg-[var(--hover-ink)] hover:text-text-sb max-[880px]:hidden",
-									)
-									.attr("type", "button")
+								trailing: kit
+									.button(h, { look: "sidebarCollapse" })
 									.attr("title", "Collapse sidebar (⌘\\)")
 									.attr("aria-label", "Collapse sidebar")
 									.on("click", SidebarMessage.ToggledCollapsed())
@@ -695,9 +670,8 @@ export const SidebarNoDeps = Html.component({
 						},
 						slots: {
 							footer: [
-								h.button
-									.class(FOOTER_BUTTON)
-									.attr("type", "button")
+								kit
+									.button(h, { look: "sidebarFooter" })
 									.attr("data-new-page", "")
 									.on("click", SidebarMessage.ClickedNewPage())
 									.children(
@@ -707,9 +681,8 @@ export const SidebarNoDeps = Html.component({
 											.children("+"),
 										"New page",
 									),
-								h.button
-									.class(FOOTER_BUTTON)
-									.attr("type", "button")
+								kit
+									.button(h, { look: "sidebarFooter" })
 									.attr("title", "Help / Onboarding tour")
 									.on("click", SidebarMessage.ClickedHelp())
 									.children(
@@ -775,11 +748,8 @@ export const SidebarNoDeps = Html.component({
 												)
 												.children(
 													h.div.children("No pages yet"),
-													h.button
-														.class(
-															"px-3 py-[5px] bg-accent text-white border-none rounded-lg cursor-pointer text-[12px] font-medium transition-opacity duration-[var(--t)] ease-[var(--ease)] hover:opacity-[0.88]",
-														)
-														.attr("type", "button")
+													kit
+														.button(h, { look: "sidebarEmptyCta" })
 														.on("click", SidebarMessage.ClickedNewPage())
 														.children("+ New page"),
 												)

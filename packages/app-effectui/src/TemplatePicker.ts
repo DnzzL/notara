@@ -2,8 +2,8 @@ import { Component, UiSchema } from "@effect/ui";
 import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { MENU_KEYS, modal, stepMenu } from "./appUi.ts";
 import { Templates } from "./shellQueries.ts";
+import * as kit from "./ui/index.ts";
 
 export const TemplatePickerMessage = UiSchema.TaggedEnum({
 	PressedKey: { key: Schema.String },
@@ -17,9 +17,6 @@ export const TemplatePickerEvents = UiSchema.TaggedEnum({
 	Picked: { templateId: Schema.NullOr(Schema.String) },
 	RequestedClose: {},
 });
-
-const ITEM =
-	"flex items-center gap-3 w-full px-3 py-2.5 rounded cursor-pointer text-left transition-[background,border-color] duration-[var(--t)] ease-[var(--ease)] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2";
 
 /** "New page": blank, or one of the server's templates. */
 export const TemplatePickerNoDeps = Html.component({
@@ -51,7 +48,7 @@ export const TemplatePickerNoDeps = Html.component({
 					}),
 				);
 			return $.evolve({
-				active: stepMenu(key, $.model.active, 1 + templates.length),
+				active: kit.stepMenu(key, $.model.active, 1 + templates.length),
 			});
 		},
 		HoveredItem: ($, { index }) => $.evolve({ active: index }),
@@ -63,7 +60,7 @@ export const TemplatePickerNoDeps = Html.component({
 		HtmlSubscription.onDocument(
 			"keydown",
 			({ key }) =>
-				MENU_KEYS.has(key)
+				kit.MENU_KEYS.has(key)
 					? TemplatePickerMessage.PressedKey({ key })
 					: undefined,
 			{ preventDefault: true, capture: true },
@@ -76,12 +73,11 @@ export const TemplatePickerNoDeps = Html.component({
 			icon: string,
 			title: string,
 			description: string,
-			variant: string,
+			look: "templateBlank" | "templateItem",
 		) =>
-			h.button
+			kit
+				.menuItem(h, { look })
 				.key(templateId ?? "blank")
-				.class(`${ITEM} ${variant}`)
-				.attr("type", "button")
 				.attr("data-active", index === model.active ? "" : undefined)
 				.on("click", TemplatePickerMessage.ClickedItem({ templateId }))
 				.on("mouseenter", TemplatePickerMessage.HoveredItem({ index }))
@@ -103,24 +99,15 @@ export const TemplatePickerNoDeps = Html.component({
 		const templates = AsyncResult.isSuccess(h.queries.templates)
 			? h.queries.templates.value
 			: [];
-		return modal(
+		return kit.modal(
 			h,
 			{
 				title: "New page",
 				ariaLabel: "Choose a template",
 				onClose: TemplatePickerMessage.ClickedClose(),
-				shell:
-					"bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-xl)] max-h-[85vh] flex flex-col overflow-hidden [animation:modal-pop_0.2s_var(--ease-spring)] w-[480px] max-w-[calc(100vw-32px)]",
-				body: "px-6 pt-5 overflow-y-auto flex-1 [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-surface-4 [&::-webkit-scrollbar-thumb]:rounded-sm flex flex-col gap-1.5 pb-2",
+				look: "picker",
 			},
-			item(
-				0,
-				null,
-				"📄",
-				"Blank page",
-				"Start from scratch",
-				"border border-border bg-surface-2 hover:bg-surface-3 data-[active]:bg-surface-3",
-			),
+			item(0, null, "📄", "Blank page", "Start from scratch", "templateBlank"),
 			templates.length > 0 &&
 				h.div
 					.class(
@@ -132,14 +119,7 @@ export const TemplatePickerNoDeps = Html.component({
 					.class("flex flex-col gap-1")
 					.children(
 						templates.map((t, i) =>
-							item(
-								i + 1,
-								t.id,
-								t.icon,
-								t.title,
-								t.description,
-								"border border-transparent bg-transparent hover:bg-surface-2 hover:border-border data-[active]:bg-surface-2 data-[active]:border-border",
-							),
+							item(i + 1, t.id, t.icon, t.title, t.description, "templateItem"),
 						),
 					),
 		);

@@ -5,6 +5,7 @@ import { AsyncResult } from "effect/reactivity";
 import { capture } from "#analytics";
 import { NotaraApi } from "./NotaraApi.ts";
 import { Instance } from "./queries.ts";
+import * as kit from "./ui/index.ts";
 
 // Public repository. Notara is free software (AGPL-3.0-or-later): free to
 // self-host, no purchase step.
@@ -274,9 +275,8 @@ export const LandingPageNoDeps = Html.component({
 								.children(
 									sourceLink("hero", "landing-cta-primary", "Get the source →"),
 									demoMode &&
-										h.button
-											.attr("type", "button")
-											.class("landing-cta-secondary")
+										kit
+											.button(h, { look: "landingSecondary" })
 											.attr("disabled", model.startingDemo ? "" : undefined)
 											.on("click", LandingMessage.ClickedTryDemo())
 											.children(

@@ -5,7 +5,7 @@ import { AsyncResult } from "effect/reactivity";
 import { AdminApi } from "./AdminApi.ts";
 import { ApiKeyCreated, ApiKeyScope, ApiKeysTag } from "./adminDomain.ts";
 import { KeyRootPages, WorkspaceApiKeys } from "./adminQueries.ts";
-import { buttonClass } from "./appUi.ts";
+import * as kit from "./ui/index.ts";
 
 export const ApiKeysMessage = UiSchema.TaggedEnum({
 	ChangedName: { value: Schema.String },
@@ -113,8 +113,6 @@ const decodeScope = Schema.decodeUnknownSync(ApiKeyScope);
 // The app's settings markup (components/ApiKeysPanel.tsx).
 const SECTION_TITLE =
 	"text-[11.5px] font-semibold mb-2.5 text-text-3 uppercase tracking-[0.06em]";
-const FIELD_BASE =
-	"px-2.5 py-[7px] border border-border rounded-lg text-[12px] bg-surface-2 text-text outline-none";
 const BADGE =
 	"text-[11px] uppercase tracking-[0.06em] font-semibold rounded px-1.5 py-0.5 bg-surface-3 text-text-3";
 
@@ -227,10 +225,8 @@ export const ApiKeysPanelNoDeps = Html.component({
 			model.error !== null &&
 				h.p.class("auth-error").attr("role", "alert").children(model.error),
 			model.created !== null &&
-				h.div
-					.class(
-						"bg-[rgba(22,163,74,0.06)] border border-[rgba(22,163,74,0.25)] rounded p-3.5 mb-4",
-					)
+				kit
+					.card(h, { look: "keyCreated" })
 					.attr("role", "status")
 					.children(
 						h.div
@@ -241,11 +237,8 @@ export const ApiKeysPanelNoDeps = Html.component({
 									.children(
 										"✓ Key created — copy it now, it won't be shown again",
 									),
-								h.button
-									.class(
-										"bg-transparent border-none cursor-pointer text-text-3 text-sm px-0.5",
-									)
-									.attr("type", "button")
+								kit
+									.button(h, { look: "bannerDismiss" })
 									.attr("aria-label", "Dismiss")
 									.on("click", ApiKeysMessage.DismissedCreated())
 									.children("✕"),
@@ -256,9 +249,8 @@ export const ApiKeysPanelNoDeps = Html.component({
 									"flex-1 [font-family:var(--font-mono)] text-[12.5px] bg-surface-2 border border-border rounded-lg px-2.5 py-[7px] text-text overflow-hidden text-ellipsis whitespace-nowrap block",
 								)
 								.children(model.created.rawKey),
-							h.button
-								.class(buttonClass.primary)
-								.attr("type", "button")
+							kit
+								.button(h, { variant: "primary", size: "sm" })
 								.on("click", ApiKeysMessage.ClickedCopy())
 								.children(model.copied ? "Copied!" : "Copy"),
 						),
@@ -270,8 +262,8 @@ export const ApiKeysPanelNoDeps = Html.component({
 					.attr("aria-label", "New API key")
 					.on("submit", ApiKeysMessage.SubmittedCreate())
 					.children(
-						h.input
-							.class(`flex-1 ${FIELD_BASE} [font-family:var(--font-mono)]`)
+						kit
+							.input(h, { look: "keyName" })
 							.attr("type", "text")
 							.attr("name", "api-key-name")
 							.attr("aria-label", "Key name")
@@ -281,8 +273,8 @@ export const ApiKeysPanelNoDeps = Html.component({
 							.on("input", ({ value }) =>
 								ApiKeysMessage.ChangedName({ value }),
 							),
-						h.select
-							.class(FIELD_BASE)
+						kit
+							.select(h, { look: "settingsField" })
 							.attr("name", "api-key-scope")
 							.attr("aria-label", "Key scope")
 							.value(model.scope)
@@ -293,8 +285,8 @@ export const ApiKeysPanelNoDeps = Html.component({
 								h.option.attr("value", "read").children("Read only"),
 								h.option.attr("value", "write").children("Read and write"),
 							),
-						h.select
-							.class(`${FIELD_BASE} max-w-[160px]`)
+						kit
+							.select(h, { look: "settingsFieldNarrow" })
 							.attr("name", "api-key-root")
 							.attr("aria-label", "Key root page")
 							.value(model.root)
@@ -310,9 +302,8 @@ export const ApiKeysPanelNoDeps = Html.component({
 										.children(p.title || "Untitled"),
 								),
 							),
-						h.button
-							.class(buttonClass.primary)
-							.attr("type", "submit")
+						kit
+							.button(h, { variant: "primary", size: "sm", submit: true })
 							.attr(
 								"disabled",
 								model.creating || model.name.trim() === "" ? "" : undefined,
@@ -407,11 +398,9 @@ export const ApiKeysPanelNoDeps = Html.component({
 									)
 							: h.ul.class("list-none m-0 p-0 flex flex-col gap-0.5").children(
 									value.map((k) =>
-										h.li
+										kit
+											.cardItem(h, { look: "listItem" })
 											.key(k.id)
-											.class(
-												"flex flex-col gap-1 px-3.5 py-3 border border-border rounded bg-surface",
-											)
 											.children(
 												h.div
 													.class("flex items-center gap-2.5")
@@ -459,26 +448,29 @@ export const ApiKeysPanelNoDeps = Html.component({
 																			.children(
 																				`Revoke "${k.name}"? Any scripts using it will stop working.`,
 																			),
-																		h.button
-																			.class(buttonClass.danger)
-																			.attr("type", "button")
+																		kit
+																			.button(h, {
+																				variant: "danger",
+																				size: "sm",
+																			})
 																			.on(
 																				"click",
 																				ApiKeysMessage.ConfirmedRevoke(),
 																			)
 																			.children("Confirm revoke"),
-																		h.button
-																			.class(buttonClass.secondary)
-																			.attr("type", "button")
+																		kit
+																			.button(h, {
+																				variant: "secondary",
+																				size: "sm",
+																			})
 																			.on(
 																				"click",
 																				ApiKeysMessage.CancelledRevoke(),
 																			)
 																			.children("Keep"),
 																	)
-															: h.button
-																	.class(buttonClass.danger)
-																	.attr("type", "button")
+															: kit
+																	.button(h, { variant: "danger", size: "sm" })
 																	.attr("aria-label", `Revoke ${k.name}`)
 																	.on(
 																		"click",

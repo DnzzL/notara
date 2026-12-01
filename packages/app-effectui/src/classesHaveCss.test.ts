@@ -3,6 +3,9 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { compile } from "tailwindcss";
 import { expect, it } from "vitest";
+import { looks } from "./ui/looks.ts";
+import { modalLooks, sheetLooks } from "./ui/modal.ts";
+import { coreClass } from "./ui/recipe.ts";
 
 // A class passed to `.class(...)` with no CSS rule fails silently: the element
 // renders unstyled. This scans the sources for every such class and checks it
@@ -36,9 +39,38 @@ const ALLOWED = new Set([
 	"db-cell",
 ]);
 
-const sources = readdirSync(src)
-	.filter((f) => f.endsWith(".ts") && !/\.(test|d)\.ts$/.test(f))
-	.map((f) => ({ file: f, text: read(src + f) }));
+const sourceFiles = (dir: string): string[] =>
+	readdirSync(src + dir)
+		.filter((f) => f.endsWith(".ts") && !/\.(test|d)\.ts$/.test(f))
+		.map((f) => dir + f);
+
+const sources = [...sourceFiles(""), ...sourceFiles("ui/")].map((file) => ({
+	file,
+	text: read(src + file),
+}));
+
+/** Every class the kit can hand out: the named looks, the modal frames, the button recipe. */
+const kitClasses = (): string[] => {
+	const variants = ["primary", "secondary", "ghost", "danger"] as const;
+	const sizes = ["sm", "md", "lg"] as const;
+	return [
+		...Object.values(looks).flatMap((table) =>
+			Object.values(table).flatMap((look) =>
+				typeof look === "string" ? [look] : [look.off, look.on],
+			),
+		),
+		...Object.values(modalLooks).flatMap((frame) => Object.values(frame)),
+		...Object.values(sheetLooks),
+		...variants.flatMap((variant) =>
+			sizes.flatMap((size) =>
+				[false, true].flatMap((icon) => [
+					coreClass({ variant, size, icon }),
+					coreClass({ variant, size, icon, full: true }),
+				]),
+			),
+		),
+	];
+};
 
 /**
  * The string literals passed straight to `.class(...)`, split into class
@@ -89,6 +121,7 @@ const used = (): Map<string, Set<string>> => {
 			}
 		}
 	}
+	for (const literal of kitClasses()) add("ui/", literal);
 	return found;
 };
 
@@ -133,4 +166,75 @@ const orphans = async () => {
 
 it("every class passed to .class() has a CSS rule", async () => {
 	expect(await orphans()).toEqual([]);
+});
+
+/**
+ * A raw `<button>`, `<input>`, `<textarea>`, `<select>` or `<dialog>` skips the kit, so
+ * its classes escape the design system. Only src/ui may build them; a screen
+ * that must, goes here with its reason.
+ */
+const RAW_ALLOWED: Record<string, string> = {};
+
+it("no screen builds a button, a form field or a dialog outside the kit", () => {
+	const raw = sourceFiles("")
+		.filter((file) => !(file in RAW_ALLOWED))
+		.filter((file) =>
+			/\bh\.(button|input|textarea|select|dialog)\b/.test(read(src + file)),
+		);
+	expect(raw).toEqual([]);
+});
+
+/** Index just past the `)` that closes the `(` at `open`; strings are skipped. */
+const closeOf = (text: string, open: number) => {
+	let depth = 0;
+	for (let i = open; i < text.length; i++) {
+		const c = text[i];
+		if (c === '"' || c === "'" || c === "`") {
+			for (i++; i < text.length && text[i] !== c; i++)
+				if (text[i] === "\\") i++;
+		} else if (c === "(") depth++;
+		else if (c === ")" && --depth === 0) return i + 1;
+	}
+	return text.length;
+};
+
+/**
+ * `kit.button(h, props).class("…")` would hand a screen back the free class
+ * string the kit exists to remove. The chain after a `kit.*(…)` call may carry
+ * `.attr`, `.on`, `.children`, never `.class`. A screen that must goes here
+ * with its reason.
+ */
+const CLASS_AFTER_KIT_ALLOWED: Record<string, string> = {};
+
+/** The `.class(` calls chained straight onto a `kit.*(…)` call, as `file:line`. */
+const classAfterKit = (file: string, text: string) => {
+	const hits: string[] = [];
+	for (const call of text.matchAll(/\bkit\.\w+\(/g)) {
+		let at = closeOf(text, call.index + call[0].length - 1);
+		for (let m = /^\s*\.(\w+)\(/.exec(text.slice(at)); m; ) {
+			if (m[1] === "class")
+				hits.push(`${file}:${text.slice(0, at).split("\n").length}`);
+			at = closeOf(text, at + m[0].length - 1);
+			m = /^\s*\.(\w+)\(/.exec(text.slice(at));
+		}
+	}
+	return hits;
+};
+
+it("no screen chains .class() onto a kit component", () => {
+	const hits = sources
+		.filter(({ file }) => !(file in CLASS_AFTER_KIT_ALLOWED))
+		.flatMap(({ file, text }) => classAfterKit(file, text));
+	expect(hits).toEqual([]);
+});
+
+it("the class-after-kit guard sees a broken screen", () => {
+	const broken = `kit.button(h, { variant: "primary" })\n\t.attr("x", "(")\n\t.class("bg-red-500")`;
+	expect(classAfterKit("Broken.ts", broken)).toEqual(["Broken.ts:2"]);
+	expect(
+		classAfterKit(
+			"Ok.ts",
+			`kit.button(h, { look: "a" }).children(h.div.class("x"))`,
+		),
+	).toEqual([]);
 });

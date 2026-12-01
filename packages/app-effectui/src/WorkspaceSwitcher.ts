@@ -4,8 +4,8 @@ import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { AuthApi } from "./AuthApi.ts";
 import { MyWorkspaceDetails } from "./adminQueries.ts";
-import { MENU_ITEM, MENU_ITEM_ACTIVE } from "./appUi.ts";
 import { AppRoute } from "./routes.ts";
+import * as kit from "./ui/index.ts";
 
 export const SwitcherMessage = UiSchema.TaggedEnum({
 	ToggledMenu: {},
@@ -99,16 +99,15 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 				.attr("aria-hidden", "true")
 				.children(name[0]?.toUpperCase() ?? "?");
 		const link = (label: string, href: string) =>
-			h.a
-				.class(`${MENU_ITEM} no-underline`)
+			kit
+				.menuLink(h, { look: "workspaceRow" })
 				.attr("role", "menuitem")
 				.attr("href", href)
 				.on("click", SwitcherMessage.ClosedMenu())
 				.children(label);
 		const item = (label: string, message: typeof SwitcherMessage.Type) =>
-			h.button
-				.class(MENU_ITEM)
-				.attr("type", "button")
+			kit
+				.menuItem(h, { look: "workspaceRow" })
 				.attr("role", "menuitem")
 				.on("click", message)
 				.children(label);
@@ -121,11 +120,8 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 					h.h2
 						.class("m-0 flex flex-1 min-w-0 text-[13.5px] font-normal")
 						.children(
-							h.button
-								.class(
-									"flex items-center gap-[9px] flex-1 min-w-0 bg-transparent border-none cursor-pointer px-2 py-1.5 rounded text-[13.5px] text-text-sb [font-family:var(--font-ui)] transition-[background] duration-[var(--t)] ease-[var(--ease)] hover:bg-[var(--hover-ink)]",
-								)
-								.attr("type", "button")
+							kit
+								.button(h, { look: "workspaceTrigger" })
 								.attr("aria-haspopup", "menu")
 								.attr("aria-expanded", model.open ? "true" : "false")
 								.attr("title", "Switch workspace")
@@ -155,20 +151,18 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 						.class("fixed inset-0 z-[199]")
 						.on("mousedown", SwitcherMessage.ClosedMenu()),
 				model.open &&
-					h.div
-						.class(
-							"absolute top-[calc(100%-2px)] left-2 right-2 bg-surface border border-border-mid rounded shadow-[var(--shadow-lg)] z-[200] overflow-hidden",
-						)
-						.attr("role", "menu")
+					kit
+						.menu(h, { look: "workspaces" })
 						.attr("aria-label", "Workspaces")
 						.children(
 							h.div.class("p-1 border-b border-border").children(
 								workspaces.map((w) =>
-									h.a
+									kit
+										.menuLink(h, {
+											look: "workspaceRow",
+											on: w.id === current?.id,
+										})
 										.key(w.id)
-										.class(
-											`${w.id === current?.id ? MENU_ITEM_ACTIVE : MENU_ITEM} no-underline`,
-										)
 										.attr("role", "menuitem")
 										.attr(
 											"href",
@@ -220,11 +214,8 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 										AppRoute.print(AppRoute.Workspaces()),
 									),
 									link("Admin panel", AppRoute.print(AppRoute.Admin())),
-									h.button
-										.class(
-											"flex items-center gap-2 w-full px-2.5 py-[7px] bg-transparent border-none cursor-pointer text-[13px] text-text-2 text-left rounded-lg [font-family:var(--font-ui)] transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text text-danger hover:bg-danger-dim! hover:text-danger!",
-										)
-										.attr("type", "button")
+									kit
+										.menuItem(h, { look: "workspaceAction" })
 										.attr("role", "menuitem")
 										.on("click", SwitcherMessage.ClickedSignOut())
 										.children("Sign out"),

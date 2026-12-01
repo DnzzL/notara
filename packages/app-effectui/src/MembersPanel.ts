@@ -5,9 +5,9 @@ import { AsyncResult } from "effect/reactivity";
 import { AdminApi } from "./AdminApi.ts";
 import { MembersTag, WorkspaceDetails } from "./adminDomain.ts";
 import { WorkspaceMembers } from "./adminQueries.ts";
-import { buttonClass } from "./appUi.ts";
 import type { NotaraApiError } from "./NotaraApi.ts";
 import { SessionProvider } from "./SessionProvider.ts";
+import * as kit from "./ui/index.ts";
 
 export const MembersMessage = UiSchema.TaggedEnum({
 	ChangedEmail: { value: Schema.String },
@@ -28,8 +28,6 @@ export const MembersMessage = UiSchema.TaggedEnum({
 // The app's settings markup (routes/settings.$workspaceSlug.tsx, WorkspaceSettingsModal.tsx).
 const SECTION_TITLE =
 	"text-[11.5px] font-semibold mb-2.5 text-text-3 uppercase tracking-[0.06em]";
-const FIELD =
-	"flex-1 min-w-0 px-2.5 py-[7px] border border-border rounded-lg text-[12px] [font-family:var(--font-mono)] bg-surface-2 text-text outline-none";
 
 export const inviteUrl = (origin: string, token: string | null) =>
 	token === null || token === "" ? "" : `${origin}/join/${token}`;
@@ -211,8 +209,8 @@ export const MembersPanelNoDeps = Html.component({
 						.attr("aria-label", "Invite by email")
 						.on("submit", MembersMessage.SubmittedInvite())
 						.children(
-							h.input
-								.class(FIELD)
+							kit
+								.input(h, { look: "inviteField" })
 								.attr("type", "email")
 								.attr("name", "invite-email")
 								.attr("aria-label", "Email to invite")
@@ -221,9 +219,8 @@ export const MembersPanelNoDeps = Html.component({
 								.on("input", ({ value }) =>
 									MembersMessage.ChangedEmail({ value }),
 								),
-							h.button
-								.class(buttonClass.primary)
-								.attr("type", "submit")
+							kit
+								.button(h, { variant: "primary", size: "sm", submit: true })
 								.attr("disabled", model.invite === "sending" ? "" : undefined)
 								.children(
 									model.invite === "sending"
@@ -240,21 +237,19 @@ export const MembersPanelNoDeps = Html.component({
 							)
 							.children("Or share invite link"),
 						h.div.class("flex gap-1.5").children(
-							h.input
-								.class(FIELD)
+							kit
+								.input(h, { look: "inviteField" })
 								.attr("type", "text")
 								.attr("name", "invite-link")
 								.attr("readonly", "")
 								.attr("aria-label", "Invite link")
 								.value(link),
-							h.button
-								.class(buttonClass.secondary)
-								.attr("type", "button")
+							kit
+								.button(h, { variant: "secondary", size: "sm" })
 								.on("click", MembersMessage.ClickedCopy())
 								.children(model.copied ? "Copied!" : "Copy"),
-							h.button
-								.class(buttonClass.secondary)
-								.attr("type", "button")
+							kit
+								.button(h, { variant: "secondary", size: "sm" })
 								.attr(
 									"title",
 									"Generate a new link (old link will stop working)",
@@ -299,11 +294,8 @@ export const MembersPanelNoDeps = Html.component({
 										isOwner &&
 											m.role !== "owner" &&
 											m.userId !== h.reads.session.userId &&
-											h.button
-												.class(
-													"bg-transparent border-none text-text-3 cursor-pointer text-[12px] p-1 rounded transition-all duration-[var(--t)] ease-[var(--ease)] hover:text-danger hover:bg-danger-dim",
-												)
-												.attr("type", "button")
+											kit
+												.button(h, { look: "rowRemove" })
 												.attr("title", "Remove member")
 												.attr("aria-label", `Remove ${m.name || m.email}`)
 												.on(

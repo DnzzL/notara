@@ -7,6 +7,7 @@ import { WorkspacePages } from "./queries.ts";
 import { AppRoute } from "./routes.ts";
 import type { SearchHit } from "./ShellApi.ts";
 import { RecentPageIds, SearchPages } from "./shellQueries.ts";
+import * as kit from "./ui/index.ts";
 
 export const SearchMessage = UiSchema.TaggedEnum({
 	ChangedQuery: { value: Schema.String },
@@ -179,10 +180,8 @@ export const SearchModalNoDeps = Html.component({
 							)
 							.children(
 								h.span.class("text-base shrink-0 text-text-3").children("🔍"),
-								h.input
-									.class(
-										"flex-1 border-none outline-none text-[15.5px] py-1 bg-transparent text-text placeholder:text-text-3",
-									)
+								kit
+									.input(h, { look: "searchInput" })
 									.attr("type", "text")
 									.attr("name", "search")
 									.attr("role", "searchbox")

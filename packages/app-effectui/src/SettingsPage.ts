@@ -2,13 +2,13 @@ import { Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { buttonClass } from "#button-styles";
 import { AboutPanel } from "./AboutPanel.ts";
 import { ApiKeysPanel } from "./ApiKeysPanel.ts";
 import { MyWorkspaceDetails } from "./adminQueries.ts";
 import { BackupsPanel } from "./BackupsPanel.ts";
 import { MembersPanel } from "./MembersPanel.ts";
 import { AppRoute } from "./routes.ts";
+import * as kit from "./ui/index.ts";
 
 const Tab = Schema.Literals(["members", "apiKeys", "backups", "about"]);
 const TABS = [
@@ -97,10 +97,8 @@ export const SettingsPageNoDeps = Html.component({
 									)
 									.children(`${workspace.name} — Settings`),
 							),
-							h.a
-								.class(
-									`${buttonClass({ variant: "secondary", size: "sm" })} no-underline`,
-								)
+							kit
+								.buttonLink(h, { variant: "secondary", size: "sm" })
 								.attr(
 									"href",
 									AppRoute.print(
@@ -116,12 +114,9 @@ export const SettingsPageNoDeps = Html.component({
 							.attr("role", "tablist")
 							.children(
 								TABS.map(([tab, label]) =>
-									h.button
+									kit
+										.tab(h, { look: "settingsTab", on: model.tab === tab })
 										.key(tab)
-										.class(
-											`px-3 py-2 text-[13px] font-medium bg-transparent border-none border-b-2 cursor-pointer -mb-px transition-colors ${model.tab === tab ? "border-accent text-text" : "border-transparent text-text-3 hover:text-text-2"}`,
-										)
-										.attr("type", "button")
 										.attr("role", "tab")
 										.attr("aria-selected", model.tab === tab ? "true" : "false")
 										.on("click", SettingsMessage.SelectedTab({ tab }))

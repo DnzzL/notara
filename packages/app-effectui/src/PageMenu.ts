@@ -1,13 +1,10 @@
 import { Command, Component, UiSchema } from "@effect/ui";
 import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
-import { MENU_KEYS, stepMenu } from "./appUi.ts";
 import { SharePageModal } from "./SharePageModal.ts";
 import { ShellApi } from "./ShellApi.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
-
-const MENU_ITEM =
-	"flex items-center gap-2 w-full px-2.5 py-[7px] bg-transparent border-none cursor-pointer text-[13px] text-text-2 text-left rounded-lg [font-family:var(--font-ui)] transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text data-[active]:bg-surface-3 data-[active]:text-text";
+import * as kit from "./ui/index.ts";
 
 const Item = Schema.Literals(["share", "export-md", "export-full-md"]);
 type Item = typeof Item.Type;
@@ -103,7 +100,7 @@ export const PageMenuNoDeps = Html.component({
 				if (key === "Enter")
 					return item === undefined ? $.model : pick(item.id);
 				return $.evolve({
-					active: stepMenu(key, $.model.active, ITEMS.length),
+					active: kit.stepMenu(key, $.model.active, ITEMS.length),
 				});
 			},
 			HoveredItem: ({ index }) => $.evolve({ active: index }),
@@ -125,18 +122,17 @@ export const PageMenuNoDeps = Html.component({
 			HtmlSubscription.onDocument(
 				"keydown",
 				({ key }) =>
-					MENU_KEYS.has(key) ? PageMenuMessage.PressedKey({ key }) : undefined,
+					kit.MENU_KEYS.has(key)
+						? PageMenuMessage.PressedKey({ key })
+						: undefined,
 				{ preventDefault: true, capture: true },
 			),
 	],
 	view: (h, model) =>
 		h.div.children(
 			h.div.class("relative").children(
-				h.button
-					.class(
-						"text-[18px] bg-transparent border-none cursor-pointer text-text-3 px-2.5 py-1.5 rounded transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text-2",
-					)
-					.attr("type", "button")
+				kit
+					.button(h, { look: "pageMenuTrigger" })
 					.attr("title", "More actions")
 					.attr("aria-haspopup", "menu")
 					.attr("aria-expanded", String(model.open))
@@ -147,24 +143,18 @@ export const PageMenuNoDeps = Html.component({
 						.class("fixed inset-0 z-[99]")
 						.on("mousedown", PageMenuMessage.ClickedOutside()),
 				model.open &&
-					h.div
-						.class(
-							"absolute right-0 top-[calc(100%+5px)] bg-surface border border-border-mid rounded shadow-[var(--shadow-lg)] min-w-[200px] z-[100] p-1",
-						)
-						.attr("role", "menu")
-						.children(
-							ITEMS.map((item, i) =>
-								h.button
-									.key(item.id)
-									.class(MENU_ITEM)
-									.attr("type", "button")
-									.attr("role", "menuitem")
-									.attr("data-active", i === model.active ? "" : undefined)
-									.on("mouseenter", PageMenuMessage.HoveredItem({ index: i }))
-									.on("click", PageMenuMessage.ClickedItem({ item: item.id }))
-									.children(item.label),
-							),
+					kit.menu(h, { look: "pageMenu" }).children(
+						ITEMS.map((item, i) =>
+							kit
+								.menuItem(h, { look: "pageMenu" })
+								.key(item.id)
+								.attr("role", "menuitem")
+								.attr("data-active", i === model.active ? "" : undefined)
+								.on("mouseenter", PageMenuMessage.HoveredItem({ index: i }))
+								.on("click", PageMenuMessage.ClickedItem({ item: item.id }))
+								.children(item.label),
 						),
+					),
 			),
 			model.sharing &&
 				SharePageModal(h, {

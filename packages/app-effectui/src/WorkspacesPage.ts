@@ -2,11 +2,11 @@ import { Command, Component, Router, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { buttonClass } from "#button-styles";
 import { AdminApi } from "./AdminApi.ts";
 import { slugify, WorkspacesTag } from "./adminDomain.ts";
 import { MyWorkspaceDetails } from "./adminQueries.ts";
 import { AppRoute } from "./routes.ts";
+import * as kit from "./ui/index.ts";
 
 export const WorkspacesMessage = UiSchema.TaggedEnum({
 	OpenedPanel: { panel: Schema.Literals(["create", "join"]) },
@@ -127,27 +127,28 @@ export const WorkspacesPageNoDeps = Html.component({
 			onInput: (value: string) => typeof WorkspacesMessage.Type,
 			placeholder: string,
 		) =>
-			h.input
+			kit
+				.input(h)
 				.attr("type", "text")
 				.attr("aria-label", label)
 				.attr("placeholder", placeholder)
 				.value(value)
 				.on("input", ({ value }) => onInput(value));
 		const submit = (label: string) =>
-			h.button
-				.class(buttonClass({ variant: "primary" }))
-				.attr("type", "submit")
+			kit
+				.button(h, { variant: "primary", submit: true })
 				.attr("disabled", model.submitting ? "" : undefined)
 				.children(label);
 		const actions = (label: string) =>
-			h.div.class("form-row").children(
-				submit(label),
-				h.button
-					.class(buttonClass({ variant: "secondary" }))
-					.attr("type", "button")
-					.on("click", WorkspacesMessage.ClosedPanel())
-					.children("Cancel"),
-			);
+			h.div
+				.class("form-row")
+				.children(
+					submit(label),
+					kit
+						.button(h, { variant: "secondary" })
+						.on("click", WorkspacesMessage.ClosedPanel())
+						.children("Cancel"),
+				);
 		const error =
 			model.error !== null &&
 			h.p.class("auth-error").attr("role", "alert").children(model.error);
@@ -164,9 +165,9 @@ export const WorkspacesPageNoDeps = Html.component({
 				onSuccess: ({ value }) =>
 					h.div.class("workspace-list").children(
 						value.map((w) =>
-							h.a
+							kit
+								.cardLink(h, { look: "workspace" })
 								.key(w.id)
-								.class("workspace-card")
 								.attr("aria-label", `${w.name} (${w.role})`)
 								.attr(
 									"href",
@@ -226,17 +227,15 @@ export const WorkspacesPageNoDeps = Html.component({
 									actions("Join"),
 								)
 						: h.div.class("form-row").children(
-								h.button
-									.class(buttonClass({ variant: "primary" }))
-									.attr("type", "button")
+								kit
+									.button(h, { variant: "primary" })
 									.on(
 										"click",
 										WorkspacesMessage.OpenedPanel({ panel: "create" }),
 									)
 									.children("New workspace"),
-								h.button
-									.class(buttonClass({ variant: "secondary" }))
-									.attr("type", "button")
+								kit
+									.button(h, { variant: "secondary" })
 									.on("click", WorkspacesMessage.OpenedPanel({ panel: "join" }))
 									.children("Join with invite"),
 							),

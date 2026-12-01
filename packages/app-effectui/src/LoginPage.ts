@@ -5,6 +5,7 @@ import { AuthApi } from "./AuthApi.ts";
 import { authCard, authField } from "./authChrome.ts";
 import { NotaraApi } from "./NotaraApi.ts";
 import { AppRoute } from "./routes.ts";
+import * as kit from "./ui/index.ts";
 
 export const LoginMessage = UiSchema.TaggedEnum({
 	ChangedName: { value: Schema.String },
@@ -223,7 +224,7 @@ export const LoginPageNoDeps = Html.component({
 		const login = model.mode === "login";
 		const title = login ? "Sign in" : "Create an account";
 		const input = (id: string, type: string) =>
-			h.input.attr("id", id).attr("type", type).attr("required", "");
+			kit.input(h).attr("id", id).attr("type", type).attr("required", "");
 		return authCard(
 			h,
 			h.div
@@ -238,9 +239,8 @@ export const LoginPageNoDeps = Html.component({
 								: "Start writing. Everything stays organized.",
 						),
 				),
-			h.button
-				.class("oauth-btn")
-				.attr("type", "button")
+			kit
+				.button(h, { look: "oauth" })
 				.on("click", LoginMessage.ClickedGoogle())
 				.children(googleIcon(h), "Continue with Google"),
 			h.div
@@ -297,9 +297,8 @@ export const LoginPageNoDeps = Html.component({
 					),
 					model.error !== null &&
 						h.p.class("auth-error").attr("role", "alert").children(model.error),
-					h.button
-						.class("auth-submit")
-						.attr("type", "submit")
+					kit
+						.button(h, { look: "authSubmit", submit: true })
 						.attr("disabled", model.submitting ? "" : undefined)
 						.children(
 							model.submitting
@@ -319,17 +318,15 @@ export const LoginPageNoDeps = Html.component({
 							? `A new confirmation link is on its way to ${model.unverifiedEmail}.`
 							: "Confirm your email first: we sent you a link. ",
 						!model.resent &&
-							h.button
-								.class("auth-toggle")
-								.attr("type", "button")
+							kit
+								.button(h, { look: "authToggle" })
 								.on("click", LoginMessage.ClickedResend())
 								.children("Resend confirmation link"),
 					),
 			h.p.class("auth-footer").children(
 				login ? "New here? " : "Already have an account? ",
-				h.button
-					.class("auth-toggle")
-					.attr("type", "button")
+				kit
+					.button(h, { look: "authToggle" })
 					.on("click", LoginMessage.ToggledMode())
 					.children(login ? "Create an account" : "Sign in"),
 			),

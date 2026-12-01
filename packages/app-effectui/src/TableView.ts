@@ -39,6 +39,7 @@ import { WorkspacePages } from "./queries.ts";
 import { GoToRecordPage, goToRecordPage, pushPage } from "./RecordPanel.ts";
 import { WorkspaceMembers } from "./shellQueries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 
 /** The title column's id in `editing`. */
 export const TITLE = "__title__";
@@ -445,7 +446,8 @@ export const TableViewNoDeps = Html.component({
 			model.editing?.recordId === recordId && model.editing.fieldId === fieldId;
 
 		const Input = (title: boolean, type: string) => {
-			const input = h.input
+			const input = kit
+				.input(h)
 				.ref(CellInput)
 				.attr(
 					"type",
@@ -561,7 +563,8 @@ export const TableViewNoDeps = Html.component({
 									color: result === null ? "var(--text-3)" : "var(--text)",
 								})
 								.children(label),
-							h.select
+							kit
+								.select(h)
 								.attr("name", "column-summary")
 								.attr("title", "Summary")
 								.attr("aria-label", `Summary of ${field?.name ?? "title"}`)
@@ -687,18 +690,14 @@ export const TableViewNoDeps = Html.component({
 										h.td.class(ui.gutterTd).children(
 											// The grip only keeps the look: rows don't drag here.
 											h.div.class("flex items-center gap-0.5").children(
-												h.input
+												kit
+													.input(h, { look: "rowSelect", on: selected })
 													.attr("type", "checkbox")
 													.attr("name", "row-select")
 													.attr("title", "Select row")
 													.attr(
 														"aria-label",
 														`Select ${row.record.title || "Untitled"}`,
-													)
-													.class(
-														selected
-															? "cursor-pointer"
-															: "cursor-pointer opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100",
 													)
 													.style({ marginRight: "2px" })
 													.checked(selected)
@@ -712,13 +711,11 @@ export const TableViewNoDeps = Html.component({
 													.class(ui.grip)
 													.attr("aria-hidden", "true")
 													.children("⋮⋮"),
-												h.button
-													.attr("type", "button")
-													.class(
-														row.record.pageId === null
-															? `${ui.openRecord} opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100`
-															: ui.openRecord,
-													)
+												kit
+													.button(h, {
+														look: "tableOpenRecord",
+														on: row.record.pageId === null,
+													})
 													.attr(
 														"title",
 														row.record.pageId === null
@@ -770,9 +767,8 @@ export const TableViewNoDeps = Html.component({
 									h.td
 										.attr("colspan", String(columns))
 										.children(
-											h.button
-												.attr("type", "button")
-												.class(ui.newRecord)
+											kit
+												.button(h, { look: "newRecord" })
 												.on("click", TableMessage.ClickedNewRecord())
 												.children(
 													h.span
@@ -840,9 +836,8 @@ export const TableViewNoDeps = Html.component({
 							.children(
 								`${rows.length} ${rows.length === 1 ? "record" : "records"}`,
 							),
-						h.button
-							.attr("type", "button")
-							.class("db-strip-new")
+						kit
+							.button(h, { look: "dbStripNew" })
 							.on("click", TableMessage.ClickedNewRecord())
 							.children("+ New"),
 					),
@@ -856,17 +851,15 @@ export const TableViewNoDeps = Html.component({
 							.key(row.record.id)
 							.class("db-ruler-row")
 							.children(
-								h.button
-									.attr("type", "button")
-									.class("n")
+								kit
+									.button(h, { look: "rulerName" })
 									.on(
 										"click",
 										TableMessage.ClickedOpenRecord({ recordId: row.record.id }),
 									)
 									.children(row.record.title || "Untitled"),
-								h.button
-									.attr("type", "button")
-									.class("v")
+								kit
+									.button(h, { look: "rulerValue" })
 									.attr("disabled", editable ? undefined : "")
 									.on(
 										"click",
@@ -890,7 +883,8 @@ export const TableViewNoDeps = Html.component({
 									maximumFractionDigits: 2,
 								}),
 							),
-					h.select
+					kit
+						.select(h)
 						.attr("name", "mobile-column-summary")
 						.attr("title", "Summary")
 						.attr("aria-label", `Summary for ${field.name}`)
@@ -913,10 +907,9 @@ export const TableViewNoDeps = Html.component({
 				editRow !== undefined &&
 					editField !== undefined && [
 						// Closing blurs the editor first, which commits, as on desktop.
-						h.button
+						kit
+							.button(h, { look: "sheetScrim" })
 							.key("scrim")
-							.attr("type", "button")
-							.class("db-sheet-scrim")
 							.attr("aria-label", "Close editor")
 							.on("click", TableMessage.PressedCellKey({ key: "Escape" })),
 						h.div

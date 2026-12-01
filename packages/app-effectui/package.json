@@ -71,10 +71,6 @@
 		"#multi-select": {
 			"types": "./src/app-db.d.ts",
 			"default": "../app/src/lib/multiSelect.ts"
-		},
-		"#button-styles": {
-			"types": "./src/button-styles.d.ts",
-			"default": "../app/src/components/ui/buttonStyles.ts"
 		}
 	},
 	"scripts": {

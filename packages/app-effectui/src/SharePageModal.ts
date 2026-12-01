@@ -4,7 +4,6 @@ import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { capture } from "#analytics";
 import { CurrentUser } from "./adminQueries.ts";
-import { buttonClass, modal } from "./appUi.ts";
 import {
 	type AclEntry,
 	AclRelation,
@@ -20,6 +19,7 @@ import {
 	WorkspaceMembers,
 } from "./shellQueries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 
 const RELATIONS: ReadonlyArray<AclRelation> = ["viewer", "editor", "owner"];
 const WorkspaceAccess = Schema.Literals(["off", "viewer", "editor", "owner"]);
@@ -37,7 +37,7 @@ export const SharePageMessage = UiSchema.TaggedEnum({
 
 export const SharePageEvents = UiSchema.TaggedEnum({ RequestedClose: {} });
 
-/** One ACL write, checked against the revision the modal shows. */
+/** One ACL write, checked against the revision the kit.modal shows. */
 export class WritePermissions extends Command.Service<WritePermissions>()(
 	"notara/WritePermissions",
 	{
@@ -97,8 +97,6 @@ const H3 =
 	"text-[11.5px] font-semibold text-text-3 uppercase tracking-[0.06em]";
 const AVATAR =
 	"w-[30px] h-[30px] rounded-full bg-accent-dim border border-[var(--accent-glow)] flex items-center justify-center text-[13px] font-semibold shrink-0 text-accent-2";
-const SELECT =
-	"px-1.5 py-1 border border-border rounded text-[12px] bg-surface-2 text-text-2";
 
 /** Who can see a page: grants to people, the workspace, and the web. */
 export const SharePageModalNoDeps = Html.component({
@@ -221,8 +219,8 @@ export const SharePageModalNoDeps = Html.component({
 				h.section
 					.class("mb-5")
 					.children(
-						h.div
-							.class("px-3 py-2.5 bg-surface-2 border border-border rounded-lg")
+						kit
+							.card(h, { look: "shareNote" })
 							.children(
 								h.p
 									.class("m-0 text-[13px] text-text-2")
@@ -246,9 +244,8 @@ export const SharePageModalNoDeps = Html.component({
 						h.h3.class(H3).children("People with access"),
 						manage &&
 							available.length > 0 &&
-							h.button
-								.class(buttonClass.secondary)
-								.attr("type", "button")
+							kit
+								.button(h, { variant: "secondary", size: "sm" })
 								.attr("disabled", model.pending ? "" : undefined)
 								.on("click", SharePageMessage.ClickedTogglePicker())
 								.children(model.pickerOpen ? "Cancel" : "+ Add member"),
@@ -279,12 +276,9 @@ export const SharePageModalNoDeps = Html.component({
 												),
 											h.div.class("flex gap-1 ml-auto").children(
 												RELATIONS.map((r) =>
-													h.button
+													kit
+														.button(h, { look: "chipButton" })
 														.key(r)
-														.class(
-															"px-2 py-1 border border-border rounded text-[11px] cursor-pointer bg-surface-2 text-text-2 hover:bg-surface-3 disabled:opacity-50",
-														)
-														.attr("type", "button")
 														.attr("disabled", model.pending ? "" : undefined)
 														.on(
 															"click",
@@ -322,10 +316,10 @@ export const SharePageModalNoDeps = Html.component({
 												.class("text-[11.5px] text-text-3")
 												.children(member?.email ?? ""),
 										),
-									h.select
+									kit
+										.select(h, { look: "memberAccess" })
 										.attr("name", "member-access")
 										.attr("aria-label", `Access for ${label}`)
-										.class(`${SELECT} ml-auto`)
 										.value(e.relation)
 										.attr("disabled", off ? "" : undefined)
 										.on("change", ({ value }) =>
@@ -342,11 +336,8 @@ export const SharePageModalNoDeps = Html.component({
 											),
 										),
 									manage &&
-										h.button
-											.class(
-												"bg-transparent border-none text-text-3 cursor-pointer text-[12px] p-1 rounded transition-all duration-[var(--t)] ease-[var(--ease)] hover:text-danger hover:bg-danger-dim disabled:opacity-50",
-											)
-											.attr("type", "button")
+										kit
+											.button(h, { look: "sharedRemove" })
 											.attr("aria-label", `Remove ${label}`)
 											.attr("disabled", model.pending ? "" : undefined)
 											.on(
@@ -410,9 +401,9 @@ export const SharePageModalNoDeps = Html.component({
 						)
 						.children(
 							"Workspace members can:",
-							h.select
+							kit
+								.select(h, { look: "workspaceAccess" })
 								.attr("name", "workspace-access")
-								.class(SELECT)
 								.value(workspaceEntry?.relation ?? "off")
 								.attr("disabled", off ? "" : undefined)
 								.on("change", ({ value }) =>
@@ -437,7 +428,7 @@ export const SharePageModalNoDeps = Html.component({
 				),
 			);
 		})();
-		return modal(h, { title: "Share page", onClose: close }, body);
+		return kit.modal(h, { title: "Share page", onClose: close }, body);
 	},
 });
 

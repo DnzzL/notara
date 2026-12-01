@@ -2,7 +2,6 @@ import { Command, Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { buttonClass } from "#button-styles";
 import { AdminApi } from "./AdminApi.ts";
 import {
 	BACKUP_SCHEDULE_LABELS,
@@ -14,6 +13,7 @@ import {
 	S3Settings,
 } from "./adminDomain.ts";
 import { BackupList, BackupSettings } from "./adminQueries.ts";
+import * as kit from "./ui/index.ts";
 
 export const RESTORE_WORD = "RESTORE";
 
@@ -287,7 +287,8 @@ export const BackupsPanelNoDeps = Html.component({
 		) =>
 			h.label.class("settings-field").children(
 				h.span.children(label),
-				h.input
+				kit
+					.input(h)
 					.attr("type", type)
 					.attr("name", FIELD_NAMES[name])
 					.attr("placeholder", placeholder)
@@ -313,7 +314,8 @@ export const BackupsPanelNoDeps = Html.component({
 			model.error !== null &&
 				h.p.class("auth-error").attr("role", "alert").children(model.error),
 			h.label.class("settings-toggle-row").children(
-				h.input
+				kit
+					.input(h)
 					.attr("type", "checkbox")
 					.attr("name", "s3-enabled")
 					.attr("checked", s.s3Enabled ? "" : undefined)
@@ -348,8 +350,8 @@ export const BackupsPanelNoDeps = Html.component({
 						text("s3Prefix", "Key prefix", "text", "backups", true),
 						h.label.class("settings-field").children(
 							h.span.children("Automatic backup"),
-							h.select
-								.class("settings-select")
+							kit
+								.select(h, { look: "settingsSelect" })
 								.attr("name", "s3-backup-schedule")
 								.value(s.s3Schedule)
 								.on("change", ({ value }) =>
@@ -363,7 +365,8 @@ export const BackupsPanelNoDeps = Html.component({
 						),
 						h.label.class("settings-field").children(
 							h.span.children("Keep last"),
-							h.input
+							kit
+								.input(h)
 								.attr("type", "number")
 								.attr("min", "0")
 								.attr("name", "s3-keep-last")
@@ -395,9 +398,8 @@ export const BackupsPanelNoDeps = Html.component({
 										? "No backup yet"
 										: `Last backup: ${model.lastBackup}`,
 								),
-						h.button
-							.class(buttonClass({ variant: "secondary" }))
-							.attr("type", "button")
+						kit
+							.button(h, { variant: "secondary" })
 							.attr("disabled", model.backup === "running" ? "" : undefined)
 							.on("click", BackupsMessage.ClickedBackup())
 							.children(
@@ -415,8 +417,8 @@ export const BackupsPanelNoDeps = Html.component({
 					h.div.class("settings-fields").children(
 						h.label.class("settings-field").children(
 							h.span.children("Backup to restore"),
-							h.select
-								.class("settings-select")
+							kit
+								.select(h, { look: "settingsSelect" })
 								.attr("name", "restore-backup")
 								.value(model.selectedKey)
 								.attr("disabled", model.restore === "running" ? "" : undefined)
@@ -444,7 +446,8 @@ export const BackupsPanelNoDeps = Html.component({
 								h.span.children(
 									`Type ${RESTORE_WORD} to confirm overwriting all data`,
 								),
-								h.input
+								kit
+									.input(h)
 									.attr("type", "text")
 									.value(model.confirmText)
 									.on("input", ({ value }) =>
@@ -459,9 +462,8 @@ export const BackupsPanelNoDeps = Html.component({
 									`settings-backup-msg${model.restore === "done" ? " success" : ""}`,
 								)
 								.children(model.restoreMessage),
-						h.button
-							.class(buttonClass({ variant: "danger" }))
-							.attr("type", "button")
+						kit
+							.button(h, { variant: "danger" })
 							.attr(
 								"disabled",
 								model.selectedKey === "" ||
@@ -475,9 +477,8 @@ export const BackupsPanelNoDeps = Html.component({
 					),
 				),
 			h.div.class("settings-modal-actions").children(
-				h.button
-					.class(buttonClass({ variant: "primary" }))
-					.attr("type", "button")
+				kit
+					.button(h, { variant: "primary" })
 					.attr("disabled", model.save === "saving" ? "" : undefined)
 					.on("click", BackupsMessage.ClickedSave())
 					.children(

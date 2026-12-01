@@ -27,6 +27,7 @@ import { WorkspacePages } from "./queries.ts";
 import { GoToRecordPage, goToRecordPage, pushPage } from "./RecordPanel.ts";
 import { WorkspaceMembers } from "./shellQueries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 
 const CARD = "application/x-notara-record";
 
@@ -233,16 +234,16 @@ export const BoardViewNoDeps = Html.component({
 		const names = namesOf(sourcesOf(h.queries, contents));
 
 		const card = (row: Row) =>
-			h.div
+			kit
+				.card(h, { look: "board" })
 				.key(row.record.id)
-				.class(ui.card)
 				.draggable({ [CARD]: row.record.id })
 				.children(
-					h.button
-						.attr("type", "button")
-						.class(
-							`${ui.openRecord} absolute top-1.5 right-1.5 z-[1] ${row.record.pageId === null ? "opacity-0 group-hover:opacity-100 focus-visible:opacity-100" : ""}`,
-						)
+					kit
+						.button(h, {
+							look: "boardOpenRecord",
+							on: row.record.pageId === null,
+						})
 						.attr(
 							"title",
 							row.record.pageId === null ? "Open record" : "Open page",
@@ -327,9 +328,8 @@ export const BoardViewNoDeps = Html.component({
 					),
 				h.div.class(ui.columnBody(model.over === key)).children(rows.map(card)),
 				h.div.style({ padding: "8px 4px" }).children(
-					h.button
-						.attr("type", "button")
-						.class(ui.addCard)
+					kit
+						.button(h, { look: "addCard" })
 						.on("click", BoardMessage.ClickedNewCard({ column: key }))
 						.children("+ New"),
 				),
@@ -367,9 +367,8 @@ export const BoardViewNoDeps = Html.component({
 				h.span
 					.class("right")
 					.children(`${count} ${count === 1 ? "card" : "cards"}`),
-				h.button
-					.attr("type", "button")
-					.class("db-strip-new")
+				kit
+					.button(h, { look: "dbStripNew" })
 					.on("click", BoardMessage.ClickedNewCard({ column: current.key }))
 					.children("+ New"),
 			),
@@ -377,10 +376,9 @@ export const BoardViewNoDeps = Html.component({
 				count === 0 &&
 					h.div.class("db-ruler-empty").children("Nothing in this group."),
 				current.rows.map((row) =>
-					h.button
+					kit
+						.button(h, { look: "boardCard" })
 						.key(row.record.id)
-						.attr("type", "button")
-						.class("db-board-card")
 						.on(
 							"click",
 							BoardMessage.ClickedOpenRecord({ recordId: row.record.id }),

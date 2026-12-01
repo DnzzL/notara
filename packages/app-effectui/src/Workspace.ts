@@ -14,6 +14,7 @@ import { AppRoute } from "./routes.ts";
 import { Sidebar } from "./Sidebar.ts";
 import { rememberRecentPage } from "./shellQueries.ts";
 import { Toaster, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 import { WorkspaceBar } from "./WorkspaceBar.ts";
 
 /** Feeds the search palette's Recent list, as opening a page does in the app. */
@@ -254,9 +255,8 @@ export const WorkspaceShell = Html.component({
 								h.div
 									.class("mobile-topbar")
 									.children(
-										h.button
-											.class("mobile-menu-btn")
-											.attr("type", "button")
+										kit
+											.button(h, { look: "mobileMenu" })
 											.attr("aria-label", "Toggle sidebar")
 											.on("click", WorkspaceMessage.ToggledSidebar())
 											.children(MenuIcon(h)),
@@ -313,7 +313,7 @@ export const WorkspaceShell = Html.component({
 							OnboardingTour(h, {
 								onEmit: { Ended: () => WorkspaceMessage.ClosedTour() },
 							}),
-						// An open modal shows the toasts itself (appUi.modal).
+						// An open modal shows the toasts itself (ui/modal).
 						h.div
 							.class("contents [body:has(dialog[open])_&]:hidden")
 							.children(Toaster(h, { key: "toaster", props: {} })),

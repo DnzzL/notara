@@ -4,8 +4,8 @@ import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { AuditEntry, WorkspaceDetails } from "./adminDomain.ts";
 import { ApiAuditLog } from "./adminQueries.ts";
-import { modal } from "./appUi.ts";
 import { MembersPanel } from "./MembersPanel.ts";
+import * as kit from "./ui/index.ts";
 
 // ── Owner-only: what API keys wrote ──────────────────────────────────────────
 
@@ -60,10 +60,8 @@ export const ApiActivityNoDeps = Html.component({
 					"text-[11.5px] font-semibold mb-2.5 text-text-3 uppercase tracking-[0.06em]",
 				)
 				.children("API activity"),
-			h.select
-				.class(
-					"mb-2 px-2 py-1 border border-border rounded-lg text-[12px] bg-surface-2 text-text",
-				)
+			kit
+				.select(h, { look: "auditKey" })
 				.attr("name", "audit-key")
 				.attr("aria-label", "Filter by key")
 				.value(model.keyId)
@@ -125,7 +123,7 @@ export const WorkspaceSettingsModal = Html.component({
 		ClickedClose: ($) => $.emit(WorkspaceSettingsEvents.Closed()),
 	},
 	view: (h) =>
-		modal(
+		kit.modal(
 			h,
 			{
 				title: `Workspace settings — ${h.props.workspace.name}`,

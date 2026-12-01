@@ -3,6 +3,7 @@ import type { Html } from "@effect/ui/html";
 import { AsyncResult } from "effect/reactivity";
 import { CheckSquare, type Names, optionDot } from "./dbCells.ts";
 import { type Field, listValue, type RelatedRecord } from "./dbDomain.ts";
+import * as kit from "./ui/index.ts";
 
 // The list editors of packages/app's InlineCellEditor (SelectPopover and
 // CellInlineMultiAutocomplete), shared by the table and the record panel.
@@ -243,7 +244,8 @@ export const pickerView = <M>(
 	const listId = `pick-${o.field.id}`;
 	const select = o.field.type === "select" || o.field.type === "multiSelect";
 	const options = o.field.options ?? [];
-	const input = h.input
+	const input = kit
+		.input(h)
 		.ref(o.input)
 		.attr("name", "cell-picker")
 		.attr("role", "combobox")
