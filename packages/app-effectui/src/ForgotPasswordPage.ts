@@ -4,6 +4,7 @@ import { Effect, Schema } from "effect";
 import { AuthApi } from "./AuthApi.ts";
 import { authCard, authField } from "./authChrome.ts";
 import { AppRoute } from "./routes.ts";
+import * as kit from "./ui/index.ts";
 
 export const ForgotPasswordMessage = UiSchema.TaggedEnum({
 	ChangedEmail: { value: Schema.String },
@@ -75,7 +76,8 @@ export const ForgotPasswordPageNoDeps = Html.component({
 								h,
 								"auth-email",
 								"Email",
-								h.input
+								kit
+									.input(h)
 									.attr("id", "auth-email")
 									.attr("type", "email")
 									.attr("placeholder", "you@example.com")
@@ -91,9 +93,8 @@ export const ForgotPasswordPageNoDeps = Html.component({
 									.class("auth-error")
 									.attr("role", "alert")
 									.children(model.error),
-							h.button
-								.class("auth-submit")
-								.attr("type", "submit")
+							kit
+								.button(h, { look: "authSubmit", submit: true })
 								.attr("disabled", model.status === "sending" ? "" : undefined)
 								.children(
 									model.status === "sending" ? "Sending..." : "Send reset link",

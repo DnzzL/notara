@@ -1,11 +1,10 @@
 import { Command, Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
-import { buttonClass as sharedButtonClass } from "#button-styles";
 import { AdminApi } from "./AdminApi.ts";
 import { ImportSummary } from "./adminDomain.ts";
-import { modal } from "./appUi.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 
 export const ImportMessage = UiSchema.TaggedEnum({
 	ChoseFiles: { files: Schema.Array(Schema.instanceOf(File)) },
@@ -71,7 +70,7 @@ export class ReloadPage extends Command.Service<ReloadPage>()(
 
 const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-// "Mounted = open" (see appUi.modal). The File sits in the Model, which is fine
+// "Mounted = open" (see ui/modal). The File sits in the Model, which is fine
 // because nothing here restores from history or hydrates (`restore: false`).
 export const ImportModalNoDeps = Html.component({
 	name: "ImportModal",
@@ -130,9 +129,9 @@ export const ImportModalNoDeps = Html.component({
 			message: typeof ImportMessage.Type,
 			off = false,
 		) =>
-			h.button
-				.class(sharedButtonClass({ variant }))
-				.attr("type", "button")
+			kit
+				.button(h, { variant })
+
 				.attr("disabled", off ? "" : undefined)
 				.on("click", message)
 				.children(label);
@@ -147,20 +146,13 @@ export const ImportModalNoDeps = Html.component({
 					...(rest as never[]),
 				);
 		// packages/app's ImportModal: an Ark dialog, so its own shell and paddings.
-		return modal(
+		return kit.modal(
 			h,
 			{
 				title: "Import Notion export",
 				onClose: ImportMessage.ClickedClose(),
 				dismissible: model.status !== "uploading",
-				shell:
-					"bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-xl)] w-[480px] max-w-full overflow-hidden [animation:modal-pop_0.18s_var(--ease-spring)]",
-				body: "p-5",
-				header:
-					"flex items-center justify-between px-5 py-4 border-b border-border",
-				titleClass: "text-[15px] font-semibold text-text",
-				closeClass:
-					"bg-transparent border-none text-[17px] cursor-pointer text-text-3 p-1.5 rounded transition-[all] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-35 disabled:cursor-default hover:bg-surface-3 hover:text-text",
+				look: "import",
 			},
 			model.status === "idle" &&
 				h.div.children(
@@ -175,8 +167,9 @@ export const ImportModalNoDeps = Html.component({
 						.dropTarget({ accepts: ["Files"] })
 						.on("drop", ({ files }) => ImportMessage.ChoseFiles({ files }))
 						.children(
-							h.input
-								.class("sr-only")
+							kit
+								.input(h, { look: "srOnly" })
+
 								.attr("type", "file")
 								.attr("name", "import-file")
 								.attr("accept", ".zip")
@@ -198,28 +191,24 @@ export const ImportModalNoDeps = Html.component({
 												h.strong.children("click to browse"),
 											),
 										)
-								: h.div
-										.class("import-file-selected")
-										.children(
-											h.span
-												.class("import-file-icon")
-												.attr("aria-hidden", "true")
-												.children("📦"),
-											h.div.children(
-												h.div
-													.class("import-file-name")
-													.children(model.file.name),
-												h.div
-													.class("import-file-size")
-													.children(mb(model.file.size)),
-											),
-											h.button
-												.class("import-file-remove")
-												.attr("type", "button")
-												.attr("aria-label", "Remove file")
-												.on("click", ImportMessage.RemovedFile())
-												.children("✕"),
+								: h.div.class("import-file-selected").children(
+										h.span
+											.class("import-file-icon")
+											.attr("aria-hidden", "true")
+											.children("📦"),
+										h.div.children(
+											h.div.class("import-file-name").children(model.file.name),
+											h.div
+												.class("import-file-size")
+												.children(mb(model.file.size)),
 										),
+										kit
+											.button(h, { look: "importFileRemove" })
+
+											.attr("aria-label", "Remove file")
+											.on("click", ImportMessage.RemovedFile())
+											.children("✕"),
+									),
 						),
 					h.div
 						.class("flex justify-end gap-2 mt-4")

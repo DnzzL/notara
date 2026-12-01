@@ -1,6 +1,7 @@
 import { Command, Router, UiSchema } from "@effect/ui";
 import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Schema } from "effect";
+import * as kit from "./ui/index.ts";
 
 export const ChromeMessage = UiSchema.TaggedEnum({
 	OpenedSearch: {},
@@ -25,10 +26,6 @@ export const ChromeEvents = UiSchema.TaggedEnum({
 // Same utility classes as packages/app's Sidebar.tsx (same tokens, same Tailwind theme).
 const SEARCH_TOP =
 	"order-1 sticky top-0 z-[2] bg-sb px-2.5 pt-2.5 pb-[7px] flex flex-col gap-1.5 border-b border-transparent";
-const SEARCH_TRIGGER =
-	"flex-1 flex items-center justify-between gap-2 px-2.5 py-[7px] border border-border-mid bg-surface rounded cursor-pointer text-[12.5px] text-text-sb-3 transition-[background,border-color,color] duration-[var(--t)] ease-[var(--ease)] hover:border-text hover:text-text-sb-2 [&_kbd]:font-[var(--font-mono)] [&_kbd]:text-[10px] [&_kbd]:text-text-sb-3 [&_kbd]:bg-surface-3 [&_kbd]:border [&_kbd]:border-border [&_kbd]:rounded-sm [&_kbd]:px-[5px] [&_kbd]:py-px";
-const FILTER_INPUT =
-	"px-2.5 py-[7px] border border-border-mid rounded text-[12.5px] bg-surface outline-none text-text-sb transition-[border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] focus:border-accent focus:shadow-[0_0_0_2px_var(--accent-dim)]";
 const FOOTER =
 	"order-3 sticky bottom-0 bg-sb px-2 pt-[5px] pb-2.5 flex flex-col gap-px border-t border-border-sb";
 
@@ -86,16 +83,17 @@ export const ShellChrome = Html.component({
 		// `contents`: the buttons become flex items of the sidebar, ordered around the page tree.
 		return h.div.class("contents").children(
 			h.div.class(SEARCH_TOP).children(
-				h.button
-					.class(SEARCH_TRIGGER)
-					.attr("type", "button")
+				kit
+					.button(h, { look: "searchTrigger" })
+
 					.attr("aria-label", "Search")
 					.attr("title", "Open quick search")
 					.attr("data-search-trigger", "")
 					.on("click", ChromeMessage.OpenedSearch())
 					.children(h.span.children("Search…"), h.kbd.children("⌘K")),
-				h.input
-					.class(FILTER_INPUT)
+				kit
+					.input(h, { look: "pageFilter" })
+
 					.attr("type", "text")
 					.attr("name", "page-filter")
 					.attr("aria-label", "Filter visible pages")

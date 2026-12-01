@@ -1,5 +1,5 @@
 // Class strings copied verbatim from packages/app's database components
-// (DatabaseView, db/*, ui/Badge, ui/Input, ui/Tabs, ui/MenuItem), as appUi.ts
+// (DatabaseView, db/*, ui/Badge, ui/Input, ui/Tabs, ui/MenuItem), as ui/ does
 // does for Modal and Button: the port reuses the app's utilities, it does not
 // restyle. Keep in step with those files.
 

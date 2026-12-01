@@ -3,7 +3,7 @@ import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Schema } from "effect";
 import emojiData from "emojibase-data/en/data.json" with { type: "json" };
 import messages from "emojibase-data/en/messages.json" with { type: "json" };
-import { MENU_KEYS, stepMenu } from "./appUi.ts";
+import * as kit from "./ui/index.ts";
 
 // Same data and grouping as packages/app's EmojiPicker.
 type EmojiEntry = {
@@ -44,9 +44,6 @@ export const searchEmoji = (query: string) => {
 
 const shown = (query: string) => searchEmoji(query) ?? ALL_IN_ORDER;
 
-const EMOJI_BTN =
-	"text-[19px] leading-none bg-transparent border-none cursor-pointer p-[3px] rounded transition-[background] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 w-9 h-9 flex items-center justify-center data-[active]:bg-surface-3";
-
 export const EmojiPickerMessage = UiSchema.TaggedEnum({
 	ChangedQuery: { value: Schema.String },
 	PressedKey: { key: Schema.String },
@@ -81,7 +78,9 @@ export const EmojiPicker = Html.component({
 				return picked === undefined
 					? $.model
 					: $.emit(EmojiPickerEvents.Picked({ emoji: picked.emoji }));
-			return $.evolve({ active: stepMenu(key, $.model.active, list.length) });
+			return $.evolve({
+				active: kit.stepMenu(key, $.model.active, list.length),
+			});
 		},
 		ClickedEmoji: ($, { emoji }) => $.emit(EmojiPickerEvents.Picked({ emoji })),
 		ClickedRemove: ($) => $.emit(EmojiPickerEvents.Picked({ emoji: null })),
@@ -91,16 +90,18 @@ export const EmojiPicker = Html.component({
 		HtmlSubscription.onDocument(
 			"keydown",
 			({ key }) =>
-				MENU_KEYS.has(key) ? EmojiPickerMessage.PressedKey({ key }) : undefined,
+				kit.MENU_KEYS.has(key)
+					? EmojiPickerMessage.PressedKey({ key })
+					: undefined,
 			{ preventDefault: true, capture: true },
 		),
 	],
 	view: (h, model) => {
 		const button = (e: EmojiEntry, index: number) =>
-			h.button
+			kit
+				.button(h, { look: "emojiCell" })
 				.key(e.hexcode)
-				.class(EMOJI_BTN)
-				.attr("type", "button")
+
 				.attr("title", e.label)
 				.attr("data-active", index === model.active ? "" : undefined)
 				.on("click", EmojiPickerMessage.ClickedEmoji({ emoji: e.emoji }))
@@ -131,21 +132,18 @@ export const EmojiPicker = Html.component({
 							"flex items-center gap-2 px-2 pt-2 pb-1.5 border-b border-border shrink-0",
 						)
 						.children(
-							h.input
+							kit
+								.input(h, { look: "emojiSearch" })
 								.attr("name", "emoji-search")
-								.class(
-									"flex-1 px-2.5 py-1.5 border border-border rounded text-[13px] outline-none bg-surface-2 text-text placeholder:text-text-3 focus:border-accent focus:shadow-[0_0_0_2px_var(--accent-dim)] transition-[border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)]",
-								)
+
 								.attr("placeholder", "Search emoji…")
 								.value(model.query)
 								.on("input", ({ value }) =>
 									EmojiPickerMessage.ChangedQuery({ value }),
 								),
-							h.button
-								.class(
-									"shrink-0 bg-transparent border border-border rounded text-[12px] px-2 py-1.5 cursor-pointer text-text-3 transition-[background,color,border-color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text hover:border-border-mid leading-none",
-								)
-								.attr("type", "button")
+							kit
+								.button(h, { look: "emojiRemove" })
+
 								.attr("title", "Remove icon")
 								.on("click", EmojiPickerMessage.ClickedRemove())
 								.children("Remove"),

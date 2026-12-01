@@ -2,11 +2,11 @@ import { Command, Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { buttonClass, modal } from "./appUi.ts";
 import { PagesTag } from "./queries.ts";
 import { ShellApi, type TrashItem, TrashKind } from "./ShellApi.ts";
 import { TrashContents, TrashTag } from "./shellQueries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 
 const Op = Schema.Literals(["restore", "purge"]);
 
@@ -135,14 +135,13 @@ export const TrashModalNoDeps = Html.component({
 			const disabled = model.busy.includes(item.id);
 			const target = { kind: item.kind, id: item.id };
 			const button = (
-				variant: keyof typeof buttonClass,
+				variant: "primary" | "secondary" | "danger" | "ghost",
 				label: string,
 				message: typeof TrashMessage.Type,
 				off = false,
 			) =>
-				h.button
-					.class(buttonClass[variant])
-					.attr("type", "button")
+				kit
+					.button(h, { variant, size: "sm" })
 					.attr("disabled", off ? "" : undefined)
 					.on("click", message)
 					.children(label);
@@ -226,12 +225,12 @@ export const TrashModalNoDeps = Html.component({
 								.children(mine.map(row)),
 						);
 		};
-		return modal(
+		return kit.modal(
 			h,
 			{
 				title: "Trash",
 				onClose: TrashMessage.ClickedClose(),
-				className: "max-w-[560px]",
+				wide: true,
 			},
 			h.p
 				.class("text-[13.5px] text-text-2 leading-relaxed mb-4")

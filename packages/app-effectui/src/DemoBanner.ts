@@ -1,6 +1,7 @@
 import { UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
+import * as kit from "./ui/index.ts";
 
 export const DemoBannerMessage = UiSchema.TaggedEnum({ ClickedDismiss: {} });
 
@@ -20,19 +21,17 @@ export const DemoBanner = Html.component({
 	view: (h, model) =>
 		model.dismissed
 			? h.span.attr("hidden", "")
-			: h.div
-					.class("demo-banner")
-					.children(
-						h.span.children(
-							"You're in a ",
-							h.strong.children("temporary demo workspace"),
-							". It's wiped automatically, so don't keep anything you need here.",
-						),
-						h.button
-							.attr("type", "button")
-							.class("demo-banner-dismiss")
-							.attr("aria-label", "Dismiss demo notice")
-							.on("click", DemoBannerMessage.ClickedDismiss())
-							.children("×"),
+			: h.div.class("demo-banner").children(
+					h.span.children(
+						"You're in a ",
+						h.strong.children("temporary demo workspace"),
+						". It's wiped automatically, so don't keep anything you need here.",
 					),
+					kit
+						.button(h, { look: "demoDismiss" })
+
+						.attr("aria-label", "Dismiss demo notice")
+						.on("click", DemoBannerMessage.ClickedDismiss())
+						.children("×"),
+				),
 });

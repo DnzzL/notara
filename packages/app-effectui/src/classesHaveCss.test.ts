@@ -3,6 +3,9 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { compile } from "tailwindcss";
 import { expect, it } from "vitest";
+import { looks } from "./ui/looks.ts";
+import { modalLooks } from "./ui/modal.ts";
+import { coreClass } from "./ui/recipe.ts";
 
 // A class passed to `.class(...)` with no CSS rule fails silently: the element
 // renders unstyled. This scans the sources for every such class and checks it
@@ -36,9 +39,37 @@ const ALLOWED = new Set([
 	"db-cell",
 ]);
 
-const sources = readdirSync(src)
-	.filter((f) => f.endsWith(".ts") && !/\.(test|d)\.ts$/.test(f))
-	.map((f) => ({ file: f, text: read(src + f) }));
+const sourceFiles = (dir: string): string[] =>
+	readdirSync(src + dir)
+		.filter((f) => f.endsWith(".ts") && !/\.(test|d)\.ts$/.test(f))
+		.map((f) => dir + f);
+
+const sources = [...sourceFiles(""), ...sourceFiles("ui/")].map((file) => ({
+	file,
+	text: read(src + file),
+}));
+
+/** Every class the kit can hand out: the named looks, the modal frames, the button recipe. */
+const kitClasses = (): string[] => {
+	const variants = ["primary", "secondary", "ghost", "danger"] as const;
+	const sizes = ["sm", "md", "lg"] as const;
+	return [
+		...Object.values(looks).flatMap((table) =>
+			Object.values(table).flatMap((look) =>
+				typeof look === "string" ? [look] : [look.off, look.on],
+			),
+		),
+		...Object.values(modalLooks).flatMap((frame) => Object.values(frame)),
+		...variants.flatMap((variant) =>
+			sizes.flatMap((size) =>
+				[false, true].flatMap((icon) => [
+					coreClass({ variant, size, icon }),
+					coreClass({ variant, size, icon, full: true }),
+				]),
+			),
+		),
+	];
+};
 
 /**
  * The string literals passed straight to `.class(...)`, split into class
@@ -89,6 +120,7 @@ const used = (): Map<string, Set<string>> => {
 			}
 		}
 	}
+	for (const literal of kitClasses()) add("ui/", literal);
 	return found;
 };
 
@@ -133,4 +165,20 @@ const orphans = async () => {
 
 it("every class passed to .class() has a CSS rule", async () => {
 	expect(await orphans()).toEqual([]);
+});
+
+/**
+ * A raw `<button>`, `<input>`, `<textarea>` or `<select>` skips the kit, so
+ * its classes escape the design system. Only src/ui may build them; a screen
+ * that must, goes here with its reason.
+ */
+const RAW_ALLOWED: Record<string, string> = {};
+
+it("no screen builds a button or a form field outside the kit", () => {
+	const raw = sourceFiles("")
+		.filter((file) => !(file in RAW_ALLOWED))
+		.filter((file) =>
+			/\bh\.(button|input|textarea|select)\b/.test(read(src + file)),
+		);
+	expect(raw).toEqual([]);
 });

@@ -1,6 +1,7 @@
 import type { Html } from "@effect/ui/html";
 import type { ViewType } from "./dbDomain.ts";
 import { ui } from "./dbUi.ts";
+import * as kit from "./ui/index.ts";
 
 /** packages/app's db/viewTypes: the three ways to render the same records. */
 export const VIEW_TYPES = [
@@ -21,11 +22,12 @@ export const viewTypeTabs = <M>(
 		.attr("aria-label", "View type")
 		.children(
 			VIEW_TYPES.map(({ value, label }) =>
-				h.button
+				kit
+					.tab(h, { look: "dbViewType", on: current === value })
 					.key(value)
-					.attr("type", "button")
+
 					.attr("role", "tab")
-					.class(ui.tab(current === value))
+
 					.attr("aria-selected", current === value ? "true" : "false")
 					.on("click", toMessage(value))
 					.children(label),

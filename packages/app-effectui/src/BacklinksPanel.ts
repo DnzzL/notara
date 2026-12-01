@@ -5,6 +5,7 @@ import { AsyncResult } from "effect/reactivity";
 import { AppRoute } from "./routes.ts";
 import type { Backlink } from "./ShellApi.ts";
 import { PageBacklinks } from "./shellQueries.ts";
+import * as kit from "./ui/index.ts";
 
 export const BacklinksMessage = UiSchema.TaggedEnum({
 	ClickedToggle: {},
@@ -58,9 +59,9 @@ export const BacklinksPanelNoDeps = Html.component({
 		const value = AsyncResult.isSuccess(links) ? links.value : [];
 		const count = value.length;
 		return h.div.class("mt-6 pt-2 border-t border-border").children(
-			h.button
-				.class("hover:bg-surface-2 rounded w-full")
-				.attr("type", "button")
+			kit
+				.button(h, { look: "backlinkToggle" })
+
 				.attr("aria-expanded", String(model.expanded))
 				.style({
 					display: "flex",
@@ -93,10 +94,10 @@ export const BacklinksPanelNoDeps = Html.component({
 							count === 0 &&
 							h.div.style(MUTED).children("No pages reference this page"),
 						value.map((link) =>
-							h.button
+							kit
+								.button(h, { look: "backlinkRow" })
 								.key(link.blockId)
-								.class("hover:bg-surface-2 rounded block w-full")
-								.attr("type", "button")
+
 								.style({
 									display: "block",
 									width: "100%",

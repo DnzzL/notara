@@ -10,6 +10,7 @@ import { PagesTag } from "./queries.ts";
 import { PagePatch, ShellApi } from "./ShellApi.ts";
 import { WorkspaceMembers } from "./shellQueries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 
 export const PageHeaderMessage = UiSchema.TaggedEnum({
 	ClickedTitle: {},
@@ -53,10 +54,6 @@ export class SavePage extends Command.Service<SavePage>()("notara/SavePage", {
 const TitleInput = Html.ref("PageHeader.title", "input");
 const IconButton = Html.ref("PageHeader.icon", "button");
 const silent = () => Component.noop;
-
-// packages/app's IconButton (ghost) classes, merged as tailwind-merge does.
-const ICON_BUTTON =
-	"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer leading-none whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent text-text-3 hover:bg-surface-3 justify-center aspect-square p-0 pointer-coarse:min-w-11";
 
 /**
  * The page's header row, as in packages/app: icon, title (click to rename),
@@ -150,21 +147,20 @@ export const PageHeaderNoDeps = Html.component({
 				? h.queries.members.value.find((m) => m.userId === page.updatedBy)?.name
 				: undefined;
 		return h.div.class("flex items-center gap-2.5 mb-7").children(
-			h.button
-				.class(`${ICON_BUTTON} hover:text-text w-[38px] h-[38px] text-[2.4em]`)
-				.attr("type", "button")
+			kit
+				.button(h, { look: "iconPicker" })
+
 				.attr("title", "Change icon")
 				.ref(IconButton)
 				.on("click", PageHeaderMessage.ClickedIcon())
 				.children(page.icon || "📄"),
 			model.draft !== null
-				? h.input
+				? kit
+						.input(h, { look: "pageTitle" })
 						.attr("type", "text")
 						.attr("name", "page-title")
 						.attr("aria-label", "Page title")
-						.class(
-							"[font-family:var(--font-title)] text-[2.4em] font-bold border-2 border-accent rounded-lg outline-none w-full px-2 py-1 text-text bg-surface-2 tracking-[-0.025em] leading-[1.22]",
-						)
+
 						.attr("placeholder", "Page title...")
 						.ref(TitleInput)
 						.value(model.draft)
@@ -184,9 +180,9 @@ export const PageHeaderNoDeps = Html.component({
 						.style({ cursor: "pointer" })
 						.on("click", PageHeaderMessage.ClickedTitle())
 						.children(page.title || "Untitled"),
-			h.button
-				.class(`${ICON_BUTTON} w-7 h-7 text-[20px] hover:text-star`)
-				.attr("type", "button")
+			kit
+				.button(h, { look: "favoriteStar" })
+
 				.attr("title", page.isFavorite ? "Unfavorite" : "Add to favorites")
 				.on("click", PageHeaderMessage.ClickedFavorite())
 				.children(page.isFavorite ? "★" : "☆"),

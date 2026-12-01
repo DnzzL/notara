@@ -17,9 +17,7 @@ import {
 	stepTarget,
 } from "#block-document";
 import { SLASH_COMMANDS } from "#block-types";
-import { buttonClass } from "#button-styles";
 import { defaultContentForType } from "#editor-schema";
-import { MENU_KEYS, stepMenu } from "./appUi.ts";
 import {
 	AttachBlockEditor,
 	FocusRequest,
@@ -38,6 +36,7 @@ import { DatabasesTag } from "./dbDomain.ts";
 import { BlockSummary } from "./domain.ts";
 import { NotaraApi } from "./NotaraApi.ts";
 import { AppRoute } from "./routes.ts";
+import * as kit from "./ui/index.ts";
 import { ViewReferenceBlock } from "./ViewReferenceBlock.ts";
 
 export { AttachBlockEditor } from "./BlockHost.ts";
@@ -663,7 +662,7 @@ export const BlockEditorNoDeps = Html.component({
 			return $.evolve({
 				slash: {
 					...slash,
-					active: stepMenu(key, slash.active, matches.length),
+					active: kit.stepMenu(key, slash.active, matches.length),
 				},
 			});
 		},
@@ -733,7 +732,7 @@ export const BlockEditorNoDeps = Html.component({
 			return $.evolve({
 				menu: {
 					...menu,
-					active: stepMenu(
+					active: kit.stepMenu(
 						key,
 						menu.active,
 						menuItemsFor($.model.blocks, menu.blockId).length,
@@ -800,7 +799,7 @@ export const BlockEditorNoDeps = Html.component({
 			HtmlSubscription.onDocument(
 				"keydown",
 				({ key }) =>
-					MENU_KEYS.has(key)
+					kit.MENU_KEYS.has(key)
 						? BlockEditorMessage.PressedMenuKey({ key, newId: ulid() })
 						: undefined,
 				{ preventDefault: true, capture: true },
@@ -989,29 +988,25 @@ export const BlockEditorNoDeps = Html.component({
 			// packages/app's empty-page box: the only way into a blank page.
 			model.blocks.length === 0 &&
 				loose.length === 0 &&
-				h.button
+				kit
+					.button(h, { look: "emptyBlock" })
 					.key("empty")
-					.class(
-						"flex flex-col items-center justify-center gap-2 w-full min-h-[100px] text-center rounded border-2 border-dashed border-border-mid bg-transparent cursor-pointer transition-[border-color,background] duration-[var(--t)] ease-[var(--ease)] hover:border-accent hover:bg-accent-dim max-[880px]:min-h-[80px]",
-					)
-					.attr("type", "button")
+
 					.on("click", newBlock)
 					.children(
 						h.span
 							.class("text-[14px] text-text-3")
 							.children("This page is empty"),
-						h.span
-							.class(buttonClass({ variant: "secondary", size: "sm" }))
+						kit
+							.buttonFace(h, { variant: "secondary", size: "sm" })
 							.children("+ New block"),
 					),
 			// packages/app's add-block bar and mobile floating button: both append.
 			model.blocks.length > 0 && [
-				h.button
+				kit
+					.button(h, { look: "newBlockBar" })
 					.key("new-block")
-					.class(
-						"group flex items-center gap-2 py-1.5 pl-[52px] pr-0 mt-1 opacity-35 cursor-pointer transition-opacity duration-[var(--t)] ease-[var(--ease)] border-none bg-transparent w-full text-left text-[14px] text-text-3 hover:opacity-70 active:opacity-100 max-[880px]:pl-3 max-[880px]:opacity-60",
-					)
-					.attr("type", "button")
+
 					.on("click", newBlock)
 					.children(
 						h.span
@@ -1022,10 +1017,10 @@ export const BlockEditorNoDeps = Html.component({
 							.children("+"),
 						h.span.children("New block"),
 					),
-				h.button
+				kit
+					.button(h, { look: "fab" })
 					.key("fab")
-					.class("fab-add-block")
-					.attr("type", "button")
+
 					.attr("aria-label", "Add block")
 					.on("click", newBlock)
 					.children(
@@ -1292,11 +1287,9 @@ const Gutter = (h: Html.H<Message>, block: Block) =>
 			"flex items-center gap-0 w-12 shrink-0 mt-0.5 opacity-0 transition-opacity duration-[var(--t)] ease-[var(--ease)] group-hover:opacity-100 focus-within:opacity-100 pointer-events-none group-hover:pointer-events-auto relative z-20 max-[880px]:hidden",
 		)
 		.children(
-			h.button
-				.class(
-					`${buttonClass({ variant: "ghost", size: "sm", icon: true })} w-[22px] h-[22px] text-[18px]`,
-				)
-				.attr("type", "button")
+			kit
+				.button(h, { look: "blockAddBelow" })
+
 				.attr("title", "Add block below")
 				.attr("aria-label", "Add block below")
 				.on("click", () =>
@@ -1306,11 +1299,9 @@ const Gutter = (h: Html.H<Message>, block: Block) =>
 					}),
 				)
 				.children("+"),
-			h.button
-				.class(
-					"flex items-center justify-center w-6 h-6 cursor-grab shrink-0 mt-0.5 rounded border-none bg-transparent p-0 text-text-3 transition-[background] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 active:cursor-grabbing",
-				)
-				.attr("type", "button")
+			kit
+				.button(h, { look: "blockHandle" })
+
 				.attr("title", "Click for options, drag to reorder")
 				.attr("aria-label", "Block options")
 				.attr("aria-haspopup", "menu")
@@ -1371,12 +1362,10 @@ const SlashMenu = (
 				)
 				.children("Blocks"),
 			matches.map((cmd, index) =>
-				h.button
+				kit
+					.menuItem(h, { look: "slashCommand", on: index === slash.active })
 					.key(cmd.id)
-					.class(
-						`flex items-center gap-2.5 w-full px-2.5 py-2 border-none bg-transparent cursor-pointer text-left text-[13.5px] text-text-2 rounded font-[family:var(--font-ui)] transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text ${index === slash.active ? "bg-accent-dim text-accent" : ""}`,
-					)
-					.attr("type", "button")
+
 					.attr("role", "option")
 					.attr("aria-selected", String(index === slash.active))
 					.attr("tabindex", "-1")
@@ -1454,10 +1443,10 @@ const ContextMenu = (h: Html.H<Message>, model: Model) => {
 								.key("sep")
 								.attr("role", "separator")
 								.class("h-px bg-border my-1 -mx-1.5"),
-						h.button
+						kit
+							.menuItem(h, { look: danger ? "blockDanger" : "block" })
 							.key(item.id)
-							.class(danger ? MENU_ITEM_DANGER : MENU_ITEM_BASE)
-							.attr("type", "button")
+
 							.attr("role", "menuitem")
 							.attr("disabled", disabled ? "" : undefined)
 							.attr("data-active", i === menu.active ? "" : undefined)
@@ -1486,13 +1475,6 @@ const ContextMenu = (h: Html.H<Message>, model: Model) => {
 			),
 	];
 };
-
-const MENU_ITEM_BASE =
-	"flex items-center gap-2.5 w-full px-2.5 py-2 border-none bg-transparent cursor-pointer text-left text-[13px] text-text-2 rounded-md transition-[background,color] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-40 disabled:cursor-default disabled:pointer-events-none hover:bg-surface-3 hover:text-text data-[active]:bg-surface-3 data-[active]:text-text";
-// What packages/app's cn() (tailwind-merge) leaves of the base plus its danger classes:
-// concatenated, both colours stay and the base one wins.
-const MENU_ITEM_DANGER =
-	"flex items-center gap-2.5 w-full px-2.5 py-2 border-none bg-transparent cursor-pointer text-left text-[13px] rounded-md transition-[background,color] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-40 disabled:cursor-default disabled:pointer-events-none text-danger hover:bg-danger-dim hover:text-danger data-[active]:text-text data-[active]:bg-danger-dim";
 
 export const BlockEditor = BlockEditorNoDeps.pipe(
 	Component.provide(SaveBlock.layer),

@@ -19,6 +19,7 @@ import {
 import { DatabaseRows } from "./dbQueries.ts";
 import { ui } from "./dbUi.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 
 // packages/app's db/ViewSwitcher: pick a saved view, save the working state
 // into it or as a new one, reset it, rename, delete, make it the default.
@@ -225,8 +226,6 @@ const INPUT = {
 	outline: "none",
 	fontSize: "13px",
 } as const;
-const MENU_ITEM = (active: boolean) =>
-	`${ui.menuItem(active)} rounded-none data-[active]:bg-surface-3`;
 
 export const ViewSwitcherNoDeps = Html.component({
 	name: "ViewSwitcher",
@@ -403,17 +402,19 @@ export const ViewSwitcherNoDeps = Html.component({
 						)
 						.children(
 							h.span.class("text-[12px] text-text-2 px-1").children("Delete?"),
-							h.button
-								.attr("type", "button")
+							kit
+								.button(h, { look: "viewActionDanger" })
+
 								.attr("role", "menuitem")
-								.class(`${ui.viewAction} hover:text-danger`)
+
 								.attr("aria-label", `Delete view ${view.name}`)
 								.on("click", Msg.ConfirmedDelete())
 								.children("Yes"),
-							h.button
-								.attr("type", "button")
+							kit
+								.button(h, { look: "viewAction" })
+
 								.attr("role", "menuitem")
-								.class(ui.viewAction)
+
 								.attr("aria-label", "Keep view")
 								.on("click", Msg.CancelledDelete())
 								.children("No"),
@@ -423,10 +424,11 @@ export const ViewSwitcherNoDeps = Html.component({
 							"hidden group-hover/view:flex group-focus-within/view:flex items-center gap-0.5 absolute right-1 top-1/2 -translate-y-1/2 bg-surface rounded border border-border shadow-sm",
 						)
 						.children(
-							h.button
-								.attr("type", "button")
+							kit
+								.button(h, { look: "viewActionAccent" })
+
 								.attr("role", "menuitem")
-								.class(`${ui.viewAction} hover:text-accent`)
+
 								.attr(
 									"title",
 									view.isDefault ? "Remove default" : "Set as default view",
@@ -437,18 +439,20 @@ export const ViewSwitcherNoDeps = Html.component({
 								)
 								.on("click", Msg.ClickedDefault({ view }))
 								.children(view.isDefault ? "★" : "☆"),
-							h.button
-								.attr("type", "button")
+							kit
+								.button(h, { look: "viewAction" })
+
 								.attr("role", "menuitem")
-								.class(ui.viewAction)
+
 								.attr("title", "Rename view")
 								.attr("aria-label", `Rename view ${view.name}`)
 								.on("click", Msg.ClickedRename({ view }))
 								.children("✏️"),
-							h.button
-								.attr("type", "button")
+							kit
+								.button(h, { look: "viewActionDanger" })
+
 								.attr("role", "menuitem")
-								.class(`${ui.viewAction} hover:text-danger`)
+
 								.attr("title", "Delete view")
 								.attr("aria-label", `Delete view ${view.name}…`)
 								.on("click", Msg.ClickedDelete({ id: view.id }))
@@ -461,7 +465,8 @@ export const ViewSwitcherNoDeps = Html.component({
 				.class("flex items-center group/view relative")
 				.children(
 					model.renaming?.id === view.id
-						? h.input
+						? kit
+								.input(h)
 								.ref(RenameInput)
 								.attr("type", "text")
 								.attr("name", "view-rename")
@@ -476,10 +481,11 @@ export const ViewSwitcherNoDeps = Html.component({
 									margin: "2px 3px",
 									padding: "2px 6px",
 								})
-						: h.button
-								.attr("type", "button")
+						: kit
+								.menuItem(h, { look: "viewMenu", on: view.id === state.viewId })
+
 								.attr("role", "menuitem")
-								.class(MENU_ITEM(view.id === state.viewId))
+
 								.on("click", Msg.PickedView({ view }))
 								.children(
 									ViewIcon(h, view.type),
@@ -505,33 +511,36 @@ export const ViewSwitcherNoDeps = Html.component({
 			.style({ maxHeight: "320px", overflowY: "auto" })
 			.attr("role", "menu")
 			.children(
-				h.button
+				kit
+					.menuItem(h, { look: "viewMenu", on: active === undefined })
 					.key("all")
-					.attr("type", "button")
+
 					.attr("role", "menuitem")
-					.class(MENU_ITEM(active === undefined))
+
 					.on("click", Msg.PickedView({ view: null }))
 					.children(GridIcon(h, 0.6), h.span.children("All")),
 				views.length > 0 && h.div.key("sep-views").style(SEPARATOR),
 				...views.map(row),
 				h.div.key("sep-actions").style(SEPARATOR),
 				dirty &&
-					h.button
+					kit
+						.menuItem(h, { look: "viewMenu" })
 						.key("save")
-						.attr("type", "button")
+
 						.attr("role", "menuitem")
-						.class(MENU_ITEM(false))
+
 						.on("click", Msg.ClickedSave())
 						.children(
 							PathIcon(h, ["M3 10l3 3 7-8"], "2", "0.6"),
 							h.span.children("Save"),
 						),
 				dirty &&
-					h.button
+					kit
+						.menuItem(h, { look: "viewMenu" })
 						.key("reset")
-						.attr("type", "button")
+
 						.attr("role", "menuitem")
-						.class(MENU_ITEM(false))
+
 						.on("click", Msg.ClickedReset())
 						.children(
 							PathIcon(
@@ -547,11 +556,12 @@ export const ViewSwitcherNoDeps = Html.component({
 						),
 				dirty && h.div.key("sep-save").style(SEPARATOR),
 				model.saveName === null
-					? h.button
+					? kit
+							.menuItem(h, { look: "viewMenu" })
 							.key("save-as")
-							.attr("type", "button")
+
 							.attr("role", "menuitem")
-							.class(MENU_ITEM(false))
+
 							.on("click", Msg.ClickedSaveAs())
 							.children(
 								PathIcon(h, ["M8 2v12M2 8h12"], "2", "0.5"),
@@ -561,7 +571,8 @@ export const ViewSwitcherNoDeps = Html.component({
 							.key("save-as")
 							.style({ padding: "4px 8px" })
 							.children(
-								h.input
+								kit
+									.input(h)
 									.ref(SaveNameInput)
 									.attr("type", "text")
 									.attr("name", "view-save-name")
@@ -578,9 +589,9 @@ export const ViewSwitcherNoDeps = Html.component({
 		return h.div
 			.style({ position: "relative", display: "inline-block" })
 			.children(
-				h.button
-					.attr("type", "button")
-					.class(ui.ghostInk)
+				kit
+					.button(h, { look: "viewSwitch" })
+
 					.attr("title", "Switch view")
 					.attr("aria-expanded", model.open ? "true" : "false")
 					.on("click", Msg.ClickedTrigger())

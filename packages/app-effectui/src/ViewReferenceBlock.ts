@@ -6,6 +6,7 @@ import { parseViewConfig } from "#view-config";
 import { parseBlockJson } from "./BlockRenderers.ts";
 import { type Row, visibleRows } from "./dbDomain.ts";
 import { AllDatabases, DatabaseRows } from "./dbQueries.ts";
+import * as kit from "./ui/index.ts";
 
 // packages/app's blocks/view-reference-block.tsx: a saved view of a database
 // from another page, read-only, or the picker that chooses it.
@@ -33,8 +34,6 @@ export const ViewReferenceEvents = UiSchema.TaggedEnum({
 
 const BOX =
 	"border border-border rounded-lg p-4 my-1 bg-surface-2 text-text-3 text-[13px] text-center";
-const SELECT =
-	"w-full border border-border rounded px-2 py-1.5 text-[13px] bg-surface-2 text-text outline-none";
 
 export const ViewReferenceBlockNoDeps = Html.component({
 	name: "ViewReferenceBlock",
@@ -108,8 +107,9 @@ export const ViewReferenceBlockNoDeps = Html.component({
 					h.div
 						.class("text-[13px] font-medium mb-2")
 						.children("Reference a saved view"),
-					h.select
-						.class(`${SELECT} mb-1.5`)
+					kit
+						.select(h, { look: "viewRefDb" })
+
 						.attr("name", "view-ref-db")
 						.attr("aria-label", "Database")
 						.value(model.databaseId)
@@ -125,8 +125,9 @@ export const ViewReferenceBlockNoDeps = Html.component({
 									.children(db.name || "Untitled"),
 							),
 						),
-					h.select
-						.class(`${SELECT} mb-2`)
+					kit
+						.select(h, { look: "viewRefView" })
+
 						.attr("name", "view-ref-view")
 						.attr("aria-label", "View")
 						.attr("disabled", model.databaseId === "" ? "" : undefined)
@@ -141,18 +142,14 @@ export const ViewReferenceBlockNoDeps = Html.component({
 							),
 						),
 					h.div.class("flex gap-1.5 justify-end").children(
-						h.button
-							.class(
-								"bg-transparent border border-border rounded px-2 py-1 text-[12px] cursor-pointer text-text-2 hover:bg-surface-3",
-							)
-							.attr("type", "button")
+						kit
+							.button(h, { look: "viewRefSecondary" })
+
 							.on("click", ViewReferenceMessage.ClickedCancel())
 							.children("Cancel"),
-						h.button
-							.class(
-								"bg-accent text-white border-none rounded px-2 py-1 text-[12px] cursor-pointer hover:opacity-90 disabled:opacity-50",
-							)
-							.attr("type", "button")
+						kit
+							.button(h, { look: "viewRefPrimary" })
+
 							.attr(
 								"disabled",
 								model.databaseId === "" || model.viewId === "" ? "" : undefined,

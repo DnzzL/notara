@@ -3,7 +3,6 @@ import { Html, HtmlCommand } from "@effect/ui/html";
 import { FIELD_TYPE_SPECS, fieldTypeSpec } from "@notara/shared";
 import { Effect, Layer, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { buttonClass } from "./appUi.ts";
 import {
 	DatabaseProvider,
 	DatabaseProviderMessage,
@@ -26,6 +25,7 @@ import { AllDatabases } from "./dbQueries.ts";
 import { INHERIT_FONT, popoverBox, ui } from "./dbUi.ts";
 import { WorkspacePages } from "./queries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 
 // The table header's property controls: packages/app's ColumnHeader menu
 // (FieldComponents.tsx) and its "+" AddFieldPopover. Each property is a
@@ -423,10 +423,11 @@ export const ColumnHeaderNoDeps = Html.component({
 			message: typeof Col.Type,
 			...label: View.Children<typeof Col.Type, never>
 		) =>
-			h.button
-				.attr("type", "button")
+			kit
+				.menuItem(h, { look: "columnRow" })
+
 				.attr("role", "menuitem")
-				.class(ui.menuRow)
+
 				.style(INHERIT_FONT)
 				.on("click", message)
 				.children(...label);
@@ -505,8 +506,9 @@ export const ColumnHeaderNoDeps = Html.component({
 										flexShrink: "0",
 									}),
 									h.span.style({ fontSize: "13px", flex: "1" }).children(opt),
-									h.button
-										.attr("type", "button")
+									kit
+										.button(h, { look: "plain" })
+
 										.attr("aria-label", `Remove ${opt}`)
 										.on("click", Col.RemovedOption({ option: opt }))
 										.style({
@@ -533,7 +535,8 @@ export const ColumnHeaderNoDeps = Html.component({
 					})
 					.children(
 						h.span.style({ opacity: "0.5", fontSize: "12px" }).children("+"),
-						h.input
+						kit
+							.input(h)
 							.ref(OptionInput)
 							.attr("name", "new-select-option")
 							.attr("placeholder", "Add option")
@@ -564,7 +567,8 @@ export const ColumnHeaderNoDeps = Html.component({
 							marginBottom: "8px",
 						})
 						.children(`Formula for "${field.name}"`),
-					h.textarea
+					kit
+						.textarea(h)
 						.ref(FormulaInput)
 						.attr("name", "formula")
 						.attr("aria-label", "Formula")
@@ -614,14 +618,14 @@ export const ColumnHeaderNoDeps = Html.component({
 							marginTop: "8px",
 						})
 						.children(
-							h.button
-								.attr("type", "button")
-								.class(buttonClass.secondary)
+							kit
+								.button(h, { variant: "secondary", size: "sm" })
+
 								.on("click", Col.ClosedMenu())
 								.children("Cancel"),
-							h.button
-								.attr("type", "button")
-								.class(buttonClass.primary)
+							kit
+								.button(h, { variant: "primary", size: "sm" })
+
 								.on("click", Col.ClickedSaveFormula())
 								.children("Save"),
 						),
@@ -634,7 +638,8 @@ export const ColumnHeaderNoDeps = Html.component({
 					? formulaEditor()
 					: model.mode === "rename"
 						? h.div.style({ padding: "4px" }).children(
-								h.input
+								kit
+									.input(h)
 									.ref(NameInput)
 									.attr("name", "field-rename")
 									.attr("aria-label", "Property name")
@@ -666,19 +671,19 @@ export const ColumnHeaderNoDeps = Html.component({
 											})
 											.children("CHANGE TYPE TO"),
 										FIELD_TYPE_SPECS.map((ft) =>
-											h.button
+											kit
+												.menuItem(h, {
+													look: "fieldTypeRow",
+													on: ft.type === field.type,
+												})
 												.key(ft.type)
-												.attr("type", "button")
+
 												.attr("role", "menuitemradio")
 												.attr(
 													"aria-checked",
 													ft.type === field.type ? "true" : "false",
 												)
-												.class(
-													ft.type === field.type
-														? ui.menuRowActive
-														: ui.menuRow,
-												)
+
 												.style(INHERIT_FONT)
 												.on("click", Col.PickedType({ type: ft.type }))
 												.children(
@@ -781,11 +786,9 @@ export const ColumnHeaderNoDeps = Html.component({
 					.class(ui.thLabel)
 					.style({ anchorName: anchor })
 					.children(
-						h.button
-							.attr("type", "button")
-							.class(
-								"contents bg-transparent border-none p-0 cursor-pointer [text-transform:inherit] [letter-spacing:inherit] text-inherit",
-							)
+						kit
+							.button(h, { look: "sortToggle" })
+
 							.style(INHERIT_FONT)
 							.attr("title", "Sort")
 							.on("click", ({ shift }) => Col.ClickedLabel({ shift }))
@@ -824,14 +827,13 @@ export const ColumnHeaderNoDeps = Html.component({
 													.children(String(sortIndex + 1)),
 										),
 							),
-						h.button
-							.attr("type", "button")
+						kit
+							.button(h, { look: "columnMenuTrigger" })
+
 							.attr("aria-label", `${field.name} menu`)
 							.attr("aria-haspopup", "menu")
 							.attr("aria-expanded", model.mode === "closed" ? "false" : "true")
-							.class(
-								"bg-transparent border-none text-inherit [letter-spacing:inherit] text-[10px] opacity-0 transition-opacity duration-[150ms] ml-auto px-1 cursor-pointer group-hover/th:opacity-50! focus-visible:opacity-50",
-							)
+
 							.on("click", Col.ClickedMenu())
 							.children("▼"),
 					),
@@ -980,10 +982,11 @@ export const TitleHeaderNoDeps = Html.component({
 		const label = database.titleLabel || "Name";
 		const anchor = `--col-title-${database.id}`;
 		const item = (message: typeof Ttl.Type, text: string) =>
-			h.button
-				.attr("type", "button")
+			kit
+				.menuItem(h, { look: "columnRow" })
+
 				.attr("role", "menuitem")
-				.class(ui.menuRow)
+
 				.style(INHERIT_FONT)
 				.on("click", message)
 				.children(text);
@@ -993,14 +996,13 @@ export const TitleHeaderNoDeps = Html.component({
 			.attr("data-field-id", "__title__")
 			.style({ minWidth: "180px", width: `${fieldWidth("text")}px` })
 			.children(
-				h.button
-					.attr("type", "button")
+				kit
+					.button(h, { look: "headerLabel" })
+
 					.attr("aria-label", `${label} menu`)
 					.attr("aria-haspopup", "menu")
 					.attr("aria-expanded", model.mode === "closed" ? "false" : "true")
-					.class(
-						`${ui.thLabel} w-full bg-transparent border-none py-0 pr-0 text-inherit text-left [text-transform:inherit] [letter-spacing:inherit]`,
-					)
+
 					.style({ ...INHERIT_FONT, anchorName: anchor })
 					.on("click", Ttl.ClickedMenu())
 					.children(
@@ -1027,7 +1029,8 @@ export const TitleHeaderNoDeps = Html.component({
 						.children(
 							model.mode === "rename"
 								? h.div.style({ padding: "4px" }).children(
-										h.input
+										kit
+											.input(h)
 											.ref(NameInput)
 											.attr("name", "field-rename")
 											.attr("aria-label", "Column name")
@@ -1105,10 +1108,11 @@ export const ShowTitleNoDeps = Html.component({
 				),
 		}),
 	view: (h) =>
-		h.button
-			.attr("type", "button")
+		kit
+			.button(h, { look: "ghost" })
+
 			.attr("title", "Show the title column")
-			.class(ui.ghost)
+
 			.on("click", Show.ClickedShow())
 			.children(`Show ${h.props.database.titleLabel || "Name"} column`),
 });
@@ -1288,12 +1292,13 @@ export const AddPropertyNoDeps = Html.component({
 	view: (h, { open, draft }) => {
 		const anchor = `--add-${h.props.database.id}`;
 		const typeRow = (ft: (typeof FIELD_TYPE_SPECS)[number]) =>
-			h.button
+			kit
+				.button(h, { look: "rowButton" })
 				.key(ft.type)
-				.attr("type", "button")
+
 				.attr("role", "radio")
 				.attr("aria-checked", draft.type === ft.type ? "true" : "false")
-				.class("w-full text-left border-none")
+
 				.style({
 					display: "flex",
 					alignItems: "center",
@@ -1352,9 +1357,9 @@ export const AddPropertyNoDeps = Html.component({
 				zIndex: "2",
 			})
 			.children(
-				h.button
-					.attr("type", "button")
-					.class(ui.addProperty)
+				kit
+					.button(h, { look: "addProperty" })
+
 					.style({ anchorName: anchor })
 					.attr("title", "Add property")
 					.attr("aria-label", "Add property")
@@ -1399,7 +1404,8 @@ export const AddPropertyNoDeps = Html.component({
 													marginBottom: "12px",
 												})
 												.children("New property"),
-											h.input
+											kit
+												.input(h)
 												.ref(PropertyName)
 												.attr("name", "new-property-name")
 												.attr("placeholder", "Property name")
@@ -1420,15 +1426,14 @@ export const AddPropertyNoDeps = Html.component({
 												})
 												.children(
 													FIELD_TYPE_SPECS.filter((s) => s.basic).map(typeRow),
-													h.button
-														.attr("type", "button")
+													kit
+														.button(h, { look: "rowButtonBare" })
+
 														.attr(
 															"aria-expanded",
 															draft.advanced ? "true" : "false",
 														)
-														.class(
-															"w-full text-left bg-transparent border-none",
-														)
+
 														.on("click", Add.ToggledAdvanced())
 														.style({
 															display: "flex",
@@ -1493,8 +1498,9 @@ export const AddPropertyNoDeps = Html.component({
 																		h.span
 																			.style({ fontSize: "13px", flex: "1" })
 																			.children(opt),
-																		h.button
-																			.attr("type", "button")
+																		kit
+																			.button(h, { look: "plain" })
+
 																			.attr("aria-label", `Remove ${opt}`)
 																			.on(
 																				"click",
@@ -1523,7 +1529,8 @@ export const AddPropertyNoDeps = Html.component({
 																	h.span
 																		.style({ opacity: "0.5", fontSize: "12px" })
 																		.children("+"),
-																	h.input
+																	kit
+																		.input(h)
 																		.attr("name", "new-option")
 																		.attr("placeholder", "Add option")
 																		.attr("aria-label", "Add option")
@@ -1552,7 +1559,8 @@ export const AddPropertyNoDeps = Html.component({
 											draft.type === "formula" &&
 												h.div.style(FOLD).children(
 													h.div.style(SECTION).children("EXPRESSION"),
-													h.textarea
+													kit
+														.textarea(h)
 														.attr("name", "formula")
 														.attr("aria-label", "Expression")
 														.attr(
@@ -1590,7 +1598,8 @@ export const AddPropertyNoDeps = Html.component({
 											draft.type === "relation" &&
 												h.div.style(FOLD).children(
 													h.div.style(SECTION).children("RELATE TO"),
-													h.select
+													kit
+														.select(h)
 														.attr("name", "relation-target")
 														.attr("aria-label", "Relate to")
 														.value(draft.relationTargetDbId ?? "")
@@ -1622,9 +1631,13 @@ export const AddPropertyNoDeps = Html.component({
 											marginTop: "8px",
 										})
 										.children(
-											h.button
-												.attr("type", "button")
-												.class(`${buttonClass.primary} w-full`)
+											kit
+												.button(h, {
+													variant: "primary",
+													size: "sm",
+													full: true,
+												})
+
 												.attr(
 													"disabled",
 													draft.name.trim() === "" ? "" : undefined,

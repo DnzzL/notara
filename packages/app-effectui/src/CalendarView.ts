@@ -2,7 +2,6 @@ import { Command, Component, UiSchema } from "@effect/ui";
 import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { buttonClass } from "#button-styles";
 import {
 	DatabaseProvider,
 	DatabaseProviderMessage,
@@ -35,6 +34,7 @@ import { WorkspacePages } from "./queries.ts";
 import { GoToRecordPage, goToRecordPage, pushPage } from "./RecordPanel.ts";
 import { WorkspaceMembers } from "./shellQueries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import * as kit from "./ui/index.ts";
 import { ViewSwitcher } from "./ViewSwitcher.ts";
 
 export const CalendarMessage = UiSchema.TaggedEnum({
@@ -280,10 +280,11 @@ export const CalendarViewNoDeps = Html.component({
 						})
 						.children(
 							h.span.style({ fontWeight: "500" }).children("Date field:"),
-							h.select
+							kit
+								.select(h, { look: "groupBy" })
 								.attr("name", "calendar-date-field")
 								.attr("aria-label", "Date field")
-								.class(ui.groupBySelect)
+
 								.value(dateField?.id ?? "")
 								.on("change", ({ value }) =>
 									Msg.PickedDateField({ fieldId: value }),
@@ -332,22 +333,18 @@ export const CalendarViewNoDeps = Html.component({
 				.class(ui.calendarNav)
 				.attr("hidden", model.compact ? "" : undefined)
 				.children(
-					h.button
-						.attr("type", "button")
-						.class(
-							buttonClass({ variant: "secondary", size: "sm", icon: true }),
-						)
+					kit
+						.button(h, { variant: "secondary", size: "sm", icon: true })
+
 						.attr("aria-label", "Previous month")
 						.on("click", Msg.ClickedPrev())
 						.children("‹"),
 					h.span
 						.class(ui.calendarMonth)
 						.children(`${MONTHS[model.month]} ${model.year}`),
-					h.button
-						.attr("type", "button")
-						.class(
-							buttonClass({ variant: "secondary", size: "sm", icon: true }),
-						)
+					kit
+						.button(h, { variant: "secondary", size: "sm", icon: true })
+
 						.attr("aria-label", "Next month")
 						.on("click", Msg.ClickedNext())
 						.children("›"),
@@ -361,7 +358,7 @@ export const CalendarViewNoDeps = Html.component({
 type H = Html.H<typeof CalendarMessage.Type>;
 
 /**
- * The "New record" dialog, as appUi.modal but without its Toaster: the
+ * The "New record" dialog, as ui/modal but without its Toaster: the
  * dialog closes on submit, so a failed write toasts on the page. Like
  * RecordPanel, which keeps DatabaseView free of the ToastProvider.
  */
@@ -394,18 +391,17 @@ const addDialog = (
 							h.h2
 								.class("text-[15px] font-semibold text-text")
 								.children(`New record — ${model.addDay ?? ""}`),
-							h.button
-								.class(
-									"bg-transparent border-none text-[17px] cursor-pointer text-text-3 p-1.5 rounded transition-[all] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
-								)
-								.attr("type", "button")
+							kit
+								.button(h, { look: "calendarClose" })
+
 								.attr("aria-label", "Close")
 								.on("click", Msg.CancelledAdd())
 								.children("✕"),
 						),
 					h.div.class("p-5 flex flex-col gap-4").children(
-						h.input
-							.class(ui.calendarInput)
+						kit
+							.input(h, { look: "calendarInput" })
+
 							.attr("name", "new-record-title")
 							.attr("type", "text")
 							.attr("placeholder", "Record title")
@@ -416,14 +412,14 @@ const addDialog = (
 								key === "Enter" ? Msg.SubmittedAdd() : undefined,
 							),
 						h.div.class("flex justify-end gap-2").children(
-							h.button
-								.attr("type", "button")
-								.class(buttonClass({ variant: "secondary" }))
+							kit
+								.button(h, { variant: "secondary" })
+
 								.on("click", Msg.CancelledAdd())
 								.children("Cancel"),
-							h.button
-								.attr("type", "button")
-								.class(buttonClass({ variant: "primary" }))
+							kit
+								.button(h, { variant: "primary" })
+
 								.attr("disabled", model.title.trim() === "" ? "" : undefined)
 								.on("click", Msg.SubmittedAdd())
 								.children("Create"),
@@ -470,9 +466,9 @@ const grid = (
 							h.span
 								.class(ui.calendarDate(key === today, inMonth))
 								.children(String(day.getDate())),
-							h.button
-								.attr("type", "button")
-								.class(ui.calendarAdd)
+							kit
+								.button(h, { look: "calendarAdd" })
+
 								.attr("title", "Add record")
 								.attr("aria-label", `Add record on ${key}`)
 								.on("click", Msg.ClickedAddDay({ day: key }))
@@ -480,10 +476,10 @@ const grid = (
 						),
 						h.div.class("flex flex-col gap-0.5").children(
 							(byDay.get(key) ?? []).map((row) =>
-								h.button
+								kit
+									.button(h, { look: "calendarChip" })
 									.key(row.record.id)
-									.attr("type", "button")
-									.class(ui.calendarChip)
+
 									.attr("title", row.record.title)
 									.on(
 										"click",
@@ -539,23 +535,19 @@ const agenda = (
 				select: (index) =>
 					Msg.PickedDateField({ fieldId: dateFields[index]?.id ?? "" }),
 			}),
-		h.div
-			.class("db-strip-caption")
-			.children(
-				h.span.children("agenda"),
-				h.span.children("·"),
-				h.span.children(dateField.name),
-				h.span
-					.class("right")
-					.children(
-						`${rows.length} ${rows.length === 1 ? "record" : "records"}`,
-					),
-				h.button
-					.attr("type", "button")
-					.class("db-strip-new")
-					.on("click", Msg.ClickedNew())
-					.children("+ New"),
-			),
+		h.div.class("db-strip-caption").children(
+			h.span.children("agenda"),
+			h.span.children("·"),
+			h.span.children(dateField.name),
+			h.span
+				.class("right")
+				.children(`${rows.length} ${rows.length === 1 ? "record" : "records"}`),
+			kit
+				.button(h, { look: "dbStripNew" })
+
+				.on("click", Msg.ClickedNew())
+				.children("+ New"),
+		),
 		h.div.attr("id", panelId).children(
 			groups.length === 0 &&
 				h.div.class("db-ruler-empty").children("No records yet."),
@@ -571,10 +563,10 @@ const agenda = (
 								h.span.children(String(g.rows.length)),
 							),
 						g.rows.map((row) =>
-							h.button
+							kit
+								.button(h, { look: "agendaRow" })
 								.key(row.record.id)
-								.attr("type", "button")
-								.class("db-agenda-row")
+
 								.on("click", Msg.ClickedOpenRecord({ recordId: row.record.id }))
 								.children(
 									h.span.class("t").children(row.record.title || "Untitled"),

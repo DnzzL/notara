@@ -1,5 +1,6 @@
 import type { View } from "@effect/ui";
 import type { Html } from "@effect/ui/html";
+import * as kit from "./ui/index.ts";
 
 /**
  * packages/app's compact breakpoint (useIsCompact): below it the table is a
@@ -53,14 +54,15 @@ export const strip = <M>(
 		})
 		.children(
 			items.map((item, i) =>
-				h.button
+				kit
+					.tab(h, { look: "stripTab", on: i === index })
 					.key(item.key)
-					.attr("type", "button")
+
 					.attr("role", "tab")
 					.attr("aria-selected", i === index ? "true" : "false")
 					.attr("aria-controls", panelId)
 					.attr("tabindex", i === index ? "0" : "-1")
-					.class(i === index ? "db-strip-tab is-active" : "db-strip-tab")
+
 					.on("click", select(i))
 					.children(
 						...item.label,
