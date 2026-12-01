@@ -6,6 +6,7 @@ import { AboutPanel } from "./AboutPanel.ts";
 import { ApiKeysPanel } from "./ApiKeysPanel.ts";
 import { MyWorkspaceDetails } from "./adminQueries.ts";
 import { BackupsPanel } from "./BackupsPanel.ts";
+import { failureLabel } from "./failure.ts";
 import { MembersPanel } from "./MembersPanel.ts";
 import { AppRoute } from "./routes.ts";
 import * as kit from "./ui/index.ts";
@@ -41,10 +42,16 @@ export const SettingsPageNoDeps = Html.component({
 	view: (h, model) =>
 		AsyncResult.match(h.queries.workspaces, {
 			onInitial: () => h.p.attr("aria-busy", "true").children("Loading…"),
-			onFailure: () =>
+			onFailure: (failure) =>
 				h.p
 					.class("auth-error")
 					.attr("role", "alert")
+
+					.attr("title", failureLabel("Could not load workspaces", failure))
+					.attr(
+						"aria-label",
+						failureLabel("Could not load workspaces", failure),
+					)
 					.children("Could not load workspaces"),
 			onSuccess: ({ value }) => {
 				const workspace = value.find((w) => w.slug === h.props.slug);

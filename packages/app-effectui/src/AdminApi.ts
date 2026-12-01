@@ -26,6 +26,7 @@ const call = <A>(f: () => Promise<A>) =>
 		catch: (e) =>
 			new NotaraApiError({
 				message: e instanceof Error ? e.message : String(e),
+				cause: e,
 			}),
 	});
 
@@ -33,7 +34,13 @@ const decoded =
 	<S extends Schema.Decoder<unknown>>(schema: S) =>
 	(value: unknown) =>
 		Schema.decodeUnknownEffect(schema)(value).pipe(
-			Effect.mapError((e) => new NotaraApiError({ message: e.message })),
+			Effect.mapError(
+				(e) =>
+					new NotaraApiError({
+						message: `invalid response: ${e.message}`,
+						cause: e,
+					}),
+			),
 		) as Effect.Effect<S["Type"], NotaraApiError>;
 
 const scoped = <A>(workspaceId: string, f: () => Promise<A>) =>

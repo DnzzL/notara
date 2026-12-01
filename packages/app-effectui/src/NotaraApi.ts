@@ -20,6 +20,8 @@ export class NotaraApiError extends Data.TaggedError("NotaraApiError")<{
 	readonly code?: string;
 	/** HTTP status of a failed REST call. */
 	readonly status?: number;
+	/** What was thrown: the typed RPC error, a defect, or a schema issue. */
+	readonly cause?: unknown;
 }> {}
 
 /** A refused auth call: the message to show, and Better Auth's code. */
@@ -37,11 +39,16 @@ const call = <A>(f: () => Promise<A>) =>
 		try: f,
 		catch: (e) =>
 			e instanceof AuthRefused && e.code !== undefined
-				? new NotaraApiError({ message: e.message, code: e.code })
+				? new NotaraApiError({ message: e.message, code: e.code, cause: e })
 				: e instanceof RestError
-					? new NotaraApiError({ message: e.message, status: e.status })
+					? new NotaraApiError({
+							message: e.message,
+							status: e.status,
+							cause: e,
+						})
 					: new NotaraApiError({
 							message: e instanceof Error ? e.message : String(e),
+							cause: e,
 						}),
 	});
 
@@ -63,7 +70,7 @@ const decodePublicPage = Schema.decodeUnknownEffect(PublicPageData);
 const decodeAdmin = Schema.decodeUnknownEffect(AdminData);
 
 const invalid = (e: Schema.SchemaError) =>
-	new NotaraApiError({ message: e.message });
+	new NotaraApiError({ message: `invalid response: ${e.message}`, cause: e });
 
 export class NotaraApi extends Context.Service<
 	NotaraApi,

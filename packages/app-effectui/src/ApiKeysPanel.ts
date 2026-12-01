@@ -5,6 +5,7 @@ import { AsyncResult } from "effect/reactivity";
 import { AdminApi } from "./AdminApi.ts";
 import { ApiKeyCreated, ApiKeyScope, ApiKeysTag } from "./adminDomain.ts";
 import { KeyRootPages, WorkspaceApiKeys } from "./adminQueries.ts";
+import { failureLabel } from "./failure.ts";
 import * as kit from "./ui/index.ts";
 
 export const ApiKeysMessage = UiSchema.TaggedEnum({
@@ -319,10 +320,16 @@ export const ApiKeysPanelNoDeps = Html.component({
 							.class("text-text-3 text-sm")
 							.attr("aria-busy", "true")
 							.children("Loading…"),
-					onFailure: () =>
+					onFailure: (failure) =>
 						h.p
 							.class("auth-error")
 							.attr("role", "alert")
+
+							.attr("title", failureLabel("Could not load API keys", failure))
+							.attr(
+								"aria-label",
+								failureLabel("Could not load API keys", failure),
+							)
 							.children("Could not load API keys"),
 					onSuccess: ({ value }) =>
 						value.length === 0

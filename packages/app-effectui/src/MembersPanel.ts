@@ -5,6 +5,7 @@ import { AsyncResult } from "effect/reactivity";
 import { AdminApi } from "./AdminApi.ts";
 import { MembersTag, WorkspaceDetails } from "./adminDomain.ts";
 import { WorkspaceMembers } from "./adminQueries.ts";
+import { failureLabel } from "./failure.ts";
 import type { NotaraApiError } from "./NotaraApi.ts";
 import { SessionProvider } from "./SessionProvider.ts";
 import * as kit from "./ui/index.ts";
@@ -263,10 +264,16 @@ export const MembersPanelNoDeps = Html.component({
 				h.h3.class(SECTION_TITLE).children("Members"),
 				AsyncResult.match(h.queries.members, {
 					onInitial: () => h.p.attr("aria-busy", "true").children("Loading…"),
-					onFailure: () =>
+					onFailure: (failure) =>
 						h.p
 							.class("auth-error")
 							.attr("role", "alert")
+
+							.attr("title", failureLabel("Could not load members", failure))
+							.attr(
+								"aria-label",
+								failureLabel("Could not load members", failure),
+							)
 							.children("Could not load members"),
 					onSuccess: ({ value }) =>
 						h.ul.class("list-none p-0 m-0 flex flex-col gap-1").children(

@@ -121,6 +121,23 @@ describe("Sidebar (Scene)", () => {
 		}),
 	);
 
+	it.effect("a failed load says which call failed and why", () =>
+		Effect.gen(function* () {
+			const scene = yield* HtmlScene.make(SidebarNoDeps, props);
+			scene
+				.loaded("locked", [])
+				.loadFailed("pages", "listPages: Missing X-Workspace-Id header")
+				.expect(HtmlLocator.role("alert"))
+				.toHaveText("Could not load pages")
+				.expect(
+					HtmlLocator.label(
+						"Could not load pages (listPages: Missing X-Workspace-Id header)",
+					),
+				)
+				.toExist();
+		}),
+	);
+
 	it.effect("keeps its landmarks: the page navigation and its tree", () =>
 		Effect.gen(function* () {
 			(yield* loaded())

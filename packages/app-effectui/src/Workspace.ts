@@ -7,6 +7,7 @@ import { BlockEditor } from "./BlockEditor.ts";
 import { DemoBanner } from "./DemoBanner.ts";
 import { PageDatabases } from "./dbQueries.ts";
 import { childrenOf, PageSummary, Workspace } from "./domain.ts";
+import { failureLabel } from "./failure.ts";
 import { OnboardingTour } from "./OnboardingTour.ts";
 import { PageHeader } from "./PageHeader.ts";
 import { MyWorkspaces, PageBlocks, WorkspacePages } from "./queries.ts";
@@ -66,10 +67,16 @@ export const PageView = Html.component({
 				}),
 				AsyncResult.match(h.queries.blocks, {
 					onInitial: () => h.p.attr("aria-busy", "true").children("Loading…"),
-					onFailure: () =>
+					onFailure: (failure) =>
 						h.p
 							.class("auth-error")
 							.attr("role", "alert")
+
+							.attr("title", failureLabel("Could not load this page", failure))
+							.attr(
+								"aria-label",
+								failureLabel("Could not load this page", failure),
+							)
 							.children("Could not load this page"),
 					onSuccess: ({ value }) => {
 						const { workspaceId, page } = h.props;
@@ -368,7 +375,8 @@ export const WorkspaceRoute = Html.component({
 				);
 			return AsyncResult.match(h.queries.workspaces, {
 				onInitial: () => h.p.attr("aria-busy", "true").children("Loading…"),
-				onFailure: () => deadEnd("Could not load workspaces"),
+				onFailure: (failure) =>
+					deadEnd(failureLabel("Could not load workspaces", failure)),
 				onSuccess: ({ value }) => {
 					const workspace = value.find((w) => w.slug === h.props.slug);
 					return workspace === undefined

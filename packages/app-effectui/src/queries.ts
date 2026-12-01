@@ -9,6 +9,7 @@ import {
 	PublicPageData,
 	Workspace,
 } from "./domain.ts";
+import { reportFailure } from "./failure.ts";
 import { NotaraApi } from "./NotaraApi.ts";
 
 export const PagesTag = Query.Tag("pages");
@@ -25,7 +26,8 @@ export class MyWorkspaces extends Query.Service<MyWorkspaces>()(
 	static readonly layer = this.toLayer(
 		Effect.gen(function* () {
 			const api = yield* NotaraApi;
-			return () => api.workspaces.pipe(Effect.mapError((e) => e.message));
+			return () =>
+				api.workspaces.pipe(Effect.mapError(reportFailure("getMyWorkspaces")));
 		}),
 	);
 }
@@ -44,7 +46,9 @@ export class WorkspacePages extends Query.Service<WorkspacePages>()(
 		Effect.gen(function* () {
 			const api = yield* NotaraApi;
 			return ({ workspaceId }) =>
-				api.pages(workspaceId).pipe(Effect.mapError((e) => e.message));
+				api
+					.pages(workspaceId)
+					.pipe(Effect.mapError(reportFailure("listPages")));
 		}),
 	);
 }
@@ -62,7 +66,9 @@ export class PageBlocks extends Query.Service<PageBlocks>()(
 		Effect.gen(function* () {
 			const api = yield* NotaraApi;
 			return ({ workspaceId, pageId }) =>
-				api.blocks(workspaceId, pageId).pipe(Effect.mapError((e) => e.message));
+				api
+					.blocks(workspaceId, pageId)
+					.pipe(Effect.mapError(reportFailure("listBlocks")));
 		}),
 	);
 }

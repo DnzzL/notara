@@ -15,6 +15,7 @@ import {
 	WorkspaceDetails,
 	WorkspacesTag,
 } from "./adminDomain.ts";
+import { reportFailure } from "./failure.ts";
 import { NotaraApi } from "./NotaraApi.ts";
 
 // Reads for the auth/workspaces/settings slice. Failures are flattened to a
@@ -31,7 +32,10 @@ export class MyWorkspaceDetails extends Query.Service<MyWorkspaceDetails>()(
 	static readonly layer = this.toLayer(
 		Effect.gen(function* () {
 			const admin = yield* AdminApi;
-			return () => admin.workspaces.pipe(Effect.mapError((e) => e.message));
+			return () =>
+				admin.workspaces.pipe(
+					Effect.mapError(reportFailure("getMyWorkspaces")),
+				);
 		}),
 	);
 }
@@ -50,7 +54,9 @@ export class WorkspaceMembers extends Query.Service<WorkspaceMembers>()(
 		Effect.gen(function* () {
 			const admin = yield* AdminApi;
 			return ({ workspaceId }) =>
-				admin.members(workspaceId).pipe(Effect.mapError((e) => e.message));
+				admin
+					.members(workspaceId)
+					.pipe(Effect.mapError(reportFailure("getWorkspaceMembers")));
 		}),
 	);
 }
@@ -69,7 +75,9 @@ export class WorkspaceApiKeys extends Query.Service<WorkspaceApiKeys>()(
 		Effect.gen(function* () {
 			const admin = yield* AdminApi;
 			return ({ workspaceId }) =>
-				admin.apiKeys(workspaceId).pipe(Effect.mapError((e) => e.message));
+				admin
+					.apiKeys(workspaceId)
+					.pipe(Effect.mapError(reportFailure("listApiKeys")));
 		}),
 	);
 }

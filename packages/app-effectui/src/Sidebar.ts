@@ -4,6 +4,7 @@ import { Effect, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { childrenOf, type PageSummary, Workspace } from "./domain.ts";
 import { EmojiPicker } from "./EmojiPicker.ts";
+import { failureLabel } from "./failure.ts";
 import { PagesTag, WorkspacePages } from "./queries.ts";
 import { AppRoute } from "./routes.ts";
 import { SearchModal } from "./SearchModal.ts";
@@ -735,10 +736,19 @@ export const SidebarNoDeps = Html.component({
 										.class("px-2 py-3 text-text-sb-3 text-[12px]")
 										.attr("aria-busy", "true")
 										.children("Loading…"),
-								onFailure: () =>
+								onFailure: (failure) =>
 									h.div
 										.class("px-2 py-3 text-danger text-[12px]")
 										.attr("role", "alert")
+
+										.attr(
+											"title",
+											failureLabel("Could not load pages", failure),
+										)
+										.attr(
+											"aria-label",
+											failureLabel("Could not load pages", failure),
+										)
 										.children("Could not load pages"),
 								onSuccess: () =>
 									roots.length === 0
