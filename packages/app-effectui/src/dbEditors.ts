@@ -244,25 +244,26 @@ export const pickerView = <M>(
 	const listId = `pick-${o.field.id}`;
 	const select = o.field.type === "select" || o.field.type === "multiSelect";
 	const options = o.field.options ?? [];
-	const input = kit
-		.input(h)
-		.ref(o.input)
-		.attr("name", "cell-picker")
-		.attr("role", "combobox")
-		.attr("aria-label", `Edit ${o.field.name}`)
-		.attr("aria-expanded", "true")
-		.attr("aria-controls", listId)
-		.attr("aria-activedescendant", `${listId}-${o.active}`)
-		.attr("autocomplete", "off")
-		.value(o.query)
-		.on("input", ({ value }) => o.onQuery(value))
-		.on(
-			"keydown",
-			({ key }) => (PICK_KEYS.has(key) ? o.onKey(key) : undefined),
-			{
-				preventDefault: true,
-			},
-		);
+	const input = (look: "pickerSearch" | "pickerInline") =>
+		kit
+			.input(h, { look })
+			.ref(o.input)
+			.attr("name", "cell-picker")
+			.attr("role", "combobox")
+			.attr("aria-label", `Edit ${o.field.name}`)
+			.attr("aria-expanded", "true")
+			.attr("aria-controls", listId)
+			.attr("aria-activedescendant", `${listId}-${o.active}`)
+			.attr("autocomplete", "off")
+			.value(o.query)
+			.on("input", ({ value }) => o.onQuery(value))
+			.on(
+				"keydown",
+				({ key }) => (PICK_KEYS.has(key) ? o.onKey(key) : undefined),
+				{
+					preventDefault: true,
+				},
+			);
 	const row = (item: PickItem, i: number) => {
 		const base = h.div
 			.key(item._tag === "Entry" ? item.id : `${item._tag}-${i}`)
@@ -422,11 +423,7 @@ export const pickerView = <M>(
 			)
 			.style(popoverStyle(o.compact, o.anchor, "200px"))
 			.children(
-				input
-					.class(
-						"w-full px-2 py-[7px] border border-border rounded text-[13px] outline-none box-border mb-1 bg-surface-2 text-text [font-family:var(--font-ui)] focus:border-accent",
-					)
-					.attr("placeholder", "Search or create…"),
+				input("pickerSearch").attr("placeholder", "Search or create…"),
 				list(o.items, "No options"),
 			);
 
@@ -446,11 +443,8 @@ export const pickerView = <M>(
 				cursor: "text",
 			})
 			.children(
-				input
+				input("pickerInline")
 					.on("blur", o.onClose)
-					.class(
-						"min-w-[60px] flex-1 border-none outline-none text-[13px] bg-transparent",
-					)
 					.style({
 						fontFamily: "var(--font-ui)",
 						padding: "0",

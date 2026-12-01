@@ -5,23 +5,12 @@
 
 const T = "duration-[var(--t)] ease-[var(--ease)]";
 
-/**
- * A column menu row (FieldComponents' menu items, divs there): a button that
- * keeps the header's type. The font family goes inline (`INHERIT_FONT`): the
- * app's unlayered `button { font-family }` beats any utility.
- */
-const MENU_ROW = `w-full text-left bg-transparent border-none [text-transform:inherit] [letter-spacing:inherit] px-2.5 py-1.5 rounded-lg cursor-pointer text-[13px] text-text-2 flex items-center gap-1.5 transition-[background,color] ${T} hover:bg-surface-3 hover:text-text`;
-
 export const ui = {
 	toolbar: "db-toolbar flex gap-1.5 mb-2.5 items-center flex-wrap py-1",
 	toolbarControls: "db-toolbar-controls contents",
 	tabList: "inline-flex bg-sb border border-border rounded p-0.5 gap-0",
 	chips: "flex flex-wrap gap-2 items-center",
 	chip: "flex flex-wrap gap-1 items-center bg-surface-2 rounded py-1 px-2 border border-border",
-	/** ui/Input and ui/Select. */
-	field: (size: "sm" | "md", extra = "") =>
-		`w-full bg-surface border text-text font-[inherit] rounded-sm transition-[border-color,box-shadow] ${T} outline-none placeholder:text-text-3 focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-dim)] disabled:opacity-50 disabled:cursor-not-allowed border-border-mid ${size === "sm" ? "px-[7px] py-[3px] text-[12px]" : "px-[11px] py-[7px] text-[13px]"} ${extra}`,
-
 	table: "db-table w-full border-collapse table-auto",
 	gutterTh: "w-11 min-w-[44px]",
 	titleTh:
@@ -36,14 +25,10 @@ export const ui = {
 		"px-2 py-1.5 border-b border-border border-r border-border last:border-r-0 align-middle min-h-[32px] relative font-medium text-[14px] min-w-[180px] text-text",
 	titleCell:
 		"px-1.5 py-1 rounded cursor-text min-h-[24px] text-text font-medium hover:bg-surface-3",
-	titleInput:
-		"w-full border-[1.5px] border-accent rounded px-1.5 py-[3px] text-[14px] font-medium outline-none bg-surface text-text [font-family:var(--font-ui)]",
 	cellTd:
 		"db-cell px-2 py-[3px] border-b border-border border-r border-border last:border-r-0 align-middle min-h-[32px] relative",
 	cell: `px-1.5 py-1 rounded cursor-pointer min-h-[24px] transition-[background] ${T} text-text-2 hover:bg-surface-3 hover:text-text`,
 	emptyTd: "text-text-3 text-[13px] pt-7 pb-3 px-3 text-center italic",
-
-	menuRow: MENU_ROW,
 
 	/** ui/Badge. */
 	badge: (variant: "dot" | "outline" | "neutral") =>
@@ -76,7 +61,10 @@ export const ui = {
 	calendarEmpty: "bg-surface-2 rounded p-8 text-center text-text-3 text-[14px]",
 } as const;
 
-/** See MENU_ROW. */
+/**
+ * A column menu row keeps the header's type; its font family goes inline: the
+ * app's unlayered `button { font-family }` beats any utility.
+ */
 export const INHERIT_FONT = { fontFamily: "inherit" } as const;
 
 /** packages/app's db Popover box (CellComponents' Popover). */

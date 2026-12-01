@@ -1,7 +1,7 @@
 // Every named recipe of the kit: the one place a screen's own classes live.
 // Moved verbatim from the screens, so they render as before.
 
-import { core, onBase, own } from "./recipe.ts";
+import { core, ghostOnBase, ghostOwn } from "./recipe.ts";
 
 export const looks = {
 	button: {
@@ -14,11 +14,11 @@ export const looks = {
 		bannerDismiss:
 			"bg-transparent border-none cursor-pointer text-text-3 text-sm px-0.5",
 		boardOpenRecord: {
-			off: own(
-				"bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent absolute top-1.5 right-1.5 z-[1]",
+			off: ghostOwn(
+				"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent absolute top-1.5 right-1.5 z-[1]",
 			),
-			on: own(
-				"bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent absolute top-1.5 right-1.5 z-[1] opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+			on: ghostOwn(
+				"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent absolute top-1.5 right-1.5 z-[1] opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
 			),
 		},
 		addCard:
@@ -27,36 +27,34 @@ export const looks = {
 		boardCard: "db-board-card",
 		calendarClose:
 			"bg-transparent border-none text-[17px] cursor-pointer text-text-3 p-1.5 rounded transition-[all] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
-		calendarAdd: own(
-			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px] opacity-0 group-hover:opacity-100",
+		calendarAdd: ghostOwn(
+			"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px] opacity-0 group-hover:opacity-100",
 		),
 		calendarChip:
 			"w-full text-left bg-surface-3 border border-border rounded-sm px-1.5 py-0.5 text-[11.5px] text-text truncate cursor-pointer transition-[background,border-color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-4 hover:border-border-mid",
 		agendaRow: "db-agenda-row",
-		iconGhost: own(
-			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-sm",
+		iconGhost: ghostOwn(
+			"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-sm",
 		),
-		ghost: own(
-			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text py-[5px] px-[11px] text-[12.5px]",
-		),
+		ghost: ghostOwn("py-[5px] px-[11px] text-[12.5px]"),
 		rowRemove:
 			"bg-transparent border-none text-text-3 cursor-pointer text-[12px] p-1 rounded transition-all duration-[var(--t)] ease-[var(--ease)] hover:text-danger hover:bg-danger-dim",
-		iconPicker: onBase(
-			"bg-transparent border-transparent text-text-3 hover:bg-surface-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 hover:text-text w-[38px] h-[38px] text-[2.4em]",
+		iconPicker: ghostOnBase(
+			"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-[38px] h-[38px] text-[2.4em]",
 		),
-		favoriteStar: onBase(
-			"bg-transparent border-transparent text-text-3 hover:bg-surface-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[20px] hover:text-star",
+		favoriteStar: ghostOnBase(
+			"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[20px] hover:text-star",
 		),
 		chipButton:
 			"px-2 py-1 border border-border rounded text-[11px] cursor-pointer bg-surface-2 text-text-2 hover:bg-surface-3 disabled:opacity-50",
 		sharedRemove:
 			"bg-transparent border-none text-text-3 cursor-pointer text-[12px] p-1 rounded transition-all duration-[var(--t)] ease-[var(--ease)] hover:text-danger hover:bg-danger-dim disabled:opacity-50",
 		tableOpenRecord: {
-			off: own(
-				"bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent",
+			off: ghostOwn(
+				"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent",
 			),
-			on: own(
-				"bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100",
+			on: ghostOwn(
+				"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100",
 			),
 		},
 		newRecord:
@@ -72,8 +70,8 @@ export const looks = {
 		headerLabel:
 			"flex items-center gap-2 cursor-pointer select-none pl-[18px] w-full bg-transparent border-none py-0 pr-0 text-inherit text-left [text-transform:inherit] [letter-spacing:inherit]",
 		rowButton: "w-full text-left border-none",
-		addProperty: own(
-			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px]",
+		addProperty: ghostOwn(
+			"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px]",
 		),
 		rowButtonBare: "w-full text-left bg-transparent border-none",
 		backlinkToggle: "hover:bg-surface-2 rounded w-full",
@@ -133,18 +131,16 @@ export const looks = {
 			"bg-transparent border border-border rounded px-2 py-1 text-[12px] cursor-pointer text-text-2 hover:bg-surface-3",
 		viewRefPrimary:
 			"bg-accent text-white border-none rounded px-2 py-1 text-[12px] cursor-pointer hover:opacity-90 disabled:opacity-50",
-		viewActionDanger: own(
-			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px] hover:text-danger",
+		viewActionDanger: ghostOwn(
+			"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px] hover:text-danger",
 		),
-		viewAction: own(
-			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px]",
+		viewAction: ghostOwn(
+			"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px]",
 		),
-		viewActionAccent: own(
-			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px] hover:text-accent",
+		viewActionAccent: ghostOwn(
+			"justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px] hover:text-accent",
 		),
-		viewSwitch: own(
-			"bg-transparent border-transparent hover:bg-surface-3 hover:text-text py-[5px] px-[11px] text-[12.5px] text-text",
-		),
+		viewSwitch: ghostOwn("py-[5px] px-[11px] text-[12.5px] text-text"),
 		mobileMenu: "mobile-menu-btn",
 		workspaceTrigger:
 			"flex items-center gap-[9px] flex-1 min-w-0 bg-transparent border-none cursor-pointer px-2 py-1.5 rounded text-[13.5px] text-text-sb [font-family:var(--font-ui)] transition-[background] duration-[var(--t)] ease-[var(--ease)] hover:bg-[var(--hover-ink)]",
@@ -180,6 +176,8 @@ export const looks = {
 			"flex items-center gap-2 w-full px-2.5 py-[7px] bg-transparent border-none cursor-pointer text-[13px] text-text-2 text-left rounded-lg [font-family:var(--font-ui)] transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text text-danger hover:bg-danger-dim! hover:text-danger!",
 		columnRow:
 			"w-full text-left bg-transparent border-none [text-transform:inherit] [letter-spacing:inherit] px-2.5 py-1.5 rounded-lg cursor-pointer text-[13px] text-text-2 flex items-center gap-1.5 transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
+		columnRowDanger:
+			"w-full text-left bg-transparent border-none [text-transform:inherit] [letter-spacing:inherit] px-2.5 py-1.5 rounded-lg cursor-pointer text-[13px] flex items-center gap-1.5 transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text text-danger hover:bg-danger-dim! hover:text-danger!",
 		fieldTypeRow: {
 			off: "w-full text-left bg-transparent border-none [text-transform:inherit] [letter-spacing:inherit] px-2.5 py-1.5 rounded-lg cursor-pointer text-[13px] text-text-2 flex items-center gap-1.5 transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
 			on: "w-full text-left bg-accent-dim border-none [text-transform:inherit] [letter-spacing:inherit] px-2.5 py-1.5 rounded-lg cursor-pointer text-[13px] text-accent flex items-center gap-1.5 transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
@@ -229,6 +227,12 @@ export const looks = {
 			"w-full bg-surface border text-text font-[inherit] rounded-sm transition-[border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] outline-none placeholder:text-text-3 focus:border-accent focus:shadow-[0_0_0_3px_var(--accent-dim)] disabled:opacity-50 disabled:cursor-not-allowed border-border-mid px-[11px] py-[7px] text-[13px] cursor-pointer",
 		emojiSearch:
 			"flex-1 px-2.5 py-1.5 border border-border rounded text-[13px] outline-none bg-surface-2 text-text placeholder:text-text-3 focus:border-accent focus:shadow-[0_0_0_2px_var(--accent-dim)] transition-[border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)]",
+		tableTitle:
+			"w-full border-[1.5px] border-accent rounded px-1.5 py-[3px] text-[14px] font-medium outline-none bg-surface text-text [font-family:var(--font-ui)]",
+		pickerSearch:
+			"w-full px-2 py-[7px] border border-border rounded text-[13px] outline-none box-border mb-1 bg-surface-2 text-text [font-family:var(--font-ui)] focus:border-accent",
+		pickerInline:
+			"min-w-[60px] flex-1 border-none outline-none text-[13px] bg-transparent",
 		srOnly: "sr-only",
 		inviteField:
 			"flex-1 min-w-0 px-2.5 py-[7px] border border-border rounded-lg text-[12px] [font-family:var(--font-mono)] bg-surface-2 text-text outline-none",

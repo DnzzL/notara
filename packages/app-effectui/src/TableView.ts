@@ -447,7 +447,7 @@ export const TableViewNoDeps = Html.component({
 
 		const Input = (title: boolean, type: string) => {
 			const input = kit
-				.input(h)
+				.input(h, title ? { look: "tableTitle" } : {})
 				.ref(CellInput)
 				.attr(
 					"type",
@@ -458,7 +458,7 @@ export const TableViewNoDeps = Html.component({
 				.on("input", ({ value }) => TableMessage.UpdatedDraft({ value }))
 				.on("keydown", ({ key }) => TableMessage.PressedCellKey({ key }))
 				.on("blur", TableMessage.BlurredCell());
-			return title ? input.class(ui.titleInput) : input.style(cellEditorStyle);
+			return title ? input : input.style(cellEditorStyle);
 		};
 
 		const sources = sourcesOf(h.queries, contents);

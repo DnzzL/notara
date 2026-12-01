@@ -5,7 +5,7 @@ import { compile } from "tailwindcss";
 import { expect, it } from "vitest";
 import { looks } from "./ui/looks.ts";
 import { modalLooks, sheetLooks } from "./ui/modal.ts";
-import { coreClass } from "./ui/recipe.ts";
+import { coreClass, VARIANTS } from "./ui/recipe.ts";
 
 // A class passed to `.class(...)` with no CSS rule fails silently: the element
 // renders unstyled. This scans the sources for every such class and checks it
@@ -74,7 +74,7 @@ const kitClasses = (): string[] => {
 
 /**
  * The string literals passed straight to `.class(...)`, split into class
- * tokens. Strings nested in another call (`ui.field("sm")`) are that call's
+ * tokens. Strings nested in another call (`ui.badge("dot")`) are that call's
  * arguments, not classes; a token cut off by `${...}` is dynamic and skipped.
  */
 const used = (): Map<string, Set<string>> => {
@@ -206,19 +206,42 @@ const closeOf = (text: string, open: number) => {
  */
 const CLASS_AFTER_KIT_ALLOWED: Record<string, string> = {};
 
-/** The `.class(` calls chained straight onto a `kit.*(…)` call, as `file:line`. */
-const classAfterKit = (file: string, text: string) => {
-	const hits: string[] = [];
-	for (const call of text.matchAll(/\bkit\.\w+\(/g)) {
-		let at = closeOf(text, call.index + call[0].length - 1);
-		for (let m = /^\s*\.(\w+)\(/.exec(text.slice(at)); m; ) {
-			if (m[1] === "class")
-				hits.push(`${file}:${text.slice(0, at).split("\n").length}`);
-			at = closeOf(text, at + m[0].length - 1);
-			m = /^\s*\.(\w+)\(/.exec(text.slice(at));
-		}
+/** The lines of the `.class(` calls chained after the call whose `(` opens at `open`. */
+const classChained = (text: string, open: number) => {
+	const hits: number[] = [];
+	let at = closeOf(text, open);
+	for (let m = /^\s*\.(\w+)\(/.exec(text.slice(at)); m; ) {
+		if (m[1] === "class") hits.push(text.slice(0, at).split("\n").length);
+		at = closeOf(text, at + m[0].length - 1);
+		m = /^\s*\.(\w+)\(/.exec(text.slice(at));
 	}
 	return hits;
+};
+
+/**
+ * The `.class(` calls that reach a kit component, as `file:line`: chained
+ * straight onto `kit.*(…)`, onto a const assigned from `kit.*(…)`, or onto a
+ * call of a const arrow that returns `kit.*(…)`.
+ */
+const classAfterKit = (file: string, text: string) => {
+	const hits: number[] = [];
+	for (const call of text.matchAll(/\bkit\s*\.\w+\(/g))
+		hits.push(...classChained(text, call.index + call[0].length - 1));
+	for (const bound of text.matchAll(
+		/\b(?:const|let)\s+(\w+)\s*=\s*kit\s*\.\w+\(/g,
+	))
+		for (const use of text.matchAll(
+			new RegExp(`\\b${bound[1]}\\s*\\.class\\(`, "g"),
+		))
+			hits.push(text.slice(0, use.index).split("\n").length);
+	for (const make of text.matchAll(
+		/\bconst\s+(\w+)\s*=\s*\([^()]*\)\s*=>\s*kit\s*\.\w+\(/g,
+	))
+		for (const use of text.matchAll(new RegExp(`\\b${make[1]}\\(`, "g")))
+			hits.push(...classChained(text, use.index + use[0].length - 1));
+	return [...new Set(hits)]
+		.sort((a, b) => a - b)
+		.map((line) => `${file}:${line}`);
 };
 
 it("no screen chains .class() onto a kit component", () => {
@@ -237,4 +260,38 @@ it("the class-after-kit guard sees a broken screen", () => {
 			`kit.button(h, { look: "a" }).children(h.div.class("x"))`,
 		),
 	).toEqual([]);
+	const bound = `const input = kit.input(h).attr("a", "b");\nreturn input.class("x");`;
+	expect(classAfterKit("Bound.ts", bound)).toEqual(["Bound.ts:2"]);
+	const made = `const item = (m: M) =>\n\tkit.menuItem(h, { look: "a" }).on("click", m);\nitem(m).class("x");`;
+	expect(classAfterKit("Made.ts", made)).toEqual(["Made.ts:3"]);
+});
+
+/**
+ * A look that wants a button variant derives from it (`ghostOwn`), so editing
+ * the recipe moves it. A string literal in looks.ts carrying all of a
+ * variant's classes but one is a hand copy that would silently stay behind.
+ */
+const copiesOfVariant = (file: string, text: string) =>
+	[...text.matchAll(/"([^"\n]+)"/g)].flatMap(([, literal]) => {
+		const tokens = new Set(literal.split(/\s+/));
+		return Object.entries(VARIANTS)
+			.filter(([, variant]) => {
+				const want = variant.split(" ");
+				// Its background and border name it; the rest may be merged away.
+				return (
+					want.slice(0, 2).every((t) => tokens.has(t)) &&
+					want.filter((t) => tokens.has(t)).length >= want.length - 1
+				);
+			})
+			.map(([name]) => `${file}: ${name} copied in "${literal.slice(0, 40)}…"`);
+	});
+
+it("no look holds a hand copy of a button variant", () => {
+	expect(copiesOfVariant("ui/looks.ts", read(`${src}ui/looks.ts`))).toEqual([]);
+});
+
+it("the variant-copy guard sees a hand copy", () => {
+	const copy = `own("bg-transparent border-transparent hover:bg-surface-3 text-text-3 w-7")`;
+	expect(copiesOfVariant("Copy.ts", copy)).toHaveLength(1);
+	expect(copiesOfVariant("Ok.ts", `ghostOwn("w-7 h-7")`)).toEqual([]);
 });

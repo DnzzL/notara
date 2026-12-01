@@ -419,16 +419,20 @@ export const ColumnHeaderNoDeps = Html.component({
 		const width = fieldWidth(field.type);
 		const spec = fieldTypeSpec(field.type);
 		const anchor = `--col-${field.id}`;
-		const item = (
-			message: typeof Col.Type,
-			...label: View.Children<typeof Col.Type, never>
-		) =>
-			kit
-				.menuItem(h, { look: "columnRow" })
-				.attr("role", "menuitem")
-				.style(INHERIT_FONT)
-				.on("click", message)
-				.children(...label);
+		const rowOf =
+			(look: "columnRow" | "columnRowDanger") =>
+			(
+				message: typeof Col.Type,
+				...label: View.Children<typeof Col.Type, never>
+			) =>
+				kit
+					.menuItem(h, { look })
+					.attr("role", "menuitem")
+					.style(INHERIT_FONT)
+					.on("click", message)
+					.children(...label);
+		const item = rowOf("columnRow");
+		const dangerItem = rowOf("columnRowDanger");
 		const divider = h.div
 			.attr("role", "separator")
 			.style({ borderTop: "1px solid var(--border)", margin: "4px 0" });
@@ -738,9 +742,7 @@ export const ColumnHeaderNoDeps = Html.component({
 											item(Col.ClickedEditFormula(), "Edit formula"),
 										item(Col.ClickedDuplicate(), "Duplicate"),
 										item(Col.ClickedRename(), "Rename"),
-										item(Col.ClickedDelete(), "Delete").class(
-											`${ui.menuRow.replace("text-text-2 ", "")} text-danger hover:bg-danger-dim! hover:text-danger!`,
-										),
+										dangerItem(Col.ClickedDelete(), "Delete"),
 									);
 
 		return h.th
