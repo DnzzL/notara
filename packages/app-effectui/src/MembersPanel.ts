@@ -211,7 +211,6 @@ export const MembersPanelNoDeps = Html.component({
 						.children(
 							kit
 								.input(h, { look: "inviteField" })
-
 								.attr("type", "email")
 								.attr("name", "invite-email")
 								.attr("aria-label", "Email to invite")
@@ -240,7 +239,6 @@ export const MembersPanelNoDeps = Html.component({
 						h.div.class("flex gap-1.5").children(
 							kit
 								.input(h, { look: "inviteField" })
-
 								.attr("type", "text")
 								.attr("name", "invite-link")
 								.attr("readonly", "")
@@ -248,12 +246,10 @@ export const MembersPanelNoDeps = Html.component({
 								.value(link),
 							kit
 								.button(h, { variant: "secondary", size: "sm" })
-
 								.on("click", MembersMessage.ClickedCopy())
 								.children(model.copied ? "Copied!" : "Copy"),
 							kit
 								.button(h, { variant: "secondary", size: "sm" })
-
 								.attr(
 									"title",
 									"Generate a new link (old link will stop working)",
@@ -300,7 +296,6 @@ export const MembersPanelNoDeps = Html.component({
 											m.userId !== h.reads.session.userId &&
 											kit
 												.button(h, { look: "rowRemove" })
-
 												.attr("title", "Remove member")
 												.attr("aria-label", `Remove ${m.name || m.email}`)
 												.on(

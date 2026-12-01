@@ -4,7 +4,7 @@ import { dirname, resolve } from "node:path";
 import { compile } from "tailwindcss";
 import { expect, it } from "vitest";
 import { looks } from "./ui/looks.ts";
-import { modalLooks } from "./ui/modal.ts";
+import { modalLooks, sheetLooks } from "./ui/modal.ts";
 import { coreClass } from "./ui/recipe.ts";
 
 // A class passed to `.class(...)` with no CSS rule fails silently: the element
@@ -60,6 +60,7 @@ const kitClasses = (): string[] => {
 			),
 		),
 		...Object.values(modalLooks).flatMap((frame) => Object.values(frame)),
+		...Object.values(sheetLooks),
 		...variants.flatMap((variant) =>
 			sizes.flatMap((size) =>
 				[false, true].flatMap((icon) => [
@@ -168,17 +169,17 @@ it("every class passed to .class() has a CSS rule", async () => {
 });
 
 /**
- * A raw `<button>`, `<input>`, `<textarea>` or `<select>` skips the kit, so
+ * A raw `<button>`, `<input>`, `<textarea>`, `<select>` or `<dialog>` skips the kit, so
  * its classes escape the design system. Only src/ui may build them; a screen
  * that must, goes here with its reason.
  */
 const RAW_ALLOWED: Record<string, string> = {};
 
-it("no screen builds a button or a form field outside the kit", () => {
+it("no screen builds a button, a form field or a dialog outside the kit", () => {
 	const raw = sourceFiles("")
 		.filter((file) => !(file in RAW_ALLOWED))
 		.filter((file) =>
-			/\bh\.(button|input|textarea|select)\b/.test(read(src + file)),
+			/\bh\.(button|input|textarea|select|dialog)\b/.test(read(src + file)),
 		);
 	expect(raw).toEqual([]);
 });

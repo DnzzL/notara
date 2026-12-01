@@ -145,11 +145,9 @@ export const TrashModalNoDeps = Html.component({
 					.attr("disabled", off ? "" : undefined)
 					.on("click", message)
 					.children(label);
-			return h.li
+			return kit
+				.cardItem(h, { look: "listItem" })
 				.key(`${item.kind}:${item.id}`)
-				.class(
-					"flex flex-col gap-1 px-3.5 py-3 border border-border rounded bg-surface",
-				)
 				.children(
 					h.div
 						.class("flex items-center gap-2.5")

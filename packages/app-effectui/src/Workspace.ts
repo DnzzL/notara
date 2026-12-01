@@ -252,24 +252,25 @@ export const WorkspaceShell = Html.component({
 							})
 							.children(
 								workspace.isDemo === true && DemoBanner(h, { key: "demo" }),
-								h.div.class("mobile-topbar").children(
-									kit
-										.button(h, { look: "mobileMenu" })
-
-										.attr("aria-label", "Toggle sidebar")
-										.on("click", WorkspaceMessage.ToggledSidebar())
-										.children(MenuIcon(h)),
-									h.span
-										.class("mobile-topbar-title")
-										.children(
-											currentPage?.icon
-												? h.span
-														.attr("aria-hidden", "true")
-														.children(currentPage.icon)
-												: null,
-											currentPage?.title || "Notara",
-										),
-								),
+								h.div
+									.class("mobile-topbar")
+									.children(
+										kit
+											.button(h, { look: "mobileMenu" })
+											.attr("aria-label", "Toggle sidebar")
+											.on("click", WorkspaceMessage.ToggledSidebar())
+											.children(MenuIcon(h)),
+										h.span
+											.class("mobile-topbar-title")
+											.children(
+												currentPage?.icon
+													? h.span
+															.attr("aria-hidden", "true")
+															.children(currentPage.icon)
+													: null,
+												currentPage?.title || "Notara",
+											),
+									),
 								AsyncResult.match(h.queries.pages, {
 									onInitial: () => h.p.children(""),
 									onFailure: () => h.p.children(""),

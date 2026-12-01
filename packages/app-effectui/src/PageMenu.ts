@@ -133,7 +133,6 @@ export const PageMenuNoDeps = Html.component({
 			h.div.class("relative").children(
 				kit
 					.button(h, { look: "pageMenuTrigger" })
-
 					.attr("title", "More actions")
 					.attr("aria-haspopup", "menu")
 					.attr("aria-expanded", String(model.open))
@@ -144,24 +143,18 @@ export const PageMenuNoDeps = Html.component({
 						.class("fixed inset-0 z-[99]")
 						.on("mousedown", PageMenuMessage.ClickedOutside()),
 				model.open &&
-					h.div
-						.class(
-							"absolute right-0 top-[calc(100%+5px)] bg-surface border border-border-mid rounded shadow-[var(--shadow-lg)] min-w-[200px] z-[100] p-1",
-						)
-						.attr("role", "menu")
-						.children(
-							ITEMS.map((item, i) =>
-								kit
-									.menuItem(h, { look: "pageMenu" })
-									.key(item.id)
-
-									.attr("role", "menuitem")
-									.attr("data-active", i === model.active ? "" : undefined)
-									.on("mouseenter", PageMenuMessage.HoveredItem({ index: i }))
-									.on("click", PageMenuMessage.ClickedItem({ item: item.id }))
-									.children(item.label),
-							),
+					kit.menu(h, { look: "pageMenu" }).children(
+						ITEMS.map((item, i) =>
+							kit
+								.menuItem(h, { look: "pageMenu" })
+								.key(item.id)
+								.attr("role", "menuitem")
+								.attr("data-active", i === model.active ? "" : undefined)
+								.on("mouseenter", PageMenuMessage.HoveredItem({ index: i }))
+								.on("click", PageMenuMessage.ClickedItem({ item: item.id }))
+								.children(item.label),
 						),
+					),
 			),
 			model.sharing &&
 				SharePageModal(h, {

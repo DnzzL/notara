@@ -117,7 +117,6 @@ export const Toaster = Html.component({
 								),
 							kit
 								.button(h, { look: "toastClose" })
-
 								.attr("aria-label", "Dismiss")
 								.on("click", DismissMessage.ClickedDismiss({ id: t.id }))
 								.children(

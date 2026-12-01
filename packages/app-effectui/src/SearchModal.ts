@@ -182,7 +182,6 @@ export const SearchModalNoDeps = Html.component({
 								h.span.class("text-base shrink-0 text-text-3").children("🔍"),
 								kit
 									.input(h, { look: "searchInput" })
-
 									.attr("type", "text")
 									.attr("name", "search")
 									.attr("role", "searchbox")

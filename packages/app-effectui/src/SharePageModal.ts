@@ -219,8 +219,8 @@ export const SharePageModalNoDeps = Html.component({
 				h.section
 					.class("mb-5")
 					.children(
-						h.div
-							.class("px-3 py-2.5 bg-surface-2 border border-border rounded-lg")
+						kit
+							.card(h, { look: "shareNote" })
 							.children(
 								h.p
 									.class("m-0 text-[13px] text-text-2")
@@ -246,7 +246,6 @@ export const SharePageModalNoDeps = Html.component({
 							available.length > 0 &&
 							kit
 								.button(h, { variant: "secondary", size: "sm" })
-
 								.attr("disabled", model.pending ? "" : undefined)
 								.on("click", SharePageMessage.ClickedTogglePicker())
 								.children(model.pickerOpen ? "Cancel" : "+ Add member"),
@@ -280,7 +279,6 @@ export const SharePageModalNoDeps = Html.component({
 													kit
 														.button(h, { look: "chipButton" })
 														.key(r)
-
 														.attr("disabled", model.pending ? "" : undefined)
 														.on(
 															"click",
@@ -322,7 +320,6 @@ export const SharePageModalNoDeps = Html.component({
 										.select(h, { look: "memberAccess" })
 										.attr("name", "member-access")
 										.attr("aria-label", `Access for ${label}`)
-
 										.value(e.relation)
 										.attr("disabled", off ? "" : undefined)
 										.on("change", ({ value }) =>
@@ -341,7 +338,6 @@ export const SharePageModalNoDeps = Html.component({
 									manage &&
 										kit
 											.button(h, { look: "sharedRemove" })
-
 											.attr("aria-label", `Remove ${label}`)
 											.attr("disabled", model.pending ? "" : undefined)
 											.on(
@@ -408,7 +404,6 @@ export const SharePageModalNoDeps = Html.component({
 							kit
 								.select(h, { look: "workspaceAccess" })
 								.attr("name", "workspace-access")
-
 								.value(workspaceEntry?.relation ?? "off")
 								.attr("disabled", off ? "" : undefined)
 								.on("change", ({ value }) =>

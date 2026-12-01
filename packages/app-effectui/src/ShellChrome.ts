@@ -85,7 +85,6 @@ export const ShellChrome = Html.component({
 			h.div.class(SEARCH_TOP).children(
 				kit
 					.button(h, { look: "searchTrigger" })
-
 					.attr("aria-label", "Search")
 					.attr("title", "Open quick search")
 					.attr("data-search-trigger", "")
@@ -93,7 +92,6 @@ export const ShellChrome = Html.component({
 					.children(h.span.children("Search…"), h.kbd.children("⌘K")),
 				kit
 					.input(h, { look: "pageFilter" })
-
 					.attr("type", "text")
 					.attr("name", "page-filter")
 					.attr("aria-label", "Filter visible pages")

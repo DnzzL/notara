@@ -284,7 +284,6 @@ export const CalendarViewNoDeps = Html.component({
 								.select(h, { look: "groupBy" })
 								.attr("name", "calendar-date-field")
 								.attr("aria-label", "Date field")
-
 								.value(dateField?.id ?? "")
 								.on("change", ({ value }) =>
 									Msg.PickedDateField({ fieldId: value }),
@@ -335,7 +334,6 @@ export const CalendarViewNoDeps = Html.component({
 				.children(
 					kit
 						.button(h, { variant: "secondary", size: "sm", icon: true })
-
 						.attr("aria-label", "Previous month")
 						.on("click", Msg.ClickedPrev())
 						.children("‹"),
@@ -344,7 +342,6 @@ export const CalendarViewNoDeps = Html.component({
 						.children(`${MONTHS[model.month]} ${model.year}`),
 					kit
 						.button(h, { variant: "secondary", size: "sm", icon: true })
-
 						.attr("aria-label", "Next month")
 						.on("click", Msg.ClickedNext())
 						.children("›"),
@@ -358,7 +355,7 @@ export const CalendarViewNoDeps = Html.component({
 type H = Html.H<typeof CalendarMessage.Type>;
 
 /**
- * The "New record" dialog, as ui/modal but without its Toaster: the
+ * The "New record" dialog, a kit.quietModal: the
  * dialog closes on submit, so a failed write toasts on the page. Like
  * RecordPanel, which keeps DatabaseView free of the ToastProvider.
  */
@@ -366,67 +363,37 @@ const addDialog = (
 	h: H,
 	model: { readonly addDay: string | null; readonly title: string },
 ) =>
-	h.dialog
-		.class(
-			"fixed inset-0 m-0 w-full h-full max-w-none max-h-none border-none text-inherit hidden open:flex items-center justify-center p-6 bg-scrim backdrop-blur-[6px] backdrop:bg-transparent [animation:fade-in_0.15s_var(--ease)]",
-		)
-		.modal(true)
-		.attr("aria-label", "New record")
-		.on("cancel", Msg.CancelledAdd())
-		.children(
-			h.div
-				.class("absolute inset-0")
-				.attr("data-part", "scrim")
-				.on("click", Msg.CancelledAdd()),
-			h.div
-				.class(
-					"relative bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-xl)] w-[380px] max-w-full overflow-hidden [animation:modal-pop_0.18s_var(--ease-spring)]",
-				)
-				.children(
-					h.div
-						.class(
-							"flex items-center justify-between px-5 py-4 border-b border-border",
-						)
-						.children(
-							h.h2
-								.class("text-[15px] font-semibold text-text")
-								.children(`New record — ${model.addDay ?? ""}`),
-							kit
-								.button(h, { look: "calendarClose" })
-
-								.attr("aria-label", "Close")
-								.on("click", Msg.CancelledAdd())
-								.children("✕"),
-						),
-					h.div.class("p-5 flex flex-col gap-4").children(
-						kit
-							.input(h, { look: "calendarInput" })
-
-							.attr("name", "new-record-title")
-							.attr("type", "text")
-							.attr("placeholder", "Record title")
-							.attr("aria-label", "Record title")
-							.value(model.title)
-							.on("input", ({ value }) => Msg.ChangedTitle({ value }))
-							.on("keydown", ({ key }) =>
-								key === "Enter" ? Msg.SubmittedAdd() : undefined,
-							),
-						h.div.class("flex justify-end gap-2").children(
-							kit
-								.button(h, { variant: "secondary" })
-
-								.on("click", Msg.CancelledAdd())
-								.children("Cancel"),
-							kit
-								.button(h, { variant: "primary" })
-
-								.attr("disabled", model.title.trim() === "" ? "" : undefined)
-								.on("click", Msg.SubmittedAdd())
-								.children("Create"),
-						),
-					),
-				),
-		);
+	kit.quietModal(
+		h,
+		{
+			title: `New record — ${model.addDay ?? ""}`,
+			onClose: Msg.CancelledAdd(),
+			look: "calendar",
+			ariaLabel: "New record",
+		},
+		kit
+			.input(h, { look: "calendarInput" })
+			.attr("name", "new-record-title")
+			.attr("type", "text")
+			.attr("placeholder", "Record title")
+			.attr("aria-label", "Record title")
+			.value(model.title)
+			.on("input", ({ value }) => Msg.ChangedTitle({ value }))
+			.on("keydown", ({ key }) =>
+				key === "Enter" ? Msg.SubmittedAdd() : undefined,
+			),
+		h.div.class("flex justify-end gap-2").children(
+			kit
+				.button(h, { variant: "secondary" })
+				.on("click", Msg.CancelledAdd())
+				.children("Cancel"),
+			kit
+				.button(h, { variant: "primary" })
+				.attr("disabled", model.title.trim() === "" ? "" : undefined)
+				.on("click", Msg.SubmittedAdd())
+				.children("Create"),
+		),
+	);
 
 /** Desktop: the month grid, six weeks, records as chips on their day. */
 const grid = (
@@ -468,7 +435,6 @@ const grid = (
 								.children(String(day.getDate())),
 							kit
 								.button(h, { look: "calendarAdd" })
-
 								.attr("title", "Add record")
 								.attr("aria-label", `Add record on ${key}`)
 								.on("click", Msg.ClickedAddDay({ day: key }))
@@ -479,7 +445,6 @@ const grid = (
 								kit
 									.button(h, { look: "calendarChip" })
 									.key(row.record.id)
-
 									.attr("title", row.record.title)
 									.on(
 										"click",
@@ -535,19 +500,22 @@ const agenda = (
 				select: (index) =>
 					Msg.PickedDateField({ fieldId: dateFields[index]?.id ?? "" }),
 			}),
-		h.div.class("db-strip-caption").children(
-			h.span.children("agenda"),
-			h.span.children("·"),
-			h.span.children(dateField.name),
-			h.span
-				.class("right")
-				.children(`${rows.length} ${rows.length === 1 ? "record" : "records"}`),
-			kit
-				.button(h, { look: "dbStripNew" })
-
-				.on("click", Msg.ClickedNew())
-				.children("+ New"),
-		),
+		h.div
+			.class("db-strip-caption")
+			.children(
+				h.span.children("agenda"),
+				h.span.children("·"),
+				h.span.children(dateField.name),
+				h.span
+					.class("right")
+					.children(
+						`${rows.length} ${rows.length === 1 ? "record" : "records"}`,
+					),
+				kit
+					.button(h, { look: "dbStripNew" })
+					.on("click", Msg.ClickedNew())
+					.children("+ New"),
+			),
 		h.div.attr("id", panelId).children(
 			groups.length === 0 &&
 				h.div.class("db-ruler-empty").children("No records yet."),
@@ -566,7 +534,6 @@ const agenda = (
 							kit
 								.button(h, { look: "agendaRow" })
 								.key(row.record.id)
-
 								.on("click", Msg.ClickedOpenRecord({ recordId: row.record.id }))
 								.children(
 									h.span.class("t").children(row.record.title || "Untitled"),

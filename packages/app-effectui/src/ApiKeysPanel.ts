@@ -225,25 +225,24 @@ export const ApiKeysPanelNoDeps = Html.component({
 			model.error !== null &&
 				h.p.class("auth-error").attr("role", "alert").children(model.error),
 			model.created !== null &&
-				h.div
-					.class(
-						"bg-[rgba(22,163,74,0.06)] border border-[rgba(22,163,74,0.25)] rounded p-3.5 mb-4",
-					)
+				kit
+					.card(h, { look: "keyCreated" })
 					.attr("role", "status")
 					.children(
-						h.div.class("flex items-center justify-between mb-2.5").children(
-							h.span
-								.class("text-[13px] font-semibold text-success")
-								.children(
-									"✓ Key created — copy it now, it won't be shown again",
-								),
-							kit
-								.button(h, { look: "bannerDismiss" })
-
-								.attr("aria-label", "Dismiss")
-								.on("click", ApiKeysMessage.DismissedCreated())
-								.children("✕"),
-						),
+						h.div
+							.class("flex items-center justify-between mb-2.5")
+							.children(
+								h.span
+									.class("text-[13px] font-semibold text-success")
+									.children(
+										"✓ Key created — copy it now, it won't be shown again",
+									),
+								kit
+									.button(h, { look: "bannerDismiss" })
+									.attr("aria-label", "Dismiss")
+									.on("click", ApiKeysMessage.DismissedCreated())
+									.children("✕"),
+							),
 						h.div.class("flex gap-2 items-center").children(
 							h.code
 								.class(
@@ -252,7 +251,6 @@ export const ApiKeysPanelNoDeps = Html.component({
 								.children(model.created.rawKey),
 							kit
 								.button(h, { variant: "primary", size: "sm" })
-
 								.on("click", ApiKeysMessage.ClickedCopy())
 								.children(model.copied ? "Copied!" : "Copy"),
 						),
@@ -266,7 +264,6 @@ export const ApiKeysPanelNoDeps = Html.component({
 					.children(
 						kit
 							.input(h, { look: "keyName" })
-
 							.attr("type", "text")
 							.attr("name", "api-key-name")
 							.attr("aria-label", "Key name")
@@ -278,7 +275,6 @@ export const ApiKeysPanelNoDeps = Html.component({
 							),
 						kit
 							.select(h, { look: "settingsField" })
-
 							.attr("name", "api-key-scope")
 							.attr("aria-label", "Key scope")
 							.value(model.scope)
@@ -291,7 +287,6 @@ export const ApiKeysPanelNoDeps = Html.component({
 							),
 						kit
 							.select(h, { look: "settingsFieldNarrow" })
-
 							.attr("name", "api-key-root")
 							.attr("aria-label", "Key root page")
 							.value(model.root)
@@ -403,11 +398,9 @@ export const ApiKeysPanelNoDeps = Html.component({
 									)
 							: h.ul.class("list-none m-0 p-0 flex flex-col gap-0.5").children(
 									value.map((k) =>
-										h.li
+										kit
+											.cardItem(h, { look: "listItem" })
 											.key(k.id)
-											.class(
-												"flex flex-col gap-1 px-3.5 py-3 border border-border rounded bg-surface",
-											)
 											.children(
 												h.div
 													.class("flex items-center gap-2.5")
@@ -460,7 +453,6 @@ export const ApiKeysPanelNoDeps = Html.component({
 																				variant: "danger",
 																				size: "sm",
 																			})
-
 																			.on(
 																				"click",
 																				ApiKeysMessage.ConfirmedRevoke(),
@@ -471,7 +463,6 @@ export const ApiKeysPanelNoDeps = Html.component({
 																				variant: "secondary",
 																				size: "sm",
 																			})
-
 																			.on(
 																				"click",
 																				ApiKeysMessage.CancelledRevoke(),
@@ -480,7 +471,6 @@ export const ApiKeysPanelNoDeps = Html.component({
 																	)
 															: kit
 																	.button(h, { variant: "danger", size: "sm" })
-
 																	.attr("aria-label", `Revoke ${k.name}`)
 																	.on(
 																		"click",

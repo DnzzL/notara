@@ -100,7 +100,6 @@ export const AdminPageNoDeps = Html.component({
 				const tab = (id: "users" | "workspaces", label: string, n: number) =>
 					kit
 						.tab(h, { look: "adminTab", on: model.tab === id })
-
 						.on("click", AdminMessage.SelectedTab({ tab: id }))
 						.children(`${label} (${n})`);
 				return h.div.class("admin-page").children(
@@ -164,7 +163,6 @@ export const AdminPageNoDeps = Html.component({
 														? [
 																kit
 																	.button(h, { variant: "danger", size: "sm" })
-
 																	.attr(
 																		"aria-label",
 																		`Confirm delete ${u.email}`,
@@ -176,13 +174,11 @@ export const AdminPageNoDeps = Html.component({
 																		variant: "secondary",
 																		size: "sm",
 																	})
-
 																	.on("click", AdminMessage.ClickedCancel())
 																	.children("Cancel"),
 															]
 														: kit
 																.button(h, { variant: "danger", size: "sm" })
-
 																.attr("aria-label", `Delete ${u.email}`)
 																.on(
 																	"click",

@@ -352,7 +352,6 @@ export const BackupsPanelNoDeps = Html.component({
 							h.span.children("Automatic backup"),
 							kit
 								.select(h, { look: "settingsSelect" })
-
 								.attr("name", "s3-backup-schedule")
 								.value(s.s3Schedule)
 								.on("change", ({ value }) =>
@@ -401,7 +400,6 @@ export const BackupsPanelNoDeps = Html.component({
 								),
 						kit
 							.button(h, { variant: "secondary" })
-
 							.attr("disabled", model.backup === "running" ? "" : undefined)
 							.on("click", BackupsMessage.ClickedBackup())
 							.children(
@@ -421,7 +419,6 @@ export const BackupsPanelNoDeps = Html.component({
 							h.span.children("Backup to restore"),
 							kit
 								.select(h, { look: "settingsSelect" })
-
 								.attr("name", "restore-backup")
 								.value(model.selectedKey)
 								.attr("disabled", model.restore === "running" ? "" : undefined)
@@ -467,7 +464,6 @@ export const BackupsPanelNoDeps = Html.component({
 								.children(model.restoreMessage),
 						kit
 							.button(h, { variant: "danger" })
-
 							.attr(
 								"disabled",
 								model.selectedKey === "" ||
@@ -483,7 +479,6 @@ export const BackupsPanelNoDeps = Html.component({
 			h.div.class("settings-modal-actions").children(
 				kit
 					.button(h, { variant: "primary" })
-
 					.attr("disabled", model.save === "saving" ? "" : undefined)
 					.on("click", BackupsMessage.ClickedSave())
 					.children(

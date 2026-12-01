@@ -418,10 +418,8 @@ export const RecordPanelNoDeps = Html.component({
 								? editor(field, row)
 								: kit
 										.button(h, { look: "recordValue" })
-
 										.attr("aria-label", `Edit ${field.name}`)
 										.attr("disabled", readOnly ? "" : undefined)
-
 										.on("click", Msg.ClickedValue({ fieldId: field.id }))
 										.children(
 											CellDisplay(
@@ -436,81 +434,62 @@ export const RecordPanelNoDeps = Html.component({
 				);
 		};
 
-		const scrim = h.div.class("absolute inset-0").on("click", Msg.Closed());
-		// A native modal dialog, as ui/modal: Escape arrives as `cancel`,
+		// A native modal dialog, as kit.modal: Escape arrives as `cancel`,
 		// focus is trapped and handed back. The aside is the app's.
-		return h.dialog
-			.class(
-				"fixed inset-0 m-0 w-full h-full max-w-none max-h-none border-none p-0 text-inherit hidden open:flex justify-end bg-scrim backdrop-blur-[4px] backdrop:bg-transparent [animation:fade-in_0.14s_var(--ease)]",
-			)
-			.modal(true)
-			.attr("aria-label", "Record details")
-			.on("cancel", Msg.Closed())
-			.children(
-				scrim,
-				h.aside
-					// The dialog focuses the sheet itself, not ×. Inline: the app's
-					// unlayered :focus-visible outline beats a utility.
-					.attr("tabindex", "-1")
-					.attr("autofocus", "")
-					.style({ outline: "none" })
-					.class(
-						"relative w-[min(520px,90vw)] h-full bg-surface border-l border-border-mid shadow-[var(--shadow-xl)] flex flex-col px-7 pb-7 pt-[18px] overflow-y-auto [animation:slide-from-right_0.18s_var(--ease-spring)] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-surface-4 [&::-webkit-scrollbar-thumb]:rounded-sm",
-					)
-					.children(
-						h.header.class("flex justify-end mb-0.5").children(
-							kit
-								.button(h, { look: "iconGhost" })
-
-								.attr("title", "Close (Esc)")
-								.attr("aria-label", "Close")
-								.on("click", Msg.Closed())
-								.children("×"),
-						),
-						row === undefined
-							? h.p.attr("aria-busy", "true").children("Loading…")
-							: [
-									kit
-										.input(h, { look: "recordTitle" })
-										.key("title")
-										.attr("name", "record-title")
-										.attr("aria-label", "Record title")
-										.attr("placeholder", "Untitled")
-
-										.value(model.title ?? row.record.title)
-										.on("input", ({ value }) => Msg.ChangedTitle({ value }))
-										.on("keydown", ({ key }) => Msg.PressedTitleKey({ key }))
-										.on("blur", Msg.BlurredTitle()),
-									kit
-										.button(h, { look: "backLink" })
-										.key("page")
-
-										.attr("disabled", model.opening ? "" : undefined)
-										.on("click", Msg.ClickedOpenPage())
+		return kit.sheet(
+			h,
+			{ ariaLabel: "Record details", onClose: Msg.Closed() },
+			h.header
+				.class("flex justify-end mb-0.5")
+				.children(
+					kit
+						.button(h, { look: "iconGhost" })
+						.attr("title", "Close (Esc)")
+						.attr("aria-label", "Close")
+						.on("click", Msg.Closed())
+						.children("×"),
+				),
+			row === undefined
+				? h.p.attr("aria-busy", "true").children("Loading…")
+				: [
+						kit
+							.input(h, { look: "recordTitle" })
+							.key("title")
+							.attr("name", "record-title")
+							.attr("aria-label", "Record title")
+							.attr("placeholder", "Untitled")
+							.value(model.title ?? row.record.title)
+							.on("input", ({ value }) => Msg.ChangedTitle({ value }))
+							.on("keydown", ({ key }) => Msg.PressedTitleKey({ key }))
+							.on("blur", Msg.BlurredTitle()),
+						kit
+							.button(h, { look: "backLink" })
+							.key("page")
+							.attr("disabled", model.opening ? "" : undefined)
+							.on("click", Msg.ClickedOpenPage())
+							.children(
+								row.record.pageId !== null
+									? "↗ Open page"
+									: model.opening
+										? "Opening…"
+										: "↗ Open as page",
+							),
+						h.section
+							.key("props")
+							.class(
+								"grid grid-cols-[130px_1fr] gap-y-1.5 gap-x-3 items-start mb-6",
+							)
+							.children(
+								(contents?.fields ?? []).map((f) => property(f, row)),
+								contents?.fields.length === 0 &&
+									h.div
+										.class("col-span-2 text-text-3 text-[13px] pt-2")
 										.children(
-											row.record.pageId !== null
-												? "↗ Open page"
-												: model.opening
-													? "Opening…"
-													: "↗ Open as page",
+											"No properties yet. Add one from the table header.",
 										),
-									h.section
-										.key("props")
-										.class(
-											"grid grid-cols-[130px_1fr] gap-y-1.5 gap-x-3 items-start mb-6",
-										)
-										.children(
-											(contents?.fields ?? []).map((f) => property(f, row)),
-											contents?.fields.length === 0 &&
-												h.div
-													.class("col-span-2 text-text-3 text-[13px] pt-2")
-													.children(
-														"No properties yet. Add one from the table header.",
-													),
-										),
-								],
-					),
-			);
+							),
+					],
+		);
 	},
 });
 

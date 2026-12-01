@@ -57,12 +57,10 @@ export const strip = <M>(
 				kit
 					.tab(h, { look: "stripTab", on: i === index })
 					.key(item.key)
-
 					.attr("role", "tab")
 					.attr("aria-selected", i === index ? "true" : "false")
 					.attr("aria-controls", panelId)
 					.attr("tabindex", i === index ? "0" : "-1")
-
 					.on("click", select(i))
 					.children(
 						...item.label,

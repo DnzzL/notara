@@ -459,7 +459,6 @@ export const SidebarNoDeps = Html.component({
 				.children(
 					kit
 						.button(h, { look: "sidebarExpand" })
-
 						.attr("title", "Expand sidebar (⌘\\)")
 						.on("click", SidebarMessage.ToggledCollapsed())
 						.children("»"),
@@ -475,41 +474,33 @@ export const SidebarNoDeps = Html.component({
 		const kids = (parentId: string | null) => childrenOf(shown, parentId);
 
 		const menu = (page: PageSummary) =>
-			h.div
-				.class(
-					"absolute right-0 top-full bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-lg)] min-w-[210px] p-1.5 z-[200] outline-none! flex flex-col gap-0.5 [animation:modal-pop_0.12s_var(--ease-spring)]",
-				)
-				.attr("role", "menu")
-				.children(
-					kit
-						.menuItem(h, { look: "sidebarRow" })
-
-						.attr("role", "menuitem")
-						.on(
-							"click",
-							SidebarMessage.ClickedFavorite({
-								pageId: page.id,
-								isFavorite: !page.isFavorite,
-							}),
-						)
-						.children(
-							h.span.class(MENU_ICON).children(page.isFavorite ? "★" : "☆"),
-							page.isFavorite ? "Remove from favorites" : "Add to favorites",
-						),
-					kit
-						.menuItem(h, { look: "sidebarRow" })
-
-						.attr("role", "menuitem")
-						.on("click", SidebarMessage.ClickedIcon({ pageId: page.id }))
-						.children(h.span.class(MENU_ICON).children("😀"), "Change icon"),
-					h.div.attr("role", "separator").class("h-px bg-border my-1 -mx-1.5"),
-					kit
-						.menuItem(h, { look: "sidebarRowDanger" })
-
-						.attr("role", "menuitem")
-						.on("click", SidebarMessage.ClickedDelete({ pageId: page.id }))
-						.children(h.span.class(MENU_ICON).children("🗑"), "Delete"),
-				);
+			kit.menu(h, { look: "sidebarPage" }).children(
+				kit
+					.menuItem(h, { look: "sidebarRow" })
+					.attr("role", "menuitem")
+					.on(
+						"click",
+						SidebarMessage.ClickedFavorite({
+							pageId: page.id,
+							isFavorite: !page.isFavorite,
+						}),
+					)
+					.children(
+						h.span.class(MENU_ICON).children(page.isFavorite ? "★" : "☆"),
+						page.isFavorite ? "Remove from favorites" : "Add to favorites",
+					),
+				kit
+					.menuItem(h, { look: "sidebarRow" })
+					.attr("role", "menuitem")
+					.on("click", SidebarMessage.ClickedIcon({ pageId: page.id }))
+					.children(h.span.class(MENU_ICON).children("😀"), "Change icon"),
+				h.div.attr("role", "separator").class("h-px bg-border my-1 -mx-1.5"),
+				kit
+					.menuItem(h, { look: "sidebarRowDanger" })
+					.attr("role", "menuitem")
+					.on("click", SidebarMessage.ClickedDelete({ pageId: page.id }))
+					.children(h.span.class(MENU_ICON).children("🗑"), "Delete"),
+			);
 
 		// Rows hold no components, so a row is a plain element (no requirement).
 		const plainRow = () => h.div.children("");
@@ -582,7 +573,6 @@ export const SidebarNoDeps = Html.component({
 								.children("⋮⋮"),
 							kit
 								.button(h, { look: "sidebarCaret" })
-
 								.attr("data-state", open ? "open" : "closed")
 								.attr("aria-label", open ? "Collapse" : "Expand")
 								.on("click", SidebarMessage.ToggledBranch({ pageId: page.id }))
@@ -621,7 +611,6 @@ export const SidebarNoDeps = Html.component({
 									.children("★"),
 							kit
 								.button(h, { look: "sidebarMore", on: model.menu === page.id })
-
 								.attr("title", "More actions")
 								.attr("aria-haspopup", "menu")
 								.attr("aria-expanded", String(model.menu === page.id))
@@ -662,7 +651,6 @@ export const SidebarNoDeps = Html.component({
 							slots: {
 								trailing: kit
 									.button(h, { look: "sidebarCollapse" })
-
 									.attr("title", "Collapse sidebar (⌘\\)")
 									.attr("aria-label", "Collapse sidebar")
 									.on("click", SidebarMessage.ToggledCollapsed())
@@ -684,7 +672,6 @@ export const SidebarNoDeps = Html.component({
 							footer: [
 								kit
 									.button(h, { look: "sidebarFooter" })
-
 									.attr("data-new-page", "")
 									.on("click", SidebarMessage.ClickedNewPage())
 									.children(
@@ -696,7 +683,6 @@ export const SidebarNoDeps = Html.component({
 									),
 								kit
 									.button(h, { look: "sidebarFooter" })
-
 									.attr("title", "Help / Onboarding tour")
 									.on("click", SidebarMessage.ClickedHelp())
 									.children(
@@ -764,7 +750,6 @@ export const SidebarNoDeps = Html.component({
 													h.div.children("No pages yet"),
 													kit
 														.button(h, { look: "sidebarEmptyCta" })
-
 														.on("click", SidebarMessage.ClickedNewPage())
 														.children("+ New page"),
 												)

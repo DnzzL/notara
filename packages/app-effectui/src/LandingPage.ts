@@ -277,7 +277,6 @@ export const LandingPageNoDeps = Html.component({
 									demoMode &&
 										kit
 											.button(h, { look: "landingSecondary" })
-
 											.attr("disabled", model.startingDemo ? "" : undefined)
 											.on("click", LandingMessage.ClickedTryDemo())
 											.children(

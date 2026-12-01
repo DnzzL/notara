@@ -25,9 +25,7 @@ export const viewTypeTabs = <M>(
 				kit
 					.tab(h, { look: "dbViewType", on: current === value })
 					.key(value)
-
 					.attr("role", "tab")
-
 					.attr("aria-selected", current === value ? "true" : "false")
 					.on("click", toMessage(value))
 					.children(label),

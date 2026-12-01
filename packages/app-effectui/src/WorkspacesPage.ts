@@ -140,14 +140,15 @@ export const WorkspacesPageNoDeps = Html.component({
 				.attr("disabled", model.submitting ? "" : undefined)
 				.children(label);
 		const actions = (label: string) =>
-			h.div.class("form-row").children(
-				submit(label),
-				kit
-					.button(h, { variant: "secondary" })
-
-					.on("click", WorkspacesMessage.ClosedPanel())
-					.children("Cancel"),
-			);
+			h.div
+				.class("form-row")
+				.children(
+					submit(label),
+					kit
+						.button(h, { variant: "secondary" })
+						.on("click", WorkspacesMessage.ClosedPanel())
+						.children("Cancel"),
+				);
 		const error =
 			model.error !== null &&
 			h.p.class("auth-error").attr("role", "alert").children(model.error);
@@ -228,7 +229,6 @@ export const WorkspacesPageNoDeps = Html.component({
 						: h.div.class("form-row").children(
 								kit
 									.button(h, { variant: "primary" })
-
 									.on(
 										"click",
 										WorkspacesMessage.OpenedPanel({ panel: "create" }),
@@ -236,7 +236,6 @@ export const WorkspacesPageNoDeps = Html.component({
 									.children("New workspace"),
 								kit
 									.button(h, { variant: "secondary" })
-
 									.on("click", WorkspacesMessage.OpenedPanel({ panel: "join" }))
 									.children("Join with invite"),
 							),

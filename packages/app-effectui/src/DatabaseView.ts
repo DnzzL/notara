@@ -101,7 +101,6 @@ const FieldOptions = <M>(h: Html.H<M>, fields: ReadonlyArray<Field>) => [
 const Remove = <M>(h: Html.H<M>, message: M) =>
 	kit
 		.button(h, { look: "iconGhost" })
-
 		.attr("aria-label", "Remove")
 		.on("click", message)
 		.children("×");
@@ -117,7 +116,6 @@ const FilterValue = <M>(
 	if (field?.type === "checkbox")
 		return kit
 			.select(h, { look: "filterSm" })
-
 			.attr("aria-label", "Filter value")
 			.value(value || "true")
 			.on("change", onValue)
@@ -128,7 +126,6 @@ const FilterValue = <M>(
 	if (field?.type === "select" || field?.type === "multiSelect")
 		return kit
 			.select(h, { look: "filterSm" })
-
 			.attr("aria-label", "Filter value")
 			.value(value)
 			.on("change", onValue)
@@ -147,7 +144,6 @@ const FilterValue = <M>(
 						? "filterDate"
 						: "filterText",
 		})
-
 		.attr(
 			"type",
 			field?.type === "number"
@@ -310,7 +306,6 @@ export const DatabaseToolbar = Html.component({
 					kit
 						.select(h, { look: "groupBy" })
 						.attr("name", "board-group-by")
-
 						.attr("aria-label", "Group by")
 						.value(
 							fields.find((f) => f.id === state.groupByFieldId)?.id ??
@@ -340,7 +335,6 @@ export const DatabaseToolbar = Html.component({
 			h.div.style({ marginLeft: "8px", position: "relative" }).children(
 				kit
 					.button(h, { look: "ghost" })
-
 					.attr("aria-expanded", model.fieldsOpen ? "true" : "false")
 					.on("click", Msg.ClickedFields())
 					.children(
@@ -397,7 +391,6 @@ export const DatabaseToolbar = Html.component({
 			state.filters.length === 0
 				? kit
 						.button(h, { look: "ghost" })
-
 						.on("click", Msg.ClickedAddFilter())
 						.children(StrokeIcon(h, FILTER_ICON), "Filter")
 				: h.div.class(ui.chips).children(
@@ -410,7 +403,6 @@ export const DatabaseToolbar = Html.component({
 								.children(
 									kit
 										.select(h, { look: "filterMd" })
-
 										.attr("aria-label", "Filter field")
 										.value(filter.fieldId)
 										.on("change", ({ value }) =>
@@ -419,7 +411,6 @@ export const DatabaseToolbar = Html.component({
 										.children(FieldOptions(h, fields)),
 									kit
 										.select(h, { look: "filterMd" })
-
 										.attr("aria-label", "Filter operator")
 										.value(filter.operator)
 										.on("change", ({ value }) =>
@@ -443,7 +434,6 @@ export const DatabaseToolbar = Html.component({
 						}),
 						kit
 							.button(h, { look: "ghost" })
-
 							.on("click", Msg.ClickedAddFilter())
 							.children("+ Add filter"),
 					);
@@ -452,7 +442,6 @@ export const DatabaseToolbar = Html.component({
 			state.sorts.length === 0
 				? kit
 						.button(h, { look: "ghost" })
-
 						.on("click", Msg.ClickedAddSort())
 						.children(StrokeIcon(h, SORT_ICON), "Sort")
 				: h.div.class(ui.chips).children(
@@ -464,7 +453,6 @@ export const DatabaseToolbar = Html.component({
 								.children(
 									kit
 										.select(h, { look: "filterMd" })
-
 										.attr("aria-label", "Sort field")
 										.value(sort.fieldId)
 										.on("change", ({ value }) =>
@@ -473,7 +461,6 @@ export const DatabaseToolbar = Html.component({
 										.children(FieldOptions(h, fields)),
 									kit
 										.select(h, { look: "filterMd" })
-
 										.attr("aria-label", "Sort direction")
 										.value(sort.direction)
 										.on("change", ({ value }) =>
@@ -488,7 +475,6 @@ export const DatabaseToolbar = Html.component({
 						),
 						kit
 							.button(h, { look: "ghost" })
-
 							.on("click", Msg.ClickedAddSort())
 							.children("+ Add sort"),
 					);

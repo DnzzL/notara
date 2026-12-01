@@ -95,7 +95,6 @@ export const ConsentBannerNoDeps = Html.component({
 							h.div.class("consent-banner-actions").children(
 								kit
 									.button(h, { look: "consentSecondary" })
-
 									.attr("aria-label", "Reject analytics cookies")
 									.on(
 										"click",
@@ -104,7 +103,6 @@ export const ConsentBannerNoDeps = Html.component({
 									.children("Reject"),
 								kit
 									.button(h, { look: "consentPrimary" })
-
 									.attr("aria-label", "Accept analytics cookies")
 									.on(
 										"click",

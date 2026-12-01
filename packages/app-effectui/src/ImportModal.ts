@@ -131,7 +131,6 @@ export const ImportModalNoDeps = Html.component({
 		) =>
 			kit
 				.button(h, { variant })
-
 				.attr("disabled", off ? "" : undefined)
 				.on("click", message)
 				.children(label);
@@ -169,7 +168,6 @@ export const ImportModalNoDeps = Html.component({
 						.children(
 							kit
 								.input(h, { look: "srOnly" })
-
 								.attr("type", "file")
 								.attr("name", "import-file")
 								.attr("accept", ".zip")
@@ -191,24 +189,27 @@ export const ImportModalNoDeps = Html.component({
 												h.strong.children("click to browse"),
 											),
 										)
-								: h.div.class("import-file-selected").children(
-										h.span
-											.class("import-file-icon")
-											.attr("aria-hidden", "true")
-											.children("📦"),
-										h.div.children(
-											h.div.class("import-file-name").children(model.file.name),
-											h.div
-												.class("import-file-size")
-												.children(mb(model.file.size)),
+								: h.div
+										.class("import-file-selected")
+										.children(
+											h.span
+												.class("import-file-icon")
+												.attr("aria-hidden", "true")
+												.children("📦"),
+											h.div.children(
+												h.div
+													.class("import-file-name")
+													.children(model.file.name),
+												h.div
+													.class("import-file-size")
+													.children(mb(model.file.size)),
+											),
+											kit
+												.button(h, { look: "importFileRemove" })
+												.attr("aria-label", "Remove file")
+												.on("click", ImportMessage.RemovedFile())
+												.children("✕"),
 										),
-										kit
-											.button(h, { look: "importFileRemove" })
-
-											.attr("aria-label", "Remove file")
-											.on("click", ImportMessage.RemovedFile())
-											.children("✕"),
-									),
 						),
 					h.div
 						.class("flex justify-end gap-2 mt-4")

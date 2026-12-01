@@ -120,7 +120,6 @@ export const PdfBlock = <M>(
 			h.div.class("block-pdf-card-actions").children(
 				kit
 					.button(h, { look: "pdfCardAction" })
-
 					.on("click", onToggle)
 					.children(preview ? "Hide preview" : "Preview"),
 				h.a
@@ -203,7 +202,6 @@ export const PageLinkBlockNoDeps = Html.component({
 				.children(
 					kit
 						.input(h, { look: "pageLinkSearch" })
-
 						.attr("name", "page-link-search")
 						.attr("placeholder", "Link to page…")
 						.attr("aria-label", "Link to page")
@@ -225,7 +223,6 @@ export const PageLinkBlockNoDeps = Html.component({
 										kit
 											.menuItem(h, { look: "pickerRow" })
 											.key(p.id)
-
 											.on(
 												"click",
 												PageLinkMessage.ClickedPage({ pageId: p.id }),
@@ -395,7 +392,6 @@ export const PeopleBlockNoDeps = Html.component({
 									.children(name),
 								kit
 									.button(h, { look: "chipRemove" })
-
 									.attr("title", "Remove")
 									.attr("aria-label", `Remove ${name}`)
 									.on("click", PeopleMessage.ClickedPerson({ userId: uid }))
@@ -404,7 +400,6 @@ export const PeopleBlockNoDeps = Html.component({
 					}),
 					kit
 						.button(h, { look: "addPeople" })
-
 						.attr("aria-label", "Add people")
 						.on("click", PeopleMessage.ClickedOpen())
 						.children("+"),
@@ -417,7 +412,6 @@ export const PeopleBlockNoDeps = Html.component({
 					.children(
 						kit
 							.input(h, { look: "peopleSearch" })
-
 							.attr("name", "people-search")
 							.attr("placeholder", "Search people…")
 							.attr("aria-label", "Search people")
@@ -437,7 +431,6 @@ export const PeopleBlockNoDeps = Html.component({
 										kit
 											.menuItem(h, { look: "peopleRow" })
 											.key(m.userId)
-
 											.on(
 												"click",
 												PeopleMessage.ClickedPerson({ userId: m.userId }),
@@ -462,7 +455,6 @@ export const PeopleBlockNoDeps = Html.component({
 						ids.length > 0 &&
 							kit
 								.button(h, { look: "embedCreate" })
-
 								.on("click", PeopleMessage.ClickedDone())
 								.children("Done"),
 					),

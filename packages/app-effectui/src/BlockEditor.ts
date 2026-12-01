@@ -991,7 +991,6 @@ export const BlockEditorNoDeps = Html.component({
 				kit
 					.button(h, { look: "emptyBlock" })
 					.key("empty")
-
 					.on("click", newBlock)
 					.children(
 						h.span
@@ -1006,7 +1005,6 @@ export const BlockEditorNoDeps = Html.component({
 				kit
 					.button(h, { look: "newBlockBar" })
 					.key("new-block")
-
 					.on("click", newBlock)
 					.children(
 						h.span
@@ -1020,7 +1018,6 @@ export const BlockEditorNoDeps = Html.component({
 				kit
 					.button(h, { look: "fab" })
 					.key("fab")
-
 					.attr("aria-label", "Add block")
 					.on("click", newBlock)
 					.children(
@@ -1289,7 +1286,6 @@ const Gutter = (h: Html.H<Message>, block: Block) =>
 		.children(
 			kit
 				.button(h, { look: "blockAddBelow" })
-
 				.attr("title", "Add block below")
 				.attr("aria-label", "Add block below")
 				.on("click", () =>
@@ -1301,7 +1297,6 @@ const Gutter = (h: Html.H<Message>, block: Block) =>
 				.children("+"),
 			kit
 				.button(h, { look: "blockHandle" })
-
 				.attr("title", "Click for options, drag to reorder")
 				.attr("aria-label", "Block options")
 				.attr("aria-haspopup", "menu")
@@ -1365,7 +1360,6 @@ const SlashMenu = (
 				kit
 					.menuItem(h, { look: "slashCommand", on: index === slash.active })
 					.key(cmd.id)
-
 					.attr("role", "option")
 					.attr("aria-selected", String(index === slash.active))
 					.attr("tabindex", "-1")
@@ -1410,12 +1404,9 @@ const ContextMenu = (h: Html.H<Message>, model: Model) => {
 			.key("menu-scrim")
 			.class("fixed inset-0 z-[999]")
 			.on("mousedown", BlockEditorMessage.ClickedOutsideMenu()),
-		h.div
+		kit
+			.menu(h, { look: "blockEditor" })
 			.key("block-menu")
-			.class(
-				"bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-xl)] p-1.5 min-w-[210px] flex flex-col gap-0.5 [animation:modal-pop_0.12s_var(--ease-spring)]",
-			)
-			.attr("role", "menu")
 			.style(
 				menu.at === null
 					? { position: "absolute", top: "5px", left: "50px", zIndex: "1000" }
@@ -1446,7 +1437,6 @@ const ContextMenu = (h: Html.H<Message>, model: Model) => {
 						kit
 							.menuItem(h, { look: danger ? "blockDanger" : "block" })
 							.key(item.id)
-
 							.attr("role", "menuitem")
 							.attr("disabled", disabled ? "" : undefined)
 							.attr("data-active", i === menu.active ? "" : undefined)

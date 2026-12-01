@@ -21,17 +21,18 @@ export const DemoBanner = Html.component({
 	view: (h, model) =>
 		model.dismissed
 			? h.span.attr("hidden", "")
-			: h.div.class("demo-banner").children(
-					h.span.children(
-						"You're in a ",
-						h.strong.children("temporary demo workspace"),
-						". It's wiped automatically, so don't keep anything you need here.",
+			: h.div
+					.class("demo-banner")
+					.children(
+						h.span.children(
+							"You're in a ",
+							h.strong.children("temporary demo workspace"),
+							". It's wiped automatically, so don't keep anything you need here.",
+						),
+						kit
+							.button(h, { look: "demoDismiss" })
+							.attr("aria-label", "Dismiss demo notice")
+							.on("click", DemoBannerMessage.ClickedDismiss())
+							.children("×"),
 					),
-					kit
-						.button(h, { look: "demoDismiss" })
-
-						.attr("aria-label", "Dismiss demo notice")
-						.on("click", DemoBannerMessage.ClickedDismiss())
-						.children("×"),
-				),
 });

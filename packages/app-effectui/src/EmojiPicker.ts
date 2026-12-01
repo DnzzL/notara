@@ -101,7 +101,6 @@ export const EmojiPicker = Html.component({
 			kit
 				.button(h, { look: "emojiCell" })
 				.key(e.hexcode)
-
 				.attr("title", e.label)
 				.attr("data-active", index === model.active ? "" : undefined)
 				.on("click", EmojiPickerMessage.ClickedEmoji({ emoji: e.emoji }))
@@ -135,7 +134,6 @@ export const EmojiPicker = Html.component({
 							kit
 								.input(h, { look: "emojiSearch" })
 								.attr("name", "emoji-search")
-
 								.attr("placeholder", "Search emoji…")
 								.value(model.query)
 								.on("input", ({ value }) =>
@@ -143,7 +141,6 @@ export const EmojiPicker = Html.component({
 								),
 							kit
 								.button(h, { look: "emojiRemove" })
-
 								.attr("title", "Remove icon")
 								.on("click", EmojiPickerMessage.ClickedRemove())
 								.children("Remove"),

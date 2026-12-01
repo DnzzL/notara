@@ -11,3 +11,7 @@ export const card = <M>(h: Html.H<M>, props: CardProps) =>
 /** A framed block that navigates. */
 export const cardLink = <M>(h: Html.H<M>, props: CardProps) =>
 	h.a.class(lookClass("card", props.look));
+
+/** A framed list row. */
+export const cardItem = <M>(h: Html.H<M>, props: CardProps) =>
+	h.li.class(lookClass("card", props.look));

@@ -108,7 +108,6 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 		const item = (label: string, message: typeof SwitcherMessage.Type) =>
 			kit
 				.menuItem(h, { look: "workspaceRow" })
-
 				.attr("role", "menuitem")
 				.on("click", message)
 				.children(label);
@@ -123,7 +122,6 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 						.children(
 							kit
 								.button(h, { look: "workspaceTrigger" })
-
 								.attr("aria-haspopup", "menu")
 								.attr("aria-expanded", model.open ? "true" : "false")
 								.attr("title", "Switch workspace")
@@ -153,11 +151,8 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 						.class("fixed inset-0 z-[199]")
 						.on("mousedown", SwitcherMessage.ClosedMenu()),
 				model.open &&
-					h.div
-						.class(
-							"absolute top-[calc(100%-2px)] left-2 right-2 bg-surface border border-border-mid rounded shadow-[var(--shadow-lg)] z-[200] overflow-hidden",
-						)
-						.attr("role", "menu")
+					kit
+						.menu(h, { look: "workspaces" })
 						.attr("aria-label", "Workspaces")
 						.children(
 							h.div.class("p-1 border-b border-border").children(
@@ -206,18 +201,25 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 										item("Import", SwitcherMessage.ClickedImport()),
 									item("Trash", SwitcherMessage.ClickedTrash()),
 								),
-							h.div.class("p-1 border-b border-border").children(
-								label("Account"),
-								link("+ New workspace", AppRoute.print(AppRoute.Workspaces())),
-								link("Join with invite", AppRoute.print(AppRoute.Workspaces())),
-								link("Admin panel", AppRoute.print(AppRoute.Admin())),
-								kit
-									.menuItem(h, { look: "workspaceAction" })
-
-									.attr("role", "menuitem")
-									.on("click", SwitcherMessage.ClickedSignOut())
-									.children("Sign out"),
-							),
+							h.div
+								.class("p-1 border-b border-border")
+								.children(
+									label("Account"),
+									link(
+										"+ New workspace",
+										AppRoute.print(AppRoute.Workspaces()),
+									),
+									link(
+										"Join with invite",
+										AppRoute.print(AppRoute.Workspaces()),
+									),
+									link("Admin panel", AppRoute.print(AppRoute.Admin())),
+									kit
+										.menuItem(h, { look: "workspaceAction" })
+										.attr("role", "menuitem")
+										.on("click", SwitcherMessage.ClickedSignOut())
+										.children("Sign out"),
+								),
 						),
 			);
 	},

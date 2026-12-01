@@ -161,7 +161,6 @@ export const ShareToWebSectionNoDeps = Html.component({
 						.children(url),
 					kit
 						.button(h, { variant: "primary", size: "sm" })
-
 						.on("click", ShareToWebMessage.ClickedCopy({ url }))
 						.children(model.copied ? "Copied!" : "Copy"),
 				),

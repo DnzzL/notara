@@ -244,7 +244,6 @@ export const BoardViewNoDeps = Html.component({
 							look: "boardOpenRecord",
 							on: row.record.pageId === null,
 						})
-
 						.attr(
 							"title",
 							row.record.pageId === null ? "Open record" : "Open page",
@@ -331,7 +330,6 @@ export const BoardViewNoDeps = Html.component({
 				h.div.style({ padding: "8px 4px" }).children(
 					kit
 						.button(h, { look: "addCard" })
-
 						.on("click", BoardMessage.ClickedNewCard({ column: key }))
 						.children("+ New"),
 				),
@@ -371,7 +369,6 @@ export const BoardViewNoDeps = Html.component({
 					.children(`${count} ${count === 1 ? "card" : "cards"}`),
 				kit
 					.button(h, { look: "dbStripNew" })
-
 					.on("click", BoardMessage.ClickedNewCard({ column: current.key }))
 					.children("+ New"),
 			),
@@ -382,7 +379,6 @@ export const BoardViewNoDeps = Html.component({
 					kit
 						.button(h, { look: "boardCard" })
 						.key(row.record.id)
-
 						.on(
 							"click",
 							BoardMessage.ClickedOpenRecord({ recordId: row.record.id }),

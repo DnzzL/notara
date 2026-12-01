@@ -62,7 +62,6 @@ export const ApiActivityNoDeps = Html.component({
 				.children("API activity"),
 			kit
 				.select(h, { look: "auditKey" })
-
 				.attr("name", "audit-key")
 				.attr("aria-label", "Filter by key")
 				.value(model.keyId)

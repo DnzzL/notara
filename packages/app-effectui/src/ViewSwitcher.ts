@@ -17,7 +17,6 @@ import {
 	ViewPatch,
 } from "./dbDomain.ts";
 import { DatabaseRows } from "./dbQueries.ts";
-import { ui } from "./dbUi.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import * as kit from "./ui/index.ts";
 
@@ -404,17 +403,13 @@ export const ViewSwitcherNoDeps = Html.component({
 							h.span.class("text-[12px] text-text-2 px-1").children("Delete?"),
 							kit
 								.button(h, { look: "viewActionDanger" })
-
 								.attr("role", "menuitem")
-
 								.attr("aria-label", `Delete view ${view.name}`)
 								.on("click", Msg.ConfirmedDelete())
 								.children("Yes"),
 							kit
 								.button(h, { look: "viewAction" })
-
 								.attr("role", "menuitem")
-
 								.attr("aria-label", "Keep view")
 								.on("click", Msg.CancelledDelete())
 								.children("No"),
@@ -426,9 +421,7 @@ export const ViewSwitcherNoDeps = Html.component({
 						.children(
 							kit
 								.button(h, { look: "viewActionAccent" })
-
 								.attr("role", "menuitem")
-
 								.attr(
 									"title",
 									view.isDefault ? "Remove default" : "Set as default view",
@@ -441,18 +434,14 @@ export const ViewSwitcherNoDeps = Html.component({
 								.children(view.isDefault ? "★" : "☆"),
 							kit
 								.button(h, { look: "viewAction" })
-
 								.attr("role", "menuitem")
-
 								.attr("title", "Rename view")
 								.attr("aria-label", `Rename view ${view.name}`)
 								.on("click", Msg.ClickedRename({ view }))
 								.children("✏️"),
 							kit
 								.button(h, { look: "viewActionDanger" })
-
 								.attr("role", "menuitem")
-
 								.attr("title", "Delete view")
 								.attr("aria-label", `Delete view ${view.name}…`)
 								.on("click", Msg.ClickedDelete({ id: view.id }))
@@ -483,9 +472,7 @@ export const ViewSwitcherNoDeps = Html.component({
 								})
 						: kit
 								.menuItem(h, { look: "viewMenu", on: view.id === state.viewId })
-
 								.attr("role", "menuitem")
-
 								.on("click", Msg.PickedView({ view }))
 								.children(
 									ViewIcon(h, view.type),
@@ -506,17 +493,14 @@ export const ViewSwitcherNoDeps = Html.component({
 					model.renaming?.id !== view.id && actions(view),
 				);
 
-		const menu = h.div
-			.class(ui.menu)
+		const menu = kit
+			.menu(h, { look: "views" })
 			.style({ maxHeight: "320px", overflowY: "auto" })
-			.attr("role", "menu")
 			.children(
 				kit
 					.menuItem(h, { look: "viewMenu", on: active === undefined })
 					.key("all")
-
 					.attr("role", "menuitem")
-
 					.on("click", Msg.PickedView({ view: null }))
 					.children(GridIcon(h, 0.6), h.span.children("All")),
 				views.length > 0 && h.div.key("sep-views").style(SEPARATOR),
@@ -526,9 +510,7 @@ export const ViewSwitcherNoDeps = Html.component({
 					kit
 						.menuItem(h, { look: "viewMenu" })
 						.key("save")
-
 						.attr("role", "menuitem")
-
 						.on("click", Msg.ClickedSave())
 						.children(
 							PathIcon(h, ["M3 10l3 3 7-8"], "2", "0.6"),
@@ -538,9 +520,7 @@ export const ViewSwitcherNoDeps = Html.component({
 					kit
 						.menuItem(h, { look: "viewMenu" })
 						.key("reset")
-
 						.attr("role", "menuitem")
-
 						.on("click", Msg.ClickedReset())
 						.children(
 							PathIcon(
@@ -559,9 +539,7 @@ export const ViewSwitcherNoDeps = Html.component({
 					? kit
 							.menuItem(h, { look: "viewMenu" })
 							.key("save-as")
-
 							.attr("role", "menuitem")
-
 							.on("click", Msg.ClickedSaveAs())
 							.children(
 								PathIcon(h, ["M8 2v12M2 8h12"], "2", "0.5"),
@@ -591,7 +569,6 @@ export const ViewSwitcherNoDeps = Html.component({
 			.children(
 				kit
 					.button(h, { look: "viewSwitch" })
-
 					.attr("title", "Switch view")
 					.attr("aria-expanded", model.open ? "true" : "false")
 					.on("click", Msg.ClickedTrigger())

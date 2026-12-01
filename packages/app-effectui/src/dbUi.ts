@@ -15,7 +15,6 @@ const MENU_ROW = `w-full text-left bg-transparent border-none [text-transform:in
 export const ui = {
 	toolbar: "db-toolbar flex gap-1.5 mb-2.5 items-center flex-wrap py-1",
 	toolbarControls: "db-toolbar-controls contents",
-	menu: "z-[200] absolute top-[calc(100%+4px)] left-0 bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-lg)] min-w-[200px] py-1",
 	tabList: "inline-flex bg-sb border border-border rounded p-0.5 gap-0",
 	chips: "flex flex-wrap gap-2 items-center",
 	chip: "flex flex-wrap gap-1 items-center bg-surface-2 rounded py-1 px-2 border border-border",

@@ -37,6 +37,17 @@ export const modalLooks = {
 			"bg-transparent border-none text-[17px] cursor-pointer text-text-3 p-1.5 rounded transition-[all] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-35 disabled:cursor-default hover:bg-surface-3 hover:text-text",
 		wide: "",
 	},
+	calendar: {
+		shell:
+			"bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-xl)] w-[380px] max-w-full overflow-hidden [animation:modal-pop_0.18s_var(--ease-spring)]",
+		body: "p-5 flex flex-col gap-4",
+		header:
+			"flex items-center justify-between px-5 py-4 border-b border-border",
+		title: "text-[15px] font-semibold text-text",
+		close:
+			"bg-transparent border-none text-[17px] cursor-pointer text-text-3 p-1.5 rounded transition-[all] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
+		wide: "",
+	},
 	picker: {
 		shell:
 			"bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-xl)] max-h-[85vh] flex flex-col overflow-hidden [animation:modal-pop_0.2s_var(--ease-spring)] w-[480px] max-w-[calc(100vw-32px)]",
@@ -48,22 +59,26 @@ export const modalLooks = {
 	},
 } as const;
 
-/**
- * The app's `<Modal>`: scrim, shell, header with ✕, scrolling body.
- */
-export const modal = <M, const B extends View.Children<M>>(
+type ModalOpts<M> = {
+	readonly title: string;
+	readonly onClose: M;
+	readonly look?: keyof typeof modalLooks;
+	/** The default frame, 560px wide. */
+	readonly wide?: boolean;
+	readonly ariaLabel?: string;
+	/** `false` while an upload runs: no Escape, no ✕, no scrim click. */
+	readonly dismissible?: boolean;
+};
+
+const frame = <
+	M,
+	const B extends View.Children<M>,
+	const X extends View.Children<M>,
+>(
 	h: Html.H<M>,
-	opts: {
-		readonly title: string;
-		readonly onClose: M;
-		readonly look?: keyof typeof modalLooks;
-		/** The default frame, 560px wide. */
-		readonly wide?: boolean;
-		readonly ariaLabel?: string;
-		/** `false` while an upload runs: no Escape, no ✕, no scrim click. */
-		readonly dismissible?: boolean;
-	},
-	...body: B
+	opts: ModalOpts<M>,
+	toaster: X,
+	body: B,
 ) => {
 	const dismissible = opts.dismissible ?? true;
 	const look = modalLooks[opts.look ?? "default"];
@@ -100,6 +115,58 @@ export const modal = <M, const B extends View.Children<M>>(
 					),
 					h.div.class(look.body).children(...body),
 				),
-			Toaster(h, { key: "modal-toaster", props: {} }),
+			...toaster,
 		);
 };
+
+/**
+ * The app's `<Modal>`: scrim, shell, header with ✕, scrolling body.
+ */
+export const modal = <M, const B extends View.Children<M>>(
+	h: Html.H<M>,
+	opts: ModalOpts<M>,
+	...body: B
+) => frame(h, opts, [Toaster(h, { key: "modal-toaster", props: {} })], body);
+
+/**
+ * A modal without its Toaster, where the dialog closes on submit so a failed
+ * write toasts on the page, and the screen needs no ToastProvider of its own.
+ */
+export const quietModal = <M, const B extends View.Children<M>>(
+	h: Html.H<M>,
+	opts: ModalOpts<M>,
+	...body: B
+) => frame(h, opts, [], body);
+
+const SHEET_SCRIM =
+	"fixed inset-0 m-0 w-full h-full max-w-none max-h-none border-none p-0 text-inherit hidden open:flex justify-end bg-scrim backdrop-blur-[4px] backdrop:bg-transparent [animation:fade-in_0.14s_var(--ease)]";
+const SHEET =
+	"relative w-[min(520px,90vw)] h-full bg-surface border-l border-border-mid shadow-[var(--shadow-xl)] flex flex-col px-7 pb-7 pt-[18px] overflow-y-auto [animation:slide-from-right_0.18s_var(--ease-spring)] [&::-webkit-scrollbar]:w-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-surface-4 [&::-webkit-scrollbar-thumb]:rounded-sm";
+
+/** The frames of `sheet`, listed for the CSS guard. */
+export const sheetLooks = { scrim: SHEET_SCRIM, sheet: SHEET } as const;
+
+/**
+ * A modal side sheet: a native `<dialog>` with the page inert behind it, the
+ * sheet itself focused, not its ✕. The caller brings the header and body.
+ */
+export const sheet = <M, const B extends ReadonlyArray<View.Input<M>>>(
+	h: Html.H<M>,
+	opts: { readonly ariaLabel: string; readonly onClose: M },
+	...body: B
+) =>
+	h.dialog
+		.class(SHEET_SCRIM)
+		.modal(true)
+		.attr("aria-label", opts.ariaLabel)
+		.on("cancel", opts.onClose)
+		.children(
+			h.div.class("absolute inset-0").on("click", opts.onClose),
+			h.aside
+				// Inline: the app's unlayered :focus-visible outline beats a utility.
+				.attr("tabindex", "-1")
+				.attr("autofocus", "")
+				.style({ outline: "none" })
+				.class(SHEET)
+				.children(...body),
+		);

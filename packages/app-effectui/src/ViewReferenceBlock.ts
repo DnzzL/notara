@@ -101,63 +101,57 @@ export const ViewReferenceBlockNoDeps = Html.component({
 				model.databaseId !== "" && AsyncResult.isSuccess(contents)
 					? contents.value.views
 					: [];
-			return h.div
-				.class("bg-surface border border-border rounded-lg p-3 my-1")
-				.children(
-					h.div
-						.class("text-[13px] font-medium mb-2")
-						.children("Reference a saved view"),
-					kit
-						.select(h, { look: "viewRefDb" })
-
-						.attr("name", "view-ref-db")
-						.attr("aria-label", "Database")
-						.value(model.databaseId)
-						.on("change", ({ value }) =>
-							ViewReferenceMessage.ChangedDatabase({ value }),
-						)
-						.children(
-							h.option.attr("value", "").children("Select a database…"),
-							databases.map((db) =>
-								h.option
-									.key(db.id)
-									.attr("value", db.id)
-									.children(db.name || "Untitled"),
-							),
+			return kit.card(h, { look: "viewRef" }).children(
+				h.div
+					.class("text-[13px] font-medium mb-2")
+					.children("Reference a saved view"),
+				kit
+					.select(h, { look: "viewRefDb" })
+					.attr("name", "view-ref-db")
+					.attr("aria-label", "Database")
+					.value(model.databaseId)
+					.on("change", ({ value }) =>
+						ViewReferenceMessage.ChangedDatabase({ value }),
+					)
+					.children(
+						h.option.attr("value", "").children("Select a database…"),
+						databases.map((db) =>
+							h.option
+								.key(db.id)
+								.attr("value", db.id)
+								.children(db.name || "Untitled"),
 						),
-					kit
-						.select(h, { look: "viewRefView" })
-
-						.attr("name", "view-ref-view")
-						.attr("aria-label", "View")
-						.attr("disabled", model.databaseId === "" ? "" : undefined)
-						.value(model.viewId)
-						.on("change", ({ value }) =>
-							ViewReferenceMessage.ChangedView({ value }),
-						)
-						.children(
-							h.option.attr("value", "").children("Select a view…"),
-							views.map((v) =>
-								h.option.key(v.id).attr("value", v.id).children(v.name),
-							),
-						),
-					h.div.class("flex gap-1.5 justify-end").children(
-						kit
-							.button(h, { look: "viewRefSecondary" })
-
-							.on("click", ViewReferenceMessage.ClickedCancel())
-							.children("Cancel"),
-						kit
-							.button(h, { look: "viewRefPrimary" })
-
-							.attr(
-								"disabled",
-								model.databaseId === "" || model.viewId === "" ? "" : undefined,
-							)
-							.on("click", ViewReferenceMessage.ClickedInsert())
-							.children("Insert"),
 					),
-				);
+				kit
+					.select(h, { look: "viewRefView" })
+					.attr("name", "view-ref-view")
+					.attr("aria-label", "View")
+					.attr("disabled", model.databaseId === "" ? "" : undefined)
+					.value(model.viewId)
+					.on("change", ({ value }) =>
+						ViewReferenceMessage.ChangedView({ value }),
+					)
+					.children(
+						h.option.attr("value", "").children("Select a view…"),
+						views.map((v) =>
+							h.option.key(v.id).attr("value", v.id).children(v.name),
+						),
+					),
+				h.div.class("flex gap-1.5 justify-end").children(
+					kit
+						.button(h, { look: "viewRefSecondary" })
+						.on("click", ViewReferenceMessage.ClickedCancel())
+						.children("Cancel"),
+					kit
+						.button(h, { look: "viewRefPrimary" })
+						.attr(
+							"disabled",
+							model.databaseId === "" || model.viewId === "" ? "" : undefined,
+						)
+						.on("click", ViewReferenceMessage.ClickedInsert())
+						.children("Insert"),
+				),
+			);
 		}
 		const target = targetOf(h.props.content);
 		if (target === null) return h.div;
@@ -196,11 +190,9 @@ export const ViewReferenceBlockNoDeps = Html.component({
 			}
 			return h.div.class("flex gap-3 overflow-x-auto my-1 pb-2").children(
 				[...groups].map(([key, groupRows]) =>
-					h.div
+					kit
+						.card(h, { look: "viewRefColumn" })
 						.key(key)
-						.class(
-							"bg-surface-2 border border-border rounded-lg min-w-[220px] max-w-[300px] shrink-0",
-						)
 						.children(
 							h.div
 								.class(
@@ -214,11 +206,9 @@ export const ViewReferenceBlockNoDeps = Html.component({
 								),
 							h.div.class("p-1.5 space-y-1").children(
 								groupRows.map(({ record, values }) =>
-									h.div
+									kit
+										.card(h, { look: "viewRefRow" })
 										.key(record.id)
-										.class(
-											"bg-surface border border-border rounded px-2.5 py-2 text-[13px] cursor-default hover:bg-surface-3 transition-colors",
-										)
 										.children(
 											h.div
 												.class("font-medium text-text truncate")

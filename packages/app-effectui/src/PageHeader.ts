@@ -149,7 +149,6 @@ export const PageHeaderNoDeps = Html.component({
 		return h.div.class("flex items-center gap-2.5 mb-7").children(
 			kit
 				.button(h, { look: "iconPicker" })
-
 				.attr("title", "Change icon")
 				.ref(IconButton)
 				.on("click", PageHeaderMessage.ClickedIcon())
@@ -160,7 +159,6 @@ export const PageHeaderNoDeps = Html.component({
 						.attr("type", "text")
 						.attr("name", "page-title")
 						.attr("aria-label", "Page title")
-
 						.attr("placeholder", "Page title...")
 						.ref(TitleInput)
 						.value(model.draft)
@@ -182,7 +180,6 @@ export const PageHeaderNoDeps = Html.component({
 						.children(page.title || "Untitled"),
 			kit
 				.button(h, { look: "favoriteStar" })
-
 				.attr("title", page.isFavorite ? "Unfavorite" : "Add to favorites")
 				.on("click", PageHeaderMessage.ClickedFavorite())
 				.children(page.isFavorite ? "★" : "☆"),

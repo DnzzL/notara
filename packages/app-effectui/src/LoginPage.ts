@@ -241,7 +241,6 @@ export const LoginPageNoDeps = Html.component({
 				),
 			kit
 				.button(h, { look: "oauth" })
-
 				.on("click", LoginMessage.ClickedGoogle())
 				.children(googleIcon(h), "Continue with Google"),
 			h.div
@@ -312,22 +311,22 @@ export const LoginPageNoDeps = Html.component({
 						),
 				),
 			model.unverifiedEmail !== null &&
-				h.p.class("auth-footer").children(
-					model.resent
-						? `A new confirmation link is on its way to ${model.unverifiedEmail}.`
-						: "Confirm your email first: we sent you a link. ",
-					!model.resent &&
-						kit
-							.button(h, { look: "authToggle" })
-
-							.on("click", LoginMessage.ClickedResend())
-							.children("Resend confirmation link"),
-				),
+				h.p
+					.class("auth-footer")
+					.children(
+						model.resent
+							? `A new confirmation link is on its way to ${model.unverifiedEmail}.`
+							: "Confirm your email first: we sent you a link. ",
+						!model.resent &&
+							kit
+								.button(h, { look: "authToggle" })
+								.on("click", LoginMessage.ClickedResend())
+								.children("Resend confirmation link"),
+					),
 			h.p.class("auth-footer").children(
 				login ? "New here? " : "Already have an account? ",
 				kit
 					.button(h, { look: "authToggle" })
-
 					.on("click", LoginMessage.ToggledMode())
 					.children(login ? "Create an account" : "Sign in"),
 			),

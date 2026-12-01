@@ -699,7 +699,6 @@ export const TableViewNoDeps = Html.component({
 														"aria-label",
 														`Select ${row.record.title || "Untitled"}`,
 													)
-
 													.style({ marginRight: "2px" })
 													.checked(selected)
 													.on(
@@ -717,7 +716,6 @@ export const TableViewNoDeps = Html.component({
 														look: "tableOpenRecord",
 														on: row.record.pageId === null,
 													})
-
 													.attr(
 														"title",
 														row.record.pageId === null
@@ -763,17 +761,22 @@ export const TableViewNoDeps = Html.component({
 										h.td.style(end),
 									);
 							}),
-							h.tr.key("new").children(
-								h.td.attr("colspan", String(columns)).children(
-									kit
-										.button(h, { look: "newRecord" })
-
-										.on("click", TableMessage.ClickedNewRecord())
+							h.tr
+								.key("new")
+								.children(
+									h.td
+										.attr("colspan", String(columns))
 										.children(
-											h.span.class("min-w-0 truncate").children("+ New record"),
+											kit
+												.button(h, { look: "newRecord" })
+												.on("click", TableMessage.ClickedNewRecord())
+												.children(
+													h.span
+														.class("min-w-0 truncate")
+														.children("+ New record"),
+												),
 										),
 								),
-							),
 						),
 						h.tfoot.children(
 							h.tr.children(
@@ -822,21 +825,22 @@ export const TableViewNoDeps = Html.component({
 					})),
 					select: (index) => TableMessage.SelectedField({ index }),
 				}),
-				h.div.class("db-strip-caption").children(
-					h.span.children(`field ${index + 1}/${fields.length}`),
-					h.span.children("·"),
-					h.span.children(field.type),
-					h.span
-						.class("right")
-						.children(
-							`${rows.length} ${rows.length === 1 ? "record" : "records"}`,
-						),
-					kit
-						.button(h, { look: "dbStripNew" })
-
-						.on("click", TableMessage.ClickedNewRecord())
-						.children("+ New"),
-				),
+				h.div
+					.class("db-strip-caption")
+					.children(
+						h.span.children(`field ${index + 1}/${fields.length}`),
+						h.span.children("·"),
+						h.span.children(field.type),
+						h.span
+							.class("right")
+							.children(
+								`${rows.length} ${rows.length === 1 ? "record" : "records"}`,
+							),
+						kit
+							.button(h, { look: "dbStripNew" })
+							.on("click", TableMessage.ClickedNewRecord())
+							.children("+ New"),
+					),
 				h.div.attr("id", panelId).children(
 					rows.length === 0 &&
 						h.div
@@ -849,7 +853,6 @@ export const TableViewNoDeps = Html.component({
 							.children(
 								kit
 									.button(h, { look: "rulerName" })
-
 									.on(
 										"click",
 										TableMessage.ClickedOpenRecord({ recordId: row.record.id }),
@@ -857,7 +860,6 @@ export const TableViewNoDeps = Html.component({
 									.children(row.record.title || "Untitled"),
 								kit
 									.button(h, { look: "rulerValue" })
-
 									.attr("disabled", editable ? undefined : "")
 									.on(
 										"click",
@@ -908,7 +910,6 @@ export const TableViewNoDeps = Html.component({
 						kit
 							.button(h, { look: "sheetScrim" })
 							.key("scrim")
-
 							.attr("aria-label", "Close editor")
 							.on("click", TableMessage.PressedCellKey({ key: "Escape" })),
 						h.div

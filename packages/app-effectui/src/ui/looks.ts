@@ -1,7 +1,7 @@
 // Every named recipe of the kit: the one place a screen's own classes live.
 // Moved verbatim from the screens, so they render as before.
 
-import { core } from "./recipe.ts";
+import { core, onBase, own } from "./recipe.ts";
 
 export const looks = {
 	button: {
@@ -14,8 +14,12 @@ export const looks = {
 		bannerDismiss:
 			"bg-transparent border-none cursor-pointer text-text-3 text-sm px-0.5",
 		boardOpenRecord: {
-			off: "inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent absolute top-1.5 right-1.5 z-[1]",
-			on: "inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent absolute top-1.5 right-1.5 z-[1] opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+			off: own(
+				"bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent absolute top-1.5 right-1.5 z-[1]",
+			),
+			on: own(
+				"bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent absolute top-1.5 right-1.5 z-[1] opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+			),
 		},
 		addCard:
 			"w-full bg-transparent border-[1.5px] border-dashed border-border-mid rounded py-[7px] px-3 text-[13px] text-text-3 cursor-pointer transition-[border-color,color] duration-[var(--t)] ease-[var(--ease)] hover:border-accent hover:text-accent",
@@ -23,28 +27,37 @@ export const looks = {
 		boardCard: "db-board-card",
 		calendarClose:
 			"bg-transparent border-none text-[17px] cursor-pointer text-text-3 p-1.5 rounded transition-[all] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
-		calendarAdd:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px] opacity-0 group-hover:opacity-100",
+		calendarAdd: own(
+			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px] opacity-0 group-hover:opacity-100",
+		),
 		calendarChip:
 			"w-full text-left bg-surface-3 border border-border rounded-sm px-1.5 py-0.5 text-[11.5px] text-text truncate cursor-pointer transition-[background,border-color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-4 hover:border-border-mid",
 		agendaRow: "db-agenda-row",
-		iconGhost:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-sm",
-		ghost:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text py-[5px] px-[11px] text-[12.5px]",
+		iconGhost: own(
+			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-sm",
+		),
+		ghost: own(
+			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text py-[5px] px-[11px] text-[12.5px]",
+		),
 		rowRemove:
 			"bg-transparent border-none text-text-3 cursor-pointer text-[12px] p-1 rounded transition-all duration-[var(--t)] ease-[var(--ease)] hover:text-danger hover:bg-danger-dim",
-		iconPicker:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer leading-none whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent text-text-3 hover:bg-surface-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 hover:text-text w-[38px] h-[38px] text-[2.4em]",
-		favoriteStar:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer leading-none whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent text-text-3 hover:bg-surface-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[20px] hover:text-star",
+		iconPicker: onBase(
+			"bg-transparent border-transparent text-text-3 hover:bg-surface-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 hover:text-text w-[38px] h-[38px] text-[2.4em]",
+		),
+		favoriteStar: onBase(
+			"bg-transparent border-transparent text-text-3 hover:bg-surface-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[20px] hover:text-star",
+		),
 		chipButton:
 			"px-2 py-1 border border-border rounded text-[11px] cursor-pointer bg-surface-2 text-text-2 hover:bg-surface-3 disabled:opacity-50",
 		sharedRemove:
 			"bg-transparent border-none text-text-3 cursor-pointer text-[12px] p-1 rounded transition-all duration-[var(--t)] ease-[var(--ease)] hover:text-danger hover:bg-danger-dim disabled:opacity-50",
 		tableOpenRecord: {
-			off: "inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent",
-			on: "inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100",
+			off: own(
+				"bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent",
+			),
+			on: own(
+				"bg-transparent border-transparent hover:bg-surface-3 text-text-3 justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[13px] hover:text-accent opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100",
+			),
 		},
 		newRecord:
 			"flex items-center gap-2 w-full text-left cursor-pointer bg-transparent border-none [font-family:var(--font-ui)] transition-[background,color] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed pointer-coarse:min-h-11 text-text-2 hover:bg-surface-3 hover:text-text text-[13px] rounded-none border-t border-border px-3.5 py-2.5",
@@ -59,8 +72,9 @@ export const looks = {
 		headerLabel:
 			"flex items-center gap-2 cursor-pointer select-none pl-[18px] w-full bg-transparent border-none py-0 pr-0 text-inherit text-left [text-transform:inherit] [letter-spacing:inherit]",
 		rowButton: "w-full text-left border-none",
-		addProperty:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px]",
+		addProperty: own(
+			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-7 h-7 text-[16px]",
+		),
 		rowButtonBare: "w-full text-left bg-transparent border-none",
 		backlinkToggle: "hover:bg-surface-2 rounded w-full",
 		backlinkRow: "hover:bg-surface-2 rounded block w-full",
@@ -119,14 +133,18 @@ export const looks = {
 			"bg-transparent border border-border rounded px-2 py-1 text-[12px] cursor-pointer text-text-2 hover:bg-surface-3",
 		viewRefPrimary:
 			"bg-accent text-white border-none rounded px-2 py-1 text-[12px] cursor-pointer hover:opacity-90 disabled:opacity-50",
-		viewActionDanger:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px] hover:text-danger",
-		viewAction:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px]",
-		viewActionAccent:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px] hover:text-accent",
-		viewSwitch:
-			"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11 bg-transparent border-transparent hover:bg-surface-3 hover:text-text py-[5px] px-[11px] text-[12.5px] text-text",
+		viewActionDanger: own(
+			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px] hover:text-danger",
+		),
+		viewAction: own(
+			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px]",
+		),
+		viewActionAccent: own(
+			"bg-transparent border-transparent hover:bg-surface-3 text-text-3 hover:text-text justify-center aspect-square p-0 pointer-coarse:min-w-11 w-8 h-8 text-[11px] hover:text-accent",
+		),
+		viewSwitch: own(
+			"bg-transparent border-transparent hover:bg-surface-3 hover:text-text py-[5px] px-[11px] text-[12.5px] text-text",
+		),
 		mobileMenu: "mobile-menu-btn",
 		workspaceTrigger:
 			"flex items-center gap-[9px] flex-1 min-w-0 bg-transparent border-none cursor-pointer px-2 py-1.5 rounded text-[13.5px] text-text-sb [font-family:var(--font-ui)] transition-[background] duration-[var(--t)] ease-[var(--ease)] hover:bg-[var(--hover-ink)]",
@@ -237,12 +255,34 @@ export const looks = {
 		auditKey:
 			"mb-2 px-2 py-1 border border-border rounded-lg text-[12px] bg-surface-2 text-text",
 	},
+	menu: {
+		blockEditor:
+			"bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-xl)] p-1.5 min-w-[210px] flex flex-col gap-0.5 [animation:modal-pop_0.12s_var(--ease-spring)]",
+		sidebarPage:
+			"absolute right-0 top-full bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-lg)] min-w-[210px] p-1.5 z-[200] outline-none! flex flex-col gap-0.5 [animation:modal-pop_0.12s_var(--ease-spring)]",
+		pageMenu:
+			"absolute right-0 top-[calc(100%+5px)] bg-surface border border-border-mid rounded shadow-[var(--shadow-lg)] min-w-[200px] z-[100] p-1",
+		workspaces:
+			"absolute top-[calc(100%-2px)] left-2 right-2 bg-surface border border-border-mid rounded shadow-[var(--shadow-lg)] z-[200] overflow-hidden",
+		views:
+			"z-[200] absolute top-[calc(100%+4px)] left-0 bg-surface border border-border-mid rounded-lg shadow-[var(--shadow-lg)] min-w-[200px] py-1",
+	},
 	card: {
 		auth: "auth-card",
 		pdf: "block-pdf-card",
 		board:
 			"group bg-surface border border-border rounded py-2.5 px-3 cursor-pointer transition-[border-color,box-shadow,opacity] duration-[var(--t)] ease-[var(--ease)] relative hover:border-[var(--accent-glow)] hover:shadow-sm",
 		workspace: "workspace-card",
+		listItem:
+			"flex flex-col gap-1 px-3.5 py-3 border border-border rounded bg-surface",
+		keyCreated:
+			"bg-[rgba(22,163,74,0.06)] border border-[rgba(22,163,74,0.25)] rounded p-3.5 mb-4",
+		shareNote: "px-3 py-2.5 bg-surface-2 border border-border rounded-lg",
+		viewRefRow:
+			"bg-surface border border-border rounded px-2.5 py-2 text-[13px] cursor-default hover:bg-surface-3 transition-colors",
+		viewRefColumn:
+			"bg-surface-2 border border-border rounded-lg min-w-[220px] max-w-[300px] shrink-0",
+		viewRef: "bg-surface border border-border rounded-lg p-3 my-1",
 	},
 } as const;
 

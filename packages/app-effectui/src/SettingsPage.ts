@@ -117,7 +117,6 @@ export const SettingsPageNoDeps = Html.component({
 									kit
 										.tab(h, { look: "settingsTab", on: model.tab === tab })
 										.key(tab)
-
 										.attr("role", "tab")
 										.attr("aria-selected", model.tab === tab ? "true" : "false")
 										.on("click", SettingsMessage.SelectedTab({ tab }))

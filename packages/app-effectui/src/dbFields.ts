@@ -425,9 +425,7 @@ export const ColumnHeaderNoDeps = Html.component({
 		) =>
 			kit
 				.menuItem(h, { look: "columnRow" })
-
 				.attr("role", "menuitem")
-
 				.style(INHERIT_FONT)
 				.on("click", message)
 				.children(...label);
@@ -508,7 +506,6 @@ export const ColumnHeaderNoDeps = Html.component({
 									h.span.style({ fontSize: "13px", flex: "1" }).children(opt),
 									kit
 										.button(h, { look: "plain" })
-
 										.attr("aria-label", `Remove ${opt}`)
 										.on("click", Col.RemovedOption({ option: opt }))
 										.style({
@@ -620,12 +617,10 @@ export const ColumnHeaderNoDeps = Html.component({
 						.children(
 							kit
 								.button(h, { variant: "secondary", size: "sm" })
-
 								.on("click", Col.ClosedMenu())
 								.children("Cancel"),
 							kit
 								.button(h, { variant: "primary", size: "sm" })
-
 								.on("click", Col.ClickedSaveFormula())
 								.children("Save"),
 						),
@@ -677,13 +672,11 @@ export const ColumnHeaderNoDeps = Html.component({
 													on: ft.type === field.type,
 												})
 												.key(ft.type)
-
 												.attr("role", "menuitemradio")
 												.attr(
 													"aria-checked",
 													ft.type === field.type ? "true" : "false",
 												)
-
 												.style(INHERIT_FONT)
 												.on("click", Col.PickedType({ type: ft.type }))
 												.children(
@@ -788,7 +781,6 @@ export const ColumnHeaderNoDeps = Html.component({
 					.children(
 						kit
 							.button(h, { look: "sortToggle" })
-
 							.style(INHERIT_FONT)
 							.attr("title", "Sort")
 							.on("click", ({ shift }) => Col.ClickedLabel({ shift }))
@@ -829,11 +821,9 @@ export const ColumnHeaderNoDeps = Html.component({
 							),
 						kit
 							.button(h, { look: "columnMenuTrigger" })
-
 							.attr("aria-label", `${field.name} menu`)
 							.attr("aria-haspopup", "menu")
 							.attr("aria-expanded", model.mode === "closed" ? "false" : "true")
-
 							.on("click", Col.ClickedMenu())
 							.children("▼"),
 					),
@@ -984,9 +974,7 @@ export const TitleHeaderNoDeps = Html.component({
 		const item = (message: typeof Ttl.Type, text: string) =>
 			kit
 				.menuItem(h, { look: "columnRow" })
-
 				.attr("role", "menuitem")
-
 				.style(INHERIT_FONT)
 				.on("click", message)
 				.children(text);
@@ -998,11 +986,9 @@ export const TitleHeaderNoDeps = Html.component({
 			.children(
 				kit
 					.button(h, { look: "headerLabel" })
-
 					.attr("aria-label", `${label} menu`)
 					.attr("aria-haspopup", "menu")
 					.attr("aria-expanded", model.mode === "closed" ? "false" : "true")
-
 					.style({ ...INHERIT_FONT, anchorName: anchor })
 					.on("click", Ttl.ClickedMenu())
 					.children(
@@ -1110,9 +1096,7 @@ export const ShowTitleNoDeps = Html.component({
 	view: (h) =>
 		kit
 			.button(h, { look: "ghost" })
-
 			.attr("title", "Show the title column")
-
 			.on("click", Show.ClickedShow())
 			.children(`Show ${h.props.database.titleLabel || "Name"} column`),
 });
@@ -1295,10 +1279,8 @@ export const AddPropertyNoDeps = Html.component({
 			kit
 				.button(h, { look: "rowButton" })
 				.key(ft.type)
-
 				.attr("role", "radio")
 				.attr("aria-checked", draft.type === ft.type ? "true" : "false")
-
 				.style({
 					display: "flex",
 					alignItems: "center",
@@ -1359,7 +1341,6 @@ export const AddPropertyNoDeps = Html.component({
 			.children(
 				kit
 					.button(h, { look: "addProperty" })
-
 					.style({ anchorName: anchor })
 					.attr("title", "Add property")
 					.attr("aria-label", "Add property")
@@ -1428,12 +1409,10 @@ export const AddPropertyNoDeps = Html.component({
 													FIELD_TYPE_SPECS.filter((s) => s.basic).map(typeRow),
 													kit
 														.button(h, { look: "rowButtonBare" })
-
 														.attr(
 															"aria-expanded",
 															draft.advanced ? "true" : "false",
 														)
-
 														.on("click", Add.ToggledAdvanced())
 														.style({
 															display: "flex",
@@ -1500,7 +1479,6 @@ export const AddPropertyNoDeps = Html.component({
 																			.children(opt),
 																		kit
 																			.button(h, { look: "plain" })
-
 																			.attr("aria-label", `Remove ${opt}`)
 																			.on(
 																				"click",
@@ -1637,7 +1615,6 @@ export const AddPropertyNoDeps = Html.component({
 													size: "sm",
 													full: true,
 												})
-
 												.attr(
 													"disabled",
 													draft.name.trim() === "" ? "" : undefined,

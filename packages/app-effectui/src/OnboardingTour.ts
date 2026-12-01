@@ -276,7 +276,6 @@ export const OnboardingTourNoDeps = Html.component({
 										.children(step?.title ?? ""),
 									kit
 										.button(h, { look: "tourClose" })
-
 										.attr("aria-label", "Close tour")
 										.on("click", TourMessage.ClickedClose())
 										.children(
@@ -318,7 +317,6 @@ export const OnboardingTourNoDeps = Html.component({
 													on: a.action === "prev",
 												})
 												.key(a.label)
-
 												.on(
 													"click",
 													TourMessage.ClickedAction({ action: a.action }),
