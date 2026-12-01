@@ -182,3 +182,58 @@ it("no screen builds a button or a form field outside the kit", () => {
 		);
 	expect(raw).toEqual([]);
 });
+
+/** Index just past the `)` that closes the `(` at `open`; strings are skipped. */
+const closeOf = (text: string, open: number) => {
+	let depth = 0;
+	for (let i = open; i < text.length; i++) {
+		const c = text[i];
+		if (c === '"' || c === "'" || c === "`") {
+			for (i++; i < text.length && text[i] !== c; i++)
+				if (text[i] === "\\") i++;
+		} else if (c === "(") depth++;
+		else if (c === ")" && --depth === 0) return i + 1;
+	}
+	return text.length;
+};
+
+/**
+ * `kit.button(h, props).class("…")` would hand a screen back the free class
+ * string the kit exists to remove. The chain after a `kit.*(…)` call may carry
+ * `.attr`, `.on`, `.children`, never `.class`. A screen that must goes here
+ * with its reason.
+ */
+const CLASS_AFTER_KIT_ALLOWED: Record<string, string> = {};
+
+/** The `.class(` calls chained straight onto a `kit.*(…)` call, as `file:line`. */
+const classAfterKit = (file: string, text: string) => {
+	const hits: string[] = [];
+	for (const call of text.matchAll(/\bkit\.\w+\(/g)) {
+		let at = closeOf(text, call.index + call[0].length - 1);
+		for (let m = /^\s*\.(\w+)\(/.exec(text.slice(at)); m; ) {
+			if (m[1] === "class")
+				hits.push(`${file}:${text.slice(0, at).split("\n").length}`);
+			at = closeOf(text, at + m[0].length - 1);
+			m = /^\s*\.(\w+)\(/.exec(text.slice(at));
+		}
+	}
+	return hits;
+};
+
+it("no screen chains .class() onto a kit component", () => {
+	const hits = sources
+		.filter(({ file }) => !(file in CLASS_AFTER_KIT_ALLOWED))
+		.flatMap(({ file, text }) => classAfterKit(file, text));
+	expect(hits).toEqual([]);
+});
+
+it("the class-after-kit guard sees a broken screen", () => {
+	const broken = `kit.button(h, { variant: "primary" })\n\t.attr("x", "(")\n\t.class("bg-red-500")`;
+	expect(classAfterKit("Broken.ts", broken)).toEqual(["Broken.ts:2"]);
+	expect(
+		classAfterKit(
+			"Ok.ts",
+			`kit.button(h, { look: "a" }).children(h.div.class("x"))`,
+		),
+	).toEqual([]);
+});
