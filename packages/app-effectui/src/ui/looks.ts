@@ -176,8 +176,6 @@ export const looks = {
 			"flex items-center gap-2 w-full px-2.5 py-[7px] bg-transparent border-none cursor-pointer text-[13px] text-text-2 text-left rounded-lg [font-family:var(--font-ui)] transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text text-danger hover:bg-danger-dim! hover:text-danger!",
 		columnRow:
 			"w-full text-left bg-transparent border-none [text-transform:inherit] [letter-spacing:inherit] px-2.5 py-1.5 rounded-lg cursor-pointer text-[13px] text-text-2 flex items-center gap-1.5 transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
-		columnRowDanger:
-			"w-full text-left bg-transparent border-none [text-transform:inherit] [letter-spacing:inherit] px-2.5 py-1.5 rounded-lg cursor-pointer text-[13px] flex items-center gap-1.5 transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text text-danger hover:bg-danger-dim! hover:text-danger!",
 		fieldTypeRow: {
 			off: "w-full text-left bg-transparent border-none [text-transform:inherit] [letter-spacing:inherit] px-2.5 py-1.5 rounded-lg cursor-pointer text-[13px] text-text-2 flex items-center gap-1.5 transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
 			on: "w-full text-left bg-accent-dim border-none [text-transform:inherit] [letter-spacing:inherit] px-2.5 py-1.5 rounded-lg cursor-pointer text-[13px] text-accent flex items-center gap-1.5 transition-[background,color] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3 hover:text-text",
