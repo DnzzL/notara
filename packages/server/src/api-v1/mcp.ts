@@ -105,16 +105,14 @@ const McpAuth = HttpRouter.middleware((httpEffect) =>
 	}),
 ).layer;
 
-export const McpLive = Layer.mergeAll(
-	McpServer.layerHttp({
-		name: "notara",
-		version: process.env.APP_VERSION?.trim() || "dev",
-		path: "/mcp",
-		protocols: [
-			McpProtocol.v2026_07_28,
-			McpProtocol.v2025_11_25,
-			McpProtocol.v2025_06_18,
-		],
-	}).pipe(Layer.provide(McpAuth)),
-	McpServer.toolkit(NotaraTools).pipe(Layer.provide(handlers)),
-);
+export const McpLive = McpServer.layerHttp({
+	name: "notara",
+	version: process.env.APP_VERSION?.trim() || "dev",
+	path: "/mcp",
+	protocols: [
+		McpProtocol.v2026_07_28,
+		McpProtocol.v2025_11_25,
+		McpProtocol.v2025_06_18,
+	],
+	registrations: McpServer.toolkit(NotaraTools).pipe(Layer.provide(handlers)),
+}).pipe(Layer.provide(McpAuth));

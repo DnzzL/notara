@@ -8,5 +8,8 @@
 	},
 	// packages/*/src/**/*.test.ts is excluded from the server build so it is not
 	// emitted to dist; it still needs typechecking, so it is picked up here.
-	"include": ["packages/*/test", "packages/*/src/**/*.test.ts", "e2e"]
+	"include": ["packages/*/test", "packages/*/src/**/*.test.ts", "e2e"],
+	// app-effectui is typechecked by its own tsconfig (Effect UI flags, .ts import
+	// extensions, effect 4.1.x); it cannot share this one.
+	"exclude": ["packages/app-effectui"]
 }

@@ -13,8 +13,8 @@
 		"test": "bun test"
 	},
 	"dependencies": {
-		"@effect/platform-node": "4.0.0",
-		"effect": "4.0.0"
+		"@effect/platform-node": "4.1.6",
+		"effect": "4.1.6"
 	},
 	"devDependencies": {
 		"typescript": "^7.0.2"

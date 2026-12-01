@@ -24,6 +24,9 @@ that receive no v4 release.
   `@effect/sql-sqlite-bun` also at `4.0.0`. Exact pins carried over from ADR-010:
   the ecosystem releases in lockstep, so a `^` range on one package can drift from
   its siblings between installs.
+- Current pin: `4.1.6` for `effect` and every `@effect/*` runtime package, in every
+  package including `app-effectui`, because `@effect/ui` requires `^4.1.6`. One
+  copy in the lockfile; no Vite alias or `overrides` entry to force it.
 - Import paths: `effect/unstable/*` → `effect/*` (40 source files, mechanical; the
   migration guide's rename maps cover everything else).
 - `packages/cli`: ported to `effect/cli` — the CLI now ships inside the core
@@ -40,7 +43,7 @@ that receive no v4 release.
 
 ## Consequences
 
-- One Effect version (4.0.0) across all four packages. `effect-tsgo`'s
+- One Effect version across all packages. `effect-tsgo`'s
   `duplicatePackage` and `outdatedApi` rules report nothing, and the probe that
   flags `Effect.catchAll`/`Effect.zipRight` as v3 APIs still fires — so a clean
   run means clean, not a silent linter.

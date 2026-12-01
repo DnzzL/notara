@@ -131,9 +131,9 @@ Run before merging to catch regressions: `bun run pre-merge`
 
 **Bundle-size** (`bash scripts/check-bundle-size.sh`, `bun run check-bundle-size`)
 
-- Builds packages/app (Vite) + packages/shared (tsc) and compares output sizes
+- Builds packages/app-effectui + packages/app (Vite) + packages/shared (tsc) and compares output sizes
   against the baseline in `.github/bundle-sizes.json`.
 - Fails if any tracked file grows by more than **10%** (configurable as first arg).
-- Update baseline: `bash scripts/check-bundle-size.sh --update` (keys stay hash-free, e.g. `packages/app/dist/assets/index.js`).
+- Update baseline: `bash scripts/check-bundle-size.sh --update` (keys stay hash-free, e.g. `packages/app-effectui/dist/assets/index.js`).
 
 Be kind; assume good intent. Reviews are about the change, not the person.

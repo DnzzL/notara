@@ -121,7 +121,8 @@ packages/server/src/
     permissions.ts          Zanzibar ACL checks
     workspaces.ts           seats live here; future tier gate would too
 
-packages/app/src/
+packages/app-effectui/src/  THE shipped front (Effect UI). Still imports sources from packages/app/src
+packages/app/src/           old React front, kept for rollback (FRONT=app)
   analytics.ts              posthog-js wrapper
   consent.ts                GDPR opt-in state (localStorage)
   components/

@@ -38,7 +38,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: packages/app/Dockerfile
+      dockerfile: packages/app-effectui/Dockerfile
     restart: unless-stopped
     depends_on:
       - server

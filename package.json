@@ -7,10 +7,12 @@
     "dev:server": "bun run --filter @notara/server dev",
     "predev:app": "bun run build:shared",
     "dev:app": "bun run --filter @notara/app dev",
+    "predev:app-effectui": "bun run build:shared",
+    "dev:app-effectui": "bun run --filter @notara/app-effectui dev",
     "predev:electron": "bun run build:shared",
     "dev:electron": "bun run --filter @notara/electron dev",
     "build": "bun run build:shared && bun run --filter '!@notara/electron' build",
-    "build:electron": "bun run build:shared && bun run --filter @notara/server build && bun run --filter @notara/app build && bun run --filter @notara/electron build",
+    "build:electron": "bun run build:shared && bun run --filter @notara/server build && bun run --filter @notara/app-effectui build && bun run --filter @notara/electron build",
     "db:migrate": "bun run --filter @notara/server db:migrate",
     "test": "bun run --filter '*' test",
     "check-bundle-size": "bash scripts/check-bundle-size.sh",
@@ -29,7 +31,7 @@
     "packages/*"
   ],
   "overrides": {
-    "@effect/platform-node-shared": "4.0.0",
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@e0b7cec",
     "@tiptap/core": "2.11.0",
     "@tiptap/pm": "2.11.0",
     "@tiptap/react": "2.11.0",
@@ -70,6 +72,8 @@
     "@types/bun": "^1.2.0",
     "adm-zip": "^0.5.17",
     "patch-package": "^8.0.1",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
     "simple-git-hooks": "^2.13.1",
     "typescript": "^7.0.2"
   },

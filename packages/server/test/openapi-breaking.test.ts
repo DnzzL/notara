@@ -66,7 +66,8 @@ const breakingChanges = (before: Json, after: Json): string[] => {
 		if (b.anyOf) {
 			// each old alternative must still be accepted by some new alternative
 			for (const [i, alt] of b.anyOf.entries()) {
-				const options = a.anyOf ?? [a];
+				// a nested union (effect < 4.1 emitted them) is checked against the whole new union
+				const options = deref(before, alt)?.anyOf ? [a] : (a.anyOf ?? [a]);
 				const fits = options.some((o: Json) => {
 					const probe: string[] = [];
 					const saved = out.length;

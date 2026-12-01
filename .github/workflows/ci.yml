@@ -27,8 +27,10 @@ jobs:
       - run: bun run --filter @notara/shared build
 
       # Vite build otherwise only runs in the release Docker build.
-      - name: build app
-        run: bun run --filter @notara/app build
+      # Builds app-effectui (shipped) and app (until removed) and compares sizes.
+      # Replaces the plain build steps: the script is the build.
+      - name: build + bundle size
+        run: bash scripts/check-bundle-size.sh
 
       - name: typecheck (src)
         run: bun typecheck

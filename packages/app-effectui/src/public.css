@@ -1,0 +1,18 @@
+/* Shared page (public reader) — the only rules not already in the shipping app's styles.css. */
+
+/* ── Shared page (public reader) ── */
+.public-cover { width: 100%; height: 180px; object-fit: cover; border-radius: 4px; margin-bottom: 24px; }
+.public-image { display: block; max-width: 100%; border-radius: 4px; }
+.public-file { display: inline-flex; gap: 8px; margin: 8px 0; padding: 10px 14px; border: 1px solid var(--border); border-radius: 4px; color: var(--text); text-decoration: none; font-size: 13.5px; }
+.public-placeholder { margin: 8px 0; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 4px; font-size: 13px; color: var(--text-3); user-select: none; }
+.public-table { margin: 8px 0; overflow-x: auto; }
+.public-table table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.public-table th { text-align: left; font-weight: 500; color: var(--text-2); }
+.public-table th, .public-table td { border-bottom: 1px solid var(--border); padding: 6px 8px; }
+.public-gone { max-width: 520px; margin: 0 auto; padding: 96px 24px; text-align: center; }
+.public-gone h1 { font-family: var(--font-title); font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+.public-gone p { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+.public-status { text-align: center; color: var(--text-3); font-size: 14px; padding: 96px 0; }
+.public-footer { max-width: 720px; margin: 0 auto; padding: 24px 24px 48px; text-align: center; }
+.public-footer a { font-size: 12px; color: var(--text-3); text-decoration: none; }
+.about-note { font-size: 13px; color: var(--text-3); }

@@ -5,8 +5,14 @@
 # Run:    docker run -p 3000:3000 -v notion-data:/data notara
 # ============================================================
 
+# The front the image ships. One switch: --build-arg FRONT=app rolls back to
+# the React app. (app-effectui still imports sources from packages/app, so both
+# are copied for the build either way.)
+ARG FRONT=app-effectui
+
 # --- Stage 1: Build with Nix-pinned toolchain ---
 FROM oven/bun:1-alpine AS builder
+ARG FRONT
 
 WORKDIR /app
 
@@ -19,6 +25,7 @@ COPY package.json bun.lock bunfig.toml ./
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/server/package.json ./packages/server/
 COPY packages/app/package.json ./packages/app/
+COPY packages/app-effectui/package.json ./packages/app-effectui/
 # The lockfile covers every workspace, so --frozen-lockfile needs all of their
 # manifests present — even the ones this image doesn't build.
 COPY packages/cli/package.json ./packages/cli/
@@ -47,14 +54,19 @@ COPY packages/app/src/ ./packages/app/src/
 # Vite copies public/ into dist/ verbatim. Without it the build silently
 # succeeds and ships a dist with no favicons, no PWA icons and no hero video.
 COPY packages/app/public/ ./packages/app/public/
+COPY packages/app-effectui/tsconfig.json ./packages/app-effectui/
+COPY packages/app-effectui/vite.config.ts ./packages/app-effectui/
+COPY packages/app-effectui/index.html ./packages/app-effectui/
+COPY packages/app-effectui/src/ ./packages/app-effectui/src/
 
 # Build all workspaces
 RUN cd packages/shared && bun run build
 RUN cd packages/server && bun run build
-RUN cd packages/app && bun run build
+RUN cd packages/${FRONT} && bun run build
 
 # --- Stage 2: Minimal runtime ---
 FROM oven/bun:1-alpine
+ARG FRONT
 
 WORKDIR /app
 
@@ -67,7 +79,8 @@ COPY --from=builder /app/packages/server/node_modules ./packages/server/node_mod
 COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
 COPY --from=builder /app/packages/server/dist ./packages/server/dist
 COPY --from=builder /app/packages/server/migrations ./packages/server/migrations
-COPY --from=builder /app/packages/app/dist ./packages/app/dist
+# Served by the server's `app/dist` static candidate (cwd /app).
+COPY --from=builder /app/packages/${FRONT}/dist ./app/dist
 
 # Copy package.json files (workspace resolution at runtime)
 COPY --from=builder /app/package.json ./

@@ -30,7 +30,7 @@
 				"to": "node_modules"
 			},
 			{
-				"from": "../app/dist",
+				"from": "../app-effectui/dist",
 				"to": "app/dist"
 			},
 			{

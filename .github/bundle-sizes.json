@@ -1,19 +1,31 @@
 {
+	"packages/app-effectui/dist/assets/index.css": {
+		"size": 100352,
+		"gzip": 17879
+	},
+	"packages/app-effectui/dist/assets/index.js": {
+		"size": 2263154,
+		"gzip": 561511
+	},
+	"packages/app-effectui/dist/index.html": {
+		"size": 2448,
+		"gzip": 801
+	},
 	"packages/app/dist/assets/index.css": {
-		"size": 100113,
-		"gzip": 17707
+		"size": 101799,
+		"gzip": 18001
 	},
 	"packages/app/dist/assets/index.js": {
-		"size": 2416098,
-		"gzip": 604949
+		"size": 2430606,
+		"gzip": 610487
 	},
 	"packages/app/dist/index.html": {
-		"size": 2896,
-		"gzip": 954
+		"size": 2537,
+		"gzip": 807
 	},
 	"packages/shared/dist/index.js": {
 		"size": 180,
 		"gzip": 126
 	},
-	"timestamp": "2026-11-10T16:58:42Z"
+	"timestamp": "2026-12-01T14:52:35Z"
 }

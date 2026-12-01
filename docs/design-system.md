@@ -130,7 +130,7 @@ Three families, three jobs.
 | `--font-title` | **Bricolage Grotesque** | Display headings, page titles, brand, big numbers. Uppercase on marketing surfaces only |
 | `--font-mono` | **JetBrains Mono** | Labels, kickers, nav, code, kbd, "spec" annotations |
 
-Loaded from Google Fonts with `display=swap`.
+Self-hosted in `packages/app/public/fonts/` (`fonts.css`, `font-display: swap`), so the server CSP `font-src 'self'` allows them. Both apps load it.
 
 ### Conventions
 

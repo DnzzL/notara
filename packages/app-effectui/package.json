@@ -1,0 +1,104 @@
+{
+	"name": "@notara/app-effectui",
+	"private": true,
+	"type": "module",
+	"description": "Notara front on Effect UI. The front shipped by the Docker image, CI and Electron.",
+	"imports": {
+		"#rpc-client": {
+			"types": "./src/rpc-client.d.ts",
+			"default": "../app/src/rpc-client.ts"
+		},
+		"#rest-client": {
+			"types": "./src/rest-client.d.ts",
+			"default": "../app/src/lib/restClient.ts"
+		},
+		"#uploader": {
+			"types": "./src/uploader.d.ts",
+			"default": "../app/src/uploader.ts"
+		},
+		"#editor-schema": {
+			"types": "./src/app-editor.d.ts",
+			"default": "../app/src/components/editorSchema.ts"
+		},
+		"#block-editing": {
+			"types": "./src/app-editor.d.ts",
+			"default": "../app/src/components/blockEditing.ts"
+		},
+		"#block-types": {
+			"types": "./src/app-editor.d.ts",
+			"default": "../app/src/components/blockTypes.ts"
+		},
+		"#block-document": {
+			"types": "./src/app-editor.d.ts",
+			"default": "../app/src/lib/blockDocument.ts"
+		},
+		"#block-navigation": {
+			"types": "./src/app-editor.d.ts",
+			"default": "../app/src/components/BlockNavigationExtension.ts"
+		},
+		"#page-reference": {
+			"types": "./src/app-editor.d.ts",
+			"default": "../app/src/components/PageReferenceExtension.ts"
+		},
+		"#page-reference-menu": {
+			"types": "./src/app-editor.d.ts",
+			"default": "../app/src/components/PageReferenceMenu.tsx"
+		},
+		"#consent": {
+			"types": "./src/consent.d.ts",
+			"default": "../app/src/consent.ts"
+		},
+		"#analytics": {
+			"types": "./src/analytics.d.ts",
+			"default": "../app/src/analytics.ts"
+		},
+		"#filter-engine": {
+			"types": "./src/app-db.d.ts",
+			"default": "../app/src/lib/filterEngine.ts"
+		},
+		"#view-config": {
+			"types": "./src/app-db.d.ts",
+			"default": "../app/src/lib/viewConfig.ts"
+		},
+		"#aggregate": {
+			"types": "./src/app-db.d.ts",
+			"default": "../app/src/lib/aggregate.ts"
+		},
+		"#formula": {
+			"types": "./src/app-db.d.ts",
+			"default": "../app/src/lib/formula.ts"
+		},
+		"#multi-select": {
+			"types": "./src/app-db.d.ts",
+			"default": "../app/src/lib/multiSelect.ts"
+		},
+		"#button-styles": {
+			"types": "./src/button-styles.d.ts",
+			"default": "../app/src/components/ui/buttonStyles.ts"
+		}
+	},
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@e0b7cec",
+		"@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@e0b7cec",
+		"@notara/shared": "workspace:*",
+		"class-variance-authority": "^0.7.1",
+		"effect": "^4.1.6",
+		"emojibase-data": "^17.0.0",
+		"@tiptap/core": "2.11.0",
+		"tailwind-merge": "^3.6.0",
+		"ulidx": "^2.3.0"
+	},
+	"devDependencies": {
+		"@effect/vitest": "^4.1.6",
+		"@tailwindcss/vite": "^4.3.0",
+		"tailwindcss": "^4.3.0",
+		"typescript": "^7.0.2",
+		"vite": "^8.3.6",
+		"vitest": "^5.0.0"
+	}
+}
