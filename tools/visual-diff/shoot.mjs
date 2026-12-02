@@ -168,6 +168,10 @@ const ROUTES = [
 	{ name: "db-props", ...on(seed.projPageId) },
 	{ name: "add-property", ...on(seed.projPageId), vps: ["desktop"], act: "press([...document.querySelectorAll('thead th button')].find((b) => text(b) === '+'))" },
 	{ name: "column-menu", ...on(seed.projPageId), vps: ["desktop"], act: "press([...document.querySelectorAll('thead th')].find((t) => t.textContent.includes('Budget')).querySelector('[data-col-menu-trigger], [aria-haspopup=menu]'))" },
+	// NO-41: pickers and the column menu in a window shorter than the page, resized after opening.
+	{ name: "select-picker-short", ...on(seed.projPageId), vps: ["desktop"], act: "edit(5)", steps: [["set", "viewport", "1440", "300"], ["wait", "600"]] },
+	{ name: "relation-picker-short", ...on(seed.projPageId), vps: ["desktop"], act: "edit(9)", steps: [["set", "viewport", "1440", "300"], ["wait", "600"]] },
+	{ name: "column-menu-short", ...on(seed.projPageId), vps: ["desktop"], act: "press([...document.querySelectorAll('thead th')].find((t) => t.textContent.includes('Budget')).querySelector('[data-col-menu-trigger], [aria-haspopup=menu]'))", steps: [["set", "viewport", "1440", "300"], ["wait", "600"]] },
 	{ name: "select-picker", ...on(seed.projPageId), vps: ["desktop"], act: "edit(5)" },
 	{ name: "relation-picker", ...on(seed.projPageId), vps: ["desktop"], act: "edit(9)" },
 	// A dispatched click counts as no pointer, so Chrome rings the focused sheet (:focus-visible); a

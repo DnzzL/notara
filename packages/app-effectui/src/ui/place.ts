@@ -99,8 +99,16 @@ export const trackFloating = () => {
 		if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
 		// A rename box inside the menu keeps its own arrows.
 		if (e.target instanceof HTMLInputElement) return;
-		const menu = [...live.keys()]
-			.filter((el) => el.matches("[data-roving]"))
+		// Only from the menu, its opener or nowhere (body): never from an editor.
+		const menu = [...live]
+			.filter(
+				([el, p]) =>
+					el.matches("[data-roving]") &&
+					(e.target === document.body ||
+						e.target === p.opener ||
+						el.contains(e.target as Node)),
+			)
+			.map(([el]) => el)
 			.at(-1);
 		if (menu === undefined) return;
 		const rows = [

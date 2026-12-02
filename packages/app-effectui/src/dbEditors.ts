@@ -414,6 +414,7 @@ export const pickerView = <M>(
 		// SelectPopover: the search box sits in the popover, under the cell.
 		return h.div
 			.popover("auto", true)
+			.attr("data-fit", "")
 			.on("toggle", close)
 			.class(
 				popoverClass(
@@ -461,6 +462,7 @@ export const pickerView = <M>(
 		h.div
 			.key("list")
 			.popover("manual", true)
+			.attr("data-fit", "")
 			.class(popoverClass(o.compact, "overflow-auto"))
 			.style({
 				...popoverStyle(o.compact, o.anchor, "200px", "4px"),

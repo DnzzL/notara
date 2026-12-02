@@ -828,6 +828,7 @@ export const ColumnHeaderNoDeps = Html.component({
 				model.mode !== "closed" &&
 					h.div
 						.popover("auto", true)
+						.attr("data-fit", "")
 						.on("toggle", ({ newState }) =>
 							newState === "closed" ? Col.ClosedMenu() : undefined,
 						)
@@ -1002,6 +1003,7 @@ export const TitleHeaderNoDeps = Html.component({
 				model.mode !== "closed" &&
 					h.div
 						.popover("auto", true)
+						.attr("data-fit", "")
 						.on("toggle", ({ newState }) =>
 							newState === "closed" ? Ttl.ClosedMenu() : undefined,
 						)
@@ -1348,6 +1350,7 @@ export const AddPropertyNoDeps = Html.component({
 				open &&
 					h.div
 						.popover("auto", true)
+						.attr("data-fit", "")
 						.on("toggle", ({ newState }) =>
 							newState === "closed" ? Add.Closed() : undefined,
 						)
