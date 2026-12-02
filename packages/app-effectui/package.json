@@ -8,10 +8,6 @@
 			"types": "./src/rpc-client.d.ts",
 			"default": "../app/src/rpc-client.ts"
 		},
-		"#rest-client": {
-			"types": "./src/rest-client.d.ts",
-			"default": "../app/src/lib/restClient.ts"
-		},
 		"#uploader": {
 			"types": "./src/uploader.d.ts",
 			"default": "../app/src/uploader.ts"

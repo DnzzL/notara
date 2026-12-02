@@ -10,7 +10,6 @@ import { Backlink, SearchHit, Template } from "./ShellApi.ts";
 // catches it where a response flows into a service, this catches it where a
 // schema is only a model. Renaming a field in packages/shared turns it red.
 const responseFields = (tag: string): ReadonlyArray<string> => {
-	// biome-ignore lint/suspicious/noExplicitAny: reading the schema's own shape
 	const success = (AppRpc.requests.get(tag) as any).successSchema;
 	const struct = success.fields ?? success.value.fields;
 	return Object.keys(struct);
