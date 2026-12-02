@@ -6,7 +6,7 @@
 
 ## Context
 
-Agents poll. They should react. Notara already has one SSE channel module (`realtime/sse-channel.ts`, used by presence and view-config) and one operation table (`api-v1/operations.ts`) that REST and MCP run through.
+Agents poll. They should react. Notara already has one SSE channel module (`realtime/sse-channel.ts`, used by presence and view-config) and one operation table (`rest/operations.ts`) that REST and MCP run through.
 
 ## Decision
 
