@@ -41,7 +41,7 @@ widened access on every existing install and stayed green.
 
 **Keep nearest-ancestor override. Declare it explicitly rather than approximate it.**
 
-`acl.ts` states the page namespace as an ordered rule list, each rule returning one of
+`auth/acl.ts` states the page namespace as an ordered rule list, each rule returning one of
 three decisions:
 
 - `grant(relation)` — the caller holds this relation

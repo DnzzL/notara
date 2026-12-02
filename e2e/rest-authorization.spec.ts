@@ -1,7 +1,7 @@
 /**
  * Every REST route refuses a caller who does not belong to the workspace.
  *
- * `api-v1/routes.ts` had no tests at all — noted in NOT-104, inherited by
+ * `rest/routes.ts` had no tests at all — noted in NOT-104, inherited by
  * NOT-122. Twenty-eight routes, each carrying its own hand-assembled sequence of
  * resolve-user, check-membership, check-permission, and nothing asserting that
  * any of them actually did it. NOT-102 was exactly that failure on the RPC side:

@@ -9,9 +9,9 @@
 `PRAGMA foreign_keys = ON` on every connection. The pragma is per-connection and a no-op inside a
 transaction, so it is set where connections are opened:
 
-- `applyMigrations` (`platform-db.ts`): after the last migration, on the connection the caller keeps
+- `applyMigrations` (`db/platform-db.ts`): after the last migration, on the connection the caller keeps
   (platform.db, and the test DBs that reuse it).
-- `makeSqliteLayer` (`db.ts`): the workspace SQL client, which owns one connection per layer.
+- `makeSqliteLayer` (`db/db.ts`): the workspace SQL client, which owns one connection per layer.
 
 Migrations still run with the pragma OFF (table rebuilds would otherwise cascade-delete).
 

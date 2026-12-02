@@ -17,11 +17,10 @@ get resolved.
 
 ```
 /
-├── CONTEXT.md          ← created lazily by /domain-modeling; not present yet
-├── docs/adr/
-│   ├── 001-file-attachments.md
-│   └── 005-agpl.md
-├── packages/
+├── CONTEXT.md          ← the glossary
+├── docs/adr/           ← live decisions, indexed in docs/adr/README.md
+├── apps/               ← web, server, cli, desktop
+├── packages/           ← shared
 └── ...
 ```
 

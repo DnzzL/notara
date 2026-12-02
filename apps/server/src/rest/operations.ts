@@ -69,7 +69,7 @@ import { type ApiKeyScope, enforceScope } from "./scope.js";
  * routes from it, `typedOperationsOpenApi` the OpenAPI document and mcp.ts the
  * MCP tools — so no door can drift from another (NOT-169).
  *
- * RPC (rpc-handlers.ts) is a separate surface, not covered here.
+ * RPC (rpc/handlers.ts) is a separate surface, not covered here.
  */
 
 /** Everything an operation's `run` needs once auth and layer are settled. */

@@ -301,10 +301,143 @@ claude mcp add --transport http notara https://notes.example.com/mcp \
 **The desktop app.** Native macOS Electron build — lives in your dock, works offline,
 syncs to your server.
 
+## Build and run from source
+
+**Prerequisites:** [Bun](https://bun.sh) ≥ 1.4 (runtime and package manager; nothing else is needed to run it).
+
+```bash
+git clone https://github.com/dnzzl/notara && cd notara
+bun install --frozen-lockfile --ignore-scripts
+bun run build                                  # shared → server, web and cli
+BETTER_AUTH_SECRET="$(openssl rand -hex 32)" bun apps/server/dist/index.js
+```
+
+The server listens on `http://localhost:3000` and serves the built front from `apps/web/dist`
+(`curl http://localhost:3000/health` → `ok`). Data goes to `.data/` at the repo root.
+
+For hot reload, run the API and the Vite dev server side by side (`BETTER_AUTH_SECRET` in a `.env` at the repo root):
+
+```bash
+bun run dev:server   # terminal 1 — API on :3000
+bun run dev:web      # terminal 2 — front on :5173
+```
+
+More in [docs/development.md](docs/development.md).
+
+## What is inside
+
+| Path | Package | What it is |
+|------|---------|------------|
+| [`apps/web`](apps/web) | `@notara/web` | The front: Effect UI (`effect/ui`) on Vite, Tailwind v4, TipTap. Shipped by the Docker image, CI and Electron |
+| [`apps/server`](apps/server) | `@notara/server` | The one deployable: Bun + Effect HTTP server. RPC for the web, REST `/api/v1`, MCP `/mcp`, Better Auth, SQLite |
+| [`apps/cli`](apps/cli) | `@notara/cli` | The `notara` CLI over the REST API; published on JSR |
+| [`apps/desktop`](apps/desktop) | `@notara/desktop` | Electron shell for macOS: bundles the server and the built front |
+| [`packages/shared`](packages/shared) | `@notara/shared` | The contract: wire schemas, RPC definition, typed errors (subpath exports) |
+
+## Architecture
+
+Dependencies go one way. `packages/shared` is the bottom; apps sit above it and never import each other
+(see [ADR-019](docs/adr/019-monorepo-layout.md)).
+
+```
+        apps/web          apps/cli          apps/desktop
+        (browser)       (REST client)      (Electron shell)
+            │                 │                   │ spawns
+            │ RPC             │ REST + MCP        ▼
+            ▼                 ▼             apps/server (bundled)
+        ┌───────────────────────────────────────────┐
+        │ apps/server — one process                 │
+        │   rpc/  rest/  mcp/  →  handlers/ (use-cases)
+        │   auth/  db/  realtime/  platform/  jobs/ │
+        └───────────────────────────────────────────┘
+                   ▲ imports (types, schemas, errors)
+                   │
+              packages/shared
+```
+
+`apps/web` and `apps/server` both import `@notara/shared`; `apps/cli` and `apps/desktop` import nothing from
+the other apps. The server is deliberately a single instance (in-process rate limiter and presence).
+
+## Project tree
+
+```
+notara/
+├── apps/
+│   ├── web/                 Effect UI front (src/, public/, vite.config.ts, nginx.conf, Dockerfile)
+│   ├── server/
+│   │   ├── src/
+│   │   │   ├── index.ts     composition root: layers, routes, boot
+│   │   │   ├── rpc/         RPC surface of the web (handlers.ts)
+│   │   │   ├── rest/        REST /api/v1: operation table, routes, OpenAPI, API keys, scopes
+│   │   │   ├── mcp/         MCP server at /mcp
+│   │   │   ├── handlers/    use-cases shared by the three surfaces
+│   │   │   ├── auth/        Better Auth, principal, ACL, policies, withAuthedWorkspace
+│   │   │   ├── db/          SQLite layers, migrations runner, row mappers
+│   │   │   ├── realtime/    SSE channel, presence, change events
+│   │   │   ├── platform/    CORS/rate limit, health, email, errors, observability, demo mode
+│   │   │   ├── jobs/        backup scheduler, trash sweeper
+│   │   │   ├── backup/ import/ export/ templates/
+│   │   ├── migrations/      SQL migrations (never edit a released one)
+│   │   └── test/            bun tests, fixtures, OpenAPI snapshot
+│   ├── cli/                 `notara` CLI (src/, jsr.json)
+│   └── desktop/             Electron main.js, builder config in package.json
+├── packages/
+│   └── shared/              src/{api,client,errors,field-types,schema}.ts
+├── e2e/                     Playwright specs (run against the built stack)
+├── scripts/                 bundle size, coverage, Electron packaging, pre-commit
+├── tools/                   hero-video (Remotion), visual-diff — outside the workspaces
+├── docs/                    configuration, development, design system, API policy, ADRs
+├── Dockerfile               the production image (CD builds it from main)
+├── docker-compose.yml       server + nginx front, for platforms with their own proxy
+├── compose.https.yml        one container + Caddy with automatic HTTPS
+├── tsconfig.base.json       shared compiler options, extended by each package
+└── package.json             workspaces: apps/*, packages/*
+```
+
+## Scripts
+
+Run from the repo root.
+
+| Script | What it does |
+|--------|--------------|
+| `bun run build:shared` | Compiles `@notara/shared` (apps consume its `dist/`) |
+| `bun run build` | `build:shared`, then builds every workspace except the desktop app |
+| `bun run dev:server` / `dev:web` / `dev:desktop` | Dev servers (each builds shared first) |
+| `bun run build:desktop` | Server + web + Electron package (macOS target) |
+| `bun run db:migrate` | Applies server migrations |
+| `bun run test` | Runs every workspace's own `test` script |
+| `bun run typecheck` / `typecheck:tests` | `tsc --noEmit` per package / for tests and e2e |
+| `bun run lint` / `fmt` | Biome check / write |
+| `bun run lint:effect` | Effect language-service diagnostics |
+| `bun run check-bundle-size` | Builds the front and compares to `.github/bundle-sizes.json` |
+| `bun run coverage` | Coverage thresholds from `.github/coverage-thresholds.yml` |
+| `bun run quickcheck` / `pre-merge` | Type-check + tests / everything CI runs |
+| `bun run setup` | Registers the git hooks |
+
+## Tech stack
+
+| Layer | Choice |
+|-------|--------|
+| Runtime, package manager | Bun 1.4 (workspaces) |
+| Language | TypeScript 7 |
+| Core library | Effect 4.2 (`effect`, `@effect/platform-node`, `@effect/sql-sqlite-bun`) |
+| Front | Effect UI (`effect/ui`), React 19 as editor host, TipTap 2.11, Vite 8, Tailwind CSS v4 |
+| API | Effect RPC (web) · REST + OpenAPI · MCP, all over one HTTP server |
+| Auth | Better Auth 1.6 (email, Google); API keys are Notara's own (`rest/auth.ts`) |
+| Database | SQLite via `bun:sqlite` — one platform DB plus one file per workspace |
+| Tests | `bun test` (server, cli, desktop), Vitest (web, shared), Playwright (e2e) |
+| Lint / format | Biome 2.5 |
+| Desktop | Electron 33 + electron-builder |
+| Deploy | One Docker image, Caddy or nginx in front |
+
 ## More docs
 
 - [Configuration reference](docs/configuration.md) — environment variables, reverse proxy, data directory layout
 - [Development](docs/development.md) — run from source, build, test
+- [Design system](docs/design-system.md) — tokens, primitives, the Effect UI kit
+- [API policy](docs/api-policy.md) — what `/api/v1` promises
+- [Architecture decisions](docs/adr/README.md) — the live ADRs
+- Per app: [web](apps/web/README.md) · [server](apps/server/README.md) · [cli](apps/cli/README.md) · [desktop](apps/desktop/README.md) · [shared](packages/shared/README.md)
 
 ## License
 

@@ -100,9 +100,9 @@ If you can't run these, say so explicitly rather than claiming success.
 
 - **Commercial posture is settled: open source, free.** Notara is licensed under **AGPL-3.0-or-later** from `v0.1.3` on (releases up to `v0.1.2` shipped under FSL-1.1-ALv2 and keep those terms). No purchase, no subscription, no cloud, no entitlements service. Contributions are inbound = outbound with no CLA. A future Team tier (SSO/multi-workspace) would be a dual-licensing decision, not a licence-text reservation — gate it only at seat-add if it ever lands. See `docs/adr/005-agpl.md` (supersedes 004). (The earlier €29/Polar commercial model is retired; its ADRs 002/003 are kept as private local notes, gitignored — not in the repo.)
 
-- **No scattered tier/plan checks. Ever.** If a future Team tier lands, gating goes in `withAuthedWorkspace` (`apps/server/src/workspace-context.ts`) — and *only* there, at seat-add. Not in `createPage`, `createBlock`, `createDatabase`, or any other handler. If you find yourself reaching for an `entitlements` framework for 2 tiers, stop.
+- **No scattered tier/plan checks. Ever.** If a future Team tier lands, gating goes in `withAuthedWorkspace` (`apps/server/src/auth/workspace-context.ts`) — and *only* there, at seat-add. Not in `createPage`, `createBlock`, `createDatabase`, or any other handler. If you find yourself reaching for an `entitlements` framework for 2 tiers, stop.
 
-- **Mono-instance is intentional.** The rate limiter and presence state are in-process. Don't propose Redis-backed swaps; scale up the VM. Documented in `apps/server/src/middleware.ts`.
+- **Mono-instance is intentional.** The rate limiter and presence state are in-process. Don't propose Redis-backed swaps; scale up the VM. Documented in `apps/server/src/platform/middleware.ts`.
 
 - **No new third-party SDK without updating `/privacy` in the same commit.** Privacy policy must reflect what the code actually does. Same rule for cookie banner: any new non-essential storage flows through `consent.ts`.
 
@@ -111,28 +111,41 @@ If you can't run these, say so explicitly rather than claiming success.
 ## 6. Architectural Map (just enough)
 
 ```
-apps/server/src/
-  index.ts                  RPC + REST + auth wiring; layer composition
-  auth.ts                   Better Auth: email/Google, verification, welcome email
-  observability.ts          PostHog errors + 4 funnel events + JSON logger
-  workspace-context.ts      THE chokepoint (withAuthedWorkspace)
-  middleware.ts             in-process rate limiter (mono-instance)
-  handlers/
-    onboarding.ts           "Getting Started" seed on workspace create
-    permissions.ts          Zanzibar ACL checks
-    workspaces.ts           seats live here; future tier gate would too
+apps/            what runs or ships (package = @notara/<folder>)
+  server/src/    ONE deployable, three surfaces (ADR-019)
+    index.ts                composition root: layers, routes, static front
+    rpc/handlers.ts         RPC surface (web)
+    rest/                   REST /api/v1: operations.ts = THE operation table (REST, OpenAPI, MCP, CLI parity)
+    mcp/index.ts            MCP at /mcp
+    handlers/               use-cases shared by the three surfaces
+      onboarding.ts         "Getting Started" seed on workspace create
+      permissions.ts        Zanzibar ACL checks
+      workspaces.ts         seats live here; future tier gate would too
+    auth/                   auth.ts Better Auth (email/Google, welcome email); acl/policy/policies;
+                            workspace-context.ts = THE chokepoint (withAuthedWorkspace)
+    db/                     SQLite layers, migrations runner, row mappers
+    realtime/               SSE channel, presence, change events
+    platform/               middleware.ts in-process rate limiter (mono-instance); observability.ts PostHog
+                            errors + 4 funnel events + JSON logger; health, email, http-error, demo
+    jobs/                   backup scheduler, trash sweeper
+  web/src/       THE front (Effect UI), the only one: Docker, CI, Electron. Owns its runtime modules
+                 (rpc-client, lib/, components/ = TipTap schema + page-ref menu, ui/ = UI kit) and styles (base.css)
+    analytics.ts            posthog-js wrapper
+    consent.ts              GDPR opt-in state (localStorage)
+    ConsentBanner.ts        bottom banner, Reject == Accept
+    AnalyticsIdentity.ts    binds session → identify()
+    LandingPage.ts          open source, free self-host (AGPL-3.0-or-later)
+    Legal.ts                GDPR + ToS (/privacy, /terms)
+  cli/           `notara` CLI (REST client), published on JSR
+  desktop/       Electron shell; bundles server + web at build
 
-apps/web/src/  THE front (Effect UI), the only one: Docker, CI, Electron. Owns its runtime modules
-                            (rpc-client, lib/, components/ = TipTap schema + page-ref menu) and styles (base.css)
-  analytics.ts              posthog-js wrapper
-  consent.ts                GDPR opt-in state (localStorage)
-  ConsentBanner.ts          bottom banner, Reject == Accept
-  AnalyticsIdentity.ts      binds session → identify()
-  LandingPage.ts            open source, free self-host (AGPL-3.0-or-later)
-  Legal.ts                  GDPR + ToS (/privacy, /terms)
+packages/
+  shared/src/    @notara/shared: schema.ts, api.ts (RPC), errors.ts, client.ts, field-types.ts;
+                 subpath exports (@notara/shared/schema, /api, …) + root barrel
 
-packages/shared/src/api.ts  RPC schema + bounded string types
-docs/adr/                   Live decisions only — a superseded ADR is deleted (git keeps it)
+Dependencies: shared at the bottom, apps above, NEVER app → app (one test-only exception, ADR-019).
+docs/adr/        Live decisions only — a superseded ADR is deleted (git keeps it); index in docs/adr/README.md
+```
 ```
 
 ## 7. Known Debt (don't surprise me)

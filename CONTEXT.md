@@ -18,7 +18,7 @@ own SQLite database file; users, sessions, workspaces and membership live in a s
 
 **Workspace member** — a user who belongs to a workspace, with role `owner` or `member`.
 Membership is the precondition for everything: a non-member is refused before any resource
-is consulted. One query answers it, in `membership.ts`.
+is consulted. One query answers it, in `auth/membership.ts`.
 
 > ⚠️ **"owner" means three different things.** The workspace *role* `owner`, held in
 > `workspace_members`; the ACL *relation* `owner` on a page; and `workspaces.owner_id`, the
@@ -123,7 +123,7 @@ concurrency token. The Zanzibar paper calls it a *zookie*; the code calls it a r
 
 **Policy** — an authorization decision as a value: an Effect that succeeds when access is
 granted and fails with `AuthError` when it is not. Policies compose (`all`, `any`) and
-attach to an operation with `withPolicy`. The vocabulary lives in `policies.ts`.
+attach to an operation with `withPolicy`. The vocabulary lives in `auth/policies.ts`.
 
 **Principal** — the authenticated caller, resolved from a session cookie or an API key.
 Available as `CurrentUser`.

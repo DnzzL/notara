@@ -34,7 +34,7 @@ const userSubjectStrings = (userId: string, workspaceId: string): string[] => [
 /**
  * The relation a user effectively holds on a page, or null if they hold none.
  *
- * Membership comes from `membership.ts`, resolution from `acl.ts` — the rule
+ * Membership comes from `auth/membership.ts`, resolution from `auth/acl.ts` — the rule
  * order, and the fact that a lock refuses authoritatively rather than falling
  * through, are declared there. See ADR-007.
  */

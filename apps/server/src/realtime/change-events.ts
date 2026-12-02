@@ -5,7 +5,7 @@
  * on the operation table (`change` in rest/operations.ts). `trackChange`
  * is the single place that turns a finished operation into an event: REST and
  * MCP reach it through `runOperation`, the UI's RPC door through the wrapper in
- * rpc-handlers.ts, which reads the same table. No handler emits anything.
+ * rpc/handlers.ts, which reads the same table. No handler emits anything.
  *
  * Delivery is filtered per subscriber at publish time, with the same page-ACL
  * check (and key subtree) every read goes through: no event for content the

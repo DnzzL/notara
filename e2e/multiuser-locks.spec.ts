@@ -5,7 +5,7 @@
  * heartbeat). Two layers enforce it:
  *   - the client turns the block read-only (`editor.setEditable`, BlockEditor.tsx)
  *   - the server rejects writes to a peer-held block with `BlockLocked:<userId>`
- *     (rpc-handlers.ts)
+ *     (rpc/handlers.ts)
  *
  * The toast in BlockEditor.handleUpdateBlock is only reachable in the narrow race
  * where a debounced save fires between a peer taking the lock and the read-only

@@ -11,9 +11,9 @@ key reaches the root page and its descendants, and nothing else, through REST an
 independent of the `read`/`write` scope (ADR-008): that says what a key may *do*, this says where.
 
 Enforced in one place — the operation seam (`runOperation` → `withWorkspace`), which provides the root
-as `KeyRoot` (`acl.ts`) for the duration of the operation:
+as `KeyRoot` (`auth/acl.ts`) for the duration of the operation:
 
-- `acl.ts` — a first rule, authoritative like a lock: a page outside the subtree is denied, whoever
+- `auth/acl.ts` — a first rule, authoritative like a lock: a page outside the subtree is denied, whoever
   the owner is. Every page, block, database, record, field and view check already resolves through it.
 - `permissions.ts` `filterPagesByPermission` — list, search, backlinks, trash and database listings
   drop pages outside the subtree.

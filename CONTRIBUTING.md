@@ -79,7 +79,7 @@ If a type-check fails in a way that makes no sense — a command TipTap clearly 
 reporting as missing, say — try a clean install before believing it:
 
 ```bash
-rm -rf node_modules packages/*/node_modules && bun install && bun run setup
+rm -rf node_modules apps/*/node_modules packages/*/node_modules && bun install && bun run setup
 ```
 
 A stale `node_modules` can hold two copies of a package whose types augment each other,
