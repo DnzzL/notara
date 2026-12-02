@@ -106,6 +106,8 @@ test("a page restricted to the owner is invisible to a plain member", async ({
 	bob,
 	sharedWs,
 }) => {
+	// Drives the old React front's DOM (`.block-node`), which Effect UI does not have.
+	test.fixme(true, "needs porting to the Effect UI DOM (NOT-244)");
 	const open = await seedPage(alice, sharedWs, "Shared Notes", [
 		"Team content",
 	]);

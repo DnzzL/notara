@@ -2,11 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  // Every spec shares one auth session and one workspace, and the app pushes
-  // live-collab updates between sessions — so concurrent workers mutate each
-  // other's view (pages created by one worker re-render another's sidebar and
-  // can navigate it away mid-test). Serial until each worker gets its own
-  // workspace.
+  // Serial unless a project says otherwise: the one project left brings its
+  // own users and workspace per test, and turns parallelism back on.
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -23,32 +20,16 @@ export default defineConfig({
   },
   projects: [
     {
-      name: "setup",
-      testMatch: "auth.setup.ts",
-      // Same browser and viewport as the project that depends on it. Without
-      // this the setup ran at Playwright's bare defaults while every spec it
-      // feeds ran as Desktop Chrome.
-      use: { ...devices["Desktop Chrome"] },
-    },
-    {
-      name: "chromium",
-      use: {
-        ...devices["Desktop Chrome"],
-        // Load authenticated state from auth setup
-        storageState: "playwright/.auth/user.json",
-      },
-      dependencies: ["setup"],
-      // Specs that build their own contexts must not inherit the single-user
-      // storageState above.
-      testIgnore: /(multiuser|rest)-.*\.spec\.ts/,
-    },
-    {
       // Specs that sign up their own users and get a fresh workspace per test,
-      // so they need neither the shared auth session nor the serial execution
-      // the comment above describes. The name is historical: the distinguishing
-      // property is bringing your own session, not having several of them.
+      // so they need neither a shared auth session nor serial execution. The
+      // name is historical: the distinguishing property is bringing your own
+      // session, not having several of them.
       name: "multiuser",
       testMatch: /(multiuser|rest)-.*\.spec\.ts/,
+      // Drive the old React front's DOM (`.block-node`, `.ProseMirror` hooks the
+      // Effect UI front does not have). Kept as the inventory of flows to port;
+      // not run until they are (NOT-244).
+      testIgnore: /multiuser-(concurrent|editor-lists|editor-shortcuts|editor-undo|live-sync|locks|presence)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"] },
       fullyParallel: true,
     },

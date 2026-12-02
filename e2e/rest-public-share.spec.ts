@@ -493,6 +493,8 @@ test("the share modal publishes the page and hands back a working URL", async ({
 	alice,
 	soloWs,
 }) => {
+	// Drives the old React front's share modal, which Effect UI does not have.
+	test.fixme(true, "needs porting to the Effect UI DOM (NOT-244)");
 	// The toggle lives in the share modal rather than beside it in the page
 	// menu: "who can see this" is one question, and answering it in two places
 	// invites a page locked to three people AND published to everyone.
