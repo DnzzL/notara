@@ -11,6 +11,7 @@ import {
 import { blockContent, sharedExtensions } from "#editor-schema";
 import { PageReferenceExtension } from "#page-reference";
 import { createPageReferenceRender } from "#page-reference-menu";
+import { fitInViewport, watchFit } from "./ui/place.ts";
 
 // ── The host seam ────────────────────────────────────────────────────────────
 //
@@ -100,6 +101,34 @@ export const slashQuery = (textBeforeCaret: string): string | null =>
 
 /** Keys the open slash menu takes before the editor sees them. */
 const SLASH_KEYS = new Set(["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"]);
+
+/**
+ * packages/app's page-reference popup, kept inside the viewport: it appends
+ * its own node to <body> (the last child right after onStart), which is the
+ * panel placed here, as every other floating panel.
+ */
+const fittedPageReferenceRender = () => {
+	const inner = createPageReferenceRender();
+	let stop: (() => void) | null = null;
+	let popup: HTMLElement | null = null;
+	return {
+		onStart: (props: Parameters<typeof inner.onStart>[0]) => {
+			inner.onStart(props);
+			popup = document.body.lastElementChild as HTMLElement;
+			stop = watchFit(popup);
+		},
+		onUpdate: (props: Parameters<typeof inner.onUpdate>[0]) => {
+			inner.onUpdate(props);
+			if (popup !== null) fitInViewport(popup);
+		},
+		onKeyDown: inner.onKeyDown,
+		onExit: () => {
+			stop?.();
+			stop = popup = null;
+			inner.onExit();
+		},
+	};
+};
 
 export const AttachBlockEditor = Mount.makeStream(
 	"AttachBlockEditor",
@@ -232,7 +261,7 @@ export const AttachBlockEditor = Mount.makeStream(
 									PageReferenceExtension.configure({
 										// The menu runs its own search (packages/app's PageReferenceMenu).
 										items: () => [],
-										render: createPageReferenceRender,
+										render: fittedPageReferenceRender,
 									}),
 									blockKeys,
 								],

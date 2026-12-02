@@ -7,6 +7,7 @@
 //   4. node tools/visual-diff/seed.mjs http://127.0.0.1:3100 && node tools/visual-diff/shoot.mjs
 // Hover rows need a hover-capable pointer, which headless Chrome lacks (Tailwind wraps hover: in @media (hover: hover)):
 //   AGENT_BROWSER_ARGS=--blink-settings=primaryHoverType=2 (set it before the session starts).
+// VD_OLD_EFFECT=1: VD_OLD is another build of app-effectui (before/after of a change), so it takes the `newPath` routes.
 // Ports override: VD_OLD, VD_NEW (default http://localhost:5173 / :5190); VD_SESSION names the browser.
 // Shoots every route in both apps at desktop+mobile, diffs with pixelmatch,
 // writes out/<route>.<vp>.{old,new,diff}.png and out/report.md.
@@ -140,13 +141,20 @@ const ROUTES = [
 	{ name: "gallery", ...on(seed.galleryId) },
 	{ name: "gallery-end", ...on(seed.galleryId), act: "scrollEnd()" },
 	{ name: "slash-menu", ...on(seed.scratchId), reset: true, act: "caret()", steps: [["keyboard", "type", "/"]] },
+	// NO-41: a window shorter than the menu, resized after it opened: it caps its height and scrolls.
+	{ name: "slash-menu-short", ...on(seed.scratchId), vps: ["desktop"], reset: true, act: "caret()", steps: [["keyboard", "type", "/"], ["set", "viewport", "1440", "420"], ["wait", "600"]] },
+	{ name: "page-ref-menu-short", ...on(seed.scratchId), vps: ["desktop"], reset: true, act: "caret()", steps: [["keyboard", "type", "@"], ["set", "viewport", "1440", "300"], ["wait", "600"]] },
 	{ name: "page-ref-menu", ...on(seed.scratchId), reset: true, act: "caret()", steps: [["keyboard", "type", "@"]] },
 	{ name: "block-menu", ...on(seed.galleryId), vps: ["desktop"], act: "press(document.querySelector('[data-block-type=heading2] [title^=\"Click for options\"]'))" },
 	// Block context menu (NO-30). Right-click is a real `contextmenu` at the element's centre; the handle opens on mouseup (app) / click (port).
 	{ name: "block-menu-first", ...on(seed.menuLabId), vps: ["desktop"], act: "press(document.querySelector('[data-block-type=paragraph] [title^=\"Click for options\"]'))" },
 	{ name: "block-menu-last", ...on(seed.menuLabId), vps: ["desktop"], act: "press([...document.querySelectorAll('[data-block-type=paragraph] [title^=\"Click for options\"]')].at(-1))" },
 	{ name: "block-menu-right", ...on(seed.galleryId), vps: ["desktop"], act: "rclick(document.querySelector('[data-block-type=heading2]'))" },
-	{ name: "block-menu-right-edge", ...on(seed.galleryId), vps: ["desktop"], act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth - 20, innerHeight - 20)" },
+	// NO-41: the menu stays inside the frame at every edge, both viewports. packages/app clips at the bottom (NOT-237): these rows differ on purpose.
+	{ name: "block-menu-right-edge", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth - 20, innerHeight - 20)" },
+	{ name: "block-menu-bottom-edge", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth / 2, innerHeight - 20)" },
+	{ name: "block-menu-right-mid", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth - 20, innerHeight / 2)" },
+	{ name: "block-menu-left-edge", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), 4, innerHeight - 20)" },
 	{ name: "block-menu-hover", ...on(seed.galleryId), vps: ["desktop"], act: "press(document.querySelector('[data-block-type=heading2] [title^=\"Click for options\"]')) && later(() => mark((e) => text(e).includes('Move up'), '[role=menuitem]'))", steps: [["wait", "600"], ["hover", "[data-vd]"]] },
 	{ name: "dbmenu-handle", ...on(seed.menuLabId), vps: ["desktop"], act: "press(document.querySelector('[data-block-type=database] [title^=\"Click for options\"]'))" },
 	{ name: "dbmenu-hover", ...on(seed.menuLabId), vps: ["desktop"], act: "press(document.querySelector('[data-block-type=database] [title^=\"Click for options\"]')) && later(() => mark((e) => text(e).includes('Delete database'), '[role=menuitem]'))", steps: [["wait", "600"], ["hover", "[data-vd]"]] },
@@ -276,7 +284,7 @@ for (const auth of [false, true, "member"]) {
 	for (const route of ROUTES.filter((r) => r.auth === auth && (!only || r.name === only))) {
 		for (const vp of route.vps ?? Object.keys(VIEWPORTS)) {
 			const base = `${out}${route.name}.${vp}`;
-			const popOld = await shoot(OLD, route, vp, `${base}.old.png`);
+			const popOld = await shoot(OLD, route, vp, `${base}.old.png`, process.env.VD_OLD_EFFECT ? (route.newPath ?? route.path) : route.path);
 			const popNew = await shoot(NEW, route, vp, `${base}.new.png`, route.newPath ?? route.path);
 			const pop = popOld || popNew ? `${popOld} / ${popNew}` : "";
 			const a = PNG.sync.read(readFileSync(`${base}.old.png`));

@@ -71,7 +71,12 @@ declare module "#page-reference" {
 }
 
 declare module "#page-reference-menu" {
-	export function createPageReferenceRender(): object;
+	export function createPageReferenceRender(): {
+		onStart(props: unknown): void;
+		onUpdate(props: unknown): void;
+		onKeyDown(props: { event: KeyboardEvent }): boolean;
+		onExit(): void;
+	};
 }
 
 declare module "#block-document" {

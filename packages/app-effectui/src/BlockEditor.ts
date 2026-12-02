@@ -1344,6 +1344,7 @@ const SlashMenu = (
 		.attr("data-slash-menu", "")
 		.attr("role", "listbox")
 		.attr("aria-label", "Blocks")
+		.onMount(kit.FitInViewport())
 		.style({
 			position: "fixed",
 			top: `${slash.top}px`,
@@ -1411,10 +1412,10 @@ const ContextMenu = (h: Html.H<Message>, model: Model) => {
 				menu.at === null
 					? { position: "absolute", top: "5px", left: "50px", zIndex: "1000" }
 					: {
-							// A right-click's menu is clamped to the viewport, as in packages/app.
+							// Placed at the click; kit.menu keeps it inside the viewport.
 							position: "fixed",
-							top: `min(${menu.at.y}px, calc(100vh - ${items.length * 32 + 20}px))`,
-							left: `min(${menu.at.x}px, calc(100vw - 220px))`,
+							top: `${menu.at.y}px`,
+							left: `${menu.at.x}px`,
 							zIndex: "1000",
 						},
 			)

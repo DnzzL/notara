@@ -349,6 +349,7 @@ export const DatabaseToolbar = Html.component({
 						)
 						.attr("role", "group")
 						.attr("aria-label", "Card fields")
+						.onMount(kit.FitInViewport())
 						.children(
 							h.div
 								.class(

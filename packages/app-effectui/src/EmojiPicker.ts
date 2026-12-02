@@ -119,6 +119,7 @@ export const EmojiPicker = Html.component({
 				)
 				.attr("role", "dialog")
 				.attr("aria-label", "Choose an icon")
+				.onMount(kit.FitInViewport())
 				.style({
 					position: "fixed",
 					top: `${h.props.top}px`,

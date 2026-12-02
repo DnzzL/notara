@@ -1,10 +1,14 @@
 import type { Html } from "@effect/ui/html";
 import { lookClass, type MenuItemProps } from "./button.ts";
 import type { Look } from "./looks.ts";
+import { FitInViewport } from "./place.ts";
 
-/** The panel of a menu: a `role="menu"` `<div>` holding its rows. */
+/** The panel of a menu: a `role="menu"` `<div>` holding its rows, kept inside the viewport. */
 export const menu = <M>(h: Html.H<M>, props: { readonly look: Look<"menu"> }) =>
-	h.div.class(lookClass("menu", props.look)).attr("role", "menu");
+	h.div
+		.class(lookClass("menu", props.look))
+		.attr("role", "menu")
+		.onMount(FitInViewport());
 
 /** A row of a menu: a `<button>` carrying the menu's type and hover. */
 export const menuItem = <M>(h: Html.H<M>, props: MenuItemProps) =>
