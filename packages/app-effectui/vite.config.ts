@@ -1,11 +1,11 @@
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
 
-// packages/app registered /sw.js on every browser that visited it. Until that
-// worker is replaced, those users keep being served the old front from its
-// precache. This one replaces it, wipes its caches, unregisters itself and
+// The old React front registered /sw.js on every browser that visited it. Until
+// that worker is replaced, those users keep being served it from its precache.
+// This one replaces it, wipes its caches, unregisters itself and
 // reloads the open tabs onto the new front. Emitted rather than put in public/
-// because publicDir is packages/app's.
+// so it never ships as a static file a future edit could cache.
 const retireOldServiceWorker = (): Plugin => ({
 	name: "retire-old-service-worker",
 	generateBundle() {
@@ -30,7 +30,7 @@ self.addEventListener("activate", (event) => {
 
 // Installable, not offline: the manifest lets the browser offer "add to home
 // screen", but no service worker caches anything (see the plugin above).
-// Mirrors the manifest packages/app's VitePWA generates; icons come from its public/.
+// Mirrors the manifest the old front's VitePWA generated; icons come from public/.
 const webManifest = (): Plugin => ({
 	name: "web-manifest",
 	generateBundle() {
@@ -66,11 +66,9 @@ const webManifest = (): Plugin => ({
 
 // Dev server proxies /api to the Notara server so cookies stay same-origin.
 export default defineConfig({
-	// Same static assets as the shipping app (landing hero video, icons).
-	publicDir: "../app/public",
 	plugins: [tailwindcss(), retireOldServiceWorker(), webManifest()],
 	server: {
-		port: 5174,
+		port: 5173,
 		// /api is RPC + auth + REST; /import-notion and /health are the two
 		// top-level routes the settings slice also calls; the agents page reads
 		// the operation list from /llms.txt; uploaded files are /attachments.

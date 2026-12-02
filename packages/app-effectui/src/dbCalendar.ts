@@ -1,6 +1,6 @@
 import type { Row } from "./dbDomain.ts";
 
-// packages/app's db/CalendarView grid and lib/agenda.ts, free of the DOM.
+// the old front's db/CalendarView grid and lib/agenda.ts, free of the DOM.
 
 export const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 export const MONTHS = [

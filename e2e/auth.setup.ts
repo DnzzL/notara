@@ -39,7 +39,7 @@ setup("authenticate as test user", async ({ page }) => {
 	if (await consent.isVisible().catch(() => false)) {
 		throw new Error(
 			"Cookie consent banner still visible after seeding notara_consent — " +
-				"the storage key or its values have changed; see packages/app/src/consent.ts",
+				"the storage key or its values have changed; see packages/app-effectui/src/consent.ts",
 		);
 	}
 

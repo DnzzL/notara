@@ -16,7 +16,7 @@ export const TrashTag = Query.Tag("trash");
 export const AclTag = Query.Tag("acl");
 export const ShareTag = Query.Tag("share");
 
-// Same key as packages/app: the last 5 pages opened, newest first.
+// Same key as the old front: the last 5 pages opened, newest first.
 export const RECENT_PAGES_KEY = "notara:recentPages";
 
 export const readRecentPageIds = (): ReadonlyArray<string> => {

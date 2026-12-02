@@ -116,7 +116,7 @@ it.effect("a card leaves out empty properties, but keeps its checkboxes", () =>
 			// « Flaky test » has no Points: only « Importer » prints the label.
 			.expect(Locator.text("Points", { exact: true }))
 			.toHaveCount(1)
-			// A checkbox keeps its label, as in packages/app, even unset.
+			// A checkbox keeps its label, as in the old front, even unset.
 			.expect(Locator.text("Shipped", { exact: true }))
 			.toHaveCount(2);
 	}),

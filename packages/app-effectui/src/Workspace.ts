@@ -110,7 +110,7 @@ export const PageView = Html.component({
 		]),
 	);
 
-/** The workspace root opens its first page, as packages/app does on /:slug. */
+/** The workspace root opens its first page, as the old front does on /:slug. */
 const OpenFirstPage = Html.component({
 	name: "OpenFirstPage",
 	props: Schema.Struct({ slug: Schema.String, pageId: Schema.String }),
@@ -346,7 +346,7 @@ export const WorkspaceRoute = Html.component({
 		update: { SignedOut: ($) => $.emit(WorkspaceEvents.SignedOut()) },
 		view: (h) => {
 			// A way out when there is no workspace to show: the switcher (sign out,
-			// new/join workspace) and a link to the list, as packages/app offers.
+			// new/join workspace) and a link to the list, as the old front offers.
 			const deadEnd = (message: string, label: string = message) =>
 				h.div.children(
 					WorkspaceBar(h, {

@@ -11,18 +11,6 @@
 		"size": 2448,
 		"gzip": 801
 	},
-	"packages/app/dist/assets/index.css": {
-		"size": 101799,
-		"gzip": 18001
-	},
-	"packages/app/dist/assets/index.js": {
-		"size": 2430606,
-		"gzip": 610487
-	},
-	"packages/app/dist/index.html": {
-		"size": 2537,
-		"gzip": 807
-	},
 	"packages/shared/dist/index.js": {
 		"size": 180,
 		"gzip": 126

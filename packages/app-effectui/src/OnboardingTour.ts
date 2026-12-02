@@ -1,7 +1,7 @@
 import { Effect, Schema } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
 import { Html, HtmlSubscription } from "effect/ui/html";
-import { capture } from "#analytics";
+import { capture } from "./analytics.ts";
 import * as kit from "./ui/index.ts";
 
 const TOUR_COMPLETED_KEY = "notara:tourCompleted";
@@ -28,7 +28,7 @@ const NEXT_PREV: ReadonlyArray<Action> = [
 	{ label: "Next", action: "next" },
 ];
 
-// packages/app's OnboardingTour steps, word for word.
+// the old front's OnboardingTour steps, word for word.
 export const STEPS: ReadonlyArray<Step> = [
 	{
 		id: "welcome",
@@ -126,7 +126,7 @@ export class MeasureTarget extends Command.Service<MeasureTarget>()(
 	);
 }
 
-/** The funnel events and the "done" mark packages/app records. */
+/** The funnel events and the "done" mark the old front records. */
 export class RecordTour extends Command.Service<RecordTour>()(
 	"notara/RecordTour",
 	{ args: { outcome: Outcome } },

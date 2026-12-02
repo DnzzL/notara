@@ -5,7 +5,7 @@ import { CheckSquare, type Names, optionDot } from "./dbCells.ts";
 import { type Field, listValue, type RelatedRecord } from "./dbDomain.ts";
 import * as kit from "./ui/index.ts";
 
-// The list editors of packages/app's InlineCellEditor (SelectPopover and
+// The list editors of the old front's InlineCellEditor (SelectPopover and
 // CellInlineMultiAutocomplete), shared by the table and the record panel.
 // The choice logic is pure; the views only draw it.
 
@@ -81,7 +81,7 @@ export type PickItem =
 			readonly selected: boolean;
 	  };
 
-/** The rows a list editor shows for `query`, in packages/app's order. */
+/** The rows a list editor shows for `query`, in the old front's order. */
 export const pickItems = (
 	field: Field,
 	value: unknown,
@@ -164,7 +164,7 @@ export const pickChoice = (
 	}
 };
 
-/** The cursor after `key`, as packages/app's useAutocomplete moves it. */
+/** The cursor after `key`, as the old front's useAutocomplete moves it. */
 export const stepPick = (key: string, active: number, count: number) =>
 	count === 0
 		? 0
@@ -191,7 +191,7 @@ const PLACEHOLDER: Readonly<Record<string, string>> = {
 /**
  * A popover (top layer, so the table's scroll box can't clip it) placed under
  * the element whose `anchorName` is `anchor`, flipped when there's no room:
- * packages/app's calcPopoverPosition, in CSS. On a phone, its bottom sheet.
+ * the old front's calcPopoverPosition, in CSS. On a phone, its bottom sheet.
  */
 // `border-0` drops the popover's UA border; the sheet's top border, unlayered
 // CSS, still wins over it.

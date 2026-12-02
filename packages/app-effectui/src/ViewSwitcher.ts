@@ -2,7 +2,6 @@ import { Effect, Layer, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Command, Component, UiSchema } from "effect/ui";
 import { Html, HtmlCommand } from "effect/ui/html";
-import { isDirty, parseViewConfig, serializeViewConfig } from "#view-config";
 import {
 	DatabaseProvider,
 	DatabaseProviderMessage,
@@ -17,10 +16,15 @@ import {
 	ViewPatch,
 } from "./dbDomain.ts";
 import { DatabaseRows } from "./dbQueries.ts";
+import {
+	isDirty,
+	parseViewConfig,
+	serializeViewConfig,
+} from "./lib/viewConfig.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import * as kit from "./ui/index.ts";
 
-// packages/app's db/ViewSwitcher: pick a saved view, save the working state
+// the old front's db/ViewSwitcher: pick a saved view, save the working state
 // into it or as a new one, reset it, rename, delete, make it the default.
 
 export const ViewSwitcherMessage = UiSchema.TaggedEnum({

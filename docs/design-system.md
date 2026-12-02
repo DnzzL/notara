@@ -1,6 +1,6 @@
 # Notara Design System
 
-A living reference for the visual language of Notara. All tokens live in `:root` inside `packages/app/src/styles.css` and are the single source of truth for any new UI work.
+A living reference for the visual language of Notara. All tokens live in `:root` inside `packages/app-effectui/src/base.css` and are the single source of truth for any new UI work.
 
 ---
 
@@ -130,7 +130,7 @@ Three families, three jobs.
 | `--font-title` | **Bricolage Grotesque** | Display headings, page titles, brand, big numbers. Uppercase on marketing surfaces only |
 | `--font-mono` | **JetBrains Mono** | Labels, kickers, nav, code, kbd, "spec" annotations |
 
-Self-hosted in `packages/app/public/fonts/` (`fonts.css`, `font-display: swap`), so the server CSP `font-src 'self'` allows them. Both apps load it.
+Self-hosted in `packages/app-effectui/public/fonts/` (`fonts.css`, `font-display: swap`), so the server CSP `font-src 'self'` allows them.
 
 ### Conventions
 
@@ -220,7 +220,7 @@ Reach for these before writing a class string. They exist because the same strin
 | `Badge` | A value that carries state or metadata | Defaults to a dot, not a pill. Multi-select cells collapse past two values into a `+N` badge rather than wrapping the row |
 | `Field`, `Modal` | Form rows, modal shells | |
 
-`packages/app/test/design-tokens.test.ts` enforces the colour and radius rules. It does **not** enforce primitive usage — that is a review question, not a machine one.
+`packages/app-effectui/src/design-tokens.test.ts` enforces the colour and radius rules. It does **not** enforce primitive usage — that is a review question, not a machine one.
 
 ### Active, and what kind of active
 

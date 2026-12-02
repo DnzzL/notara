@@ -46,7 +46,7 @@ Before opening a PR, please make sure the standard checks pass:
 ```bash
 bun test                                 # unit tests
 bun --bun tsc --noEmit -p packages/server
-bun --bun tsc --noEmit -p packages/app
+bun --bun tsc --noEmit -p packages/app-effectui
 ```
 
 Keep changes surgical: touch only what the fix/feature needs, and match the surrounding
@@ -131,7 +131,7 @@ Run before merging to catch regressions: `bun run pre-merge`
 
 **Bundle-size** (`bash scripts/check-bundle-size.sh`, `bun run check-bundle-size`)
 
-- Builds packages/app-effectui + packages/app (Vite) + packages/shared (tsc) and compares output sizes
+- Builds packages/app-effectui (Vite) + packages/shared (tsc) and compares output sizes
   against the baseline in `.github/bundle-sizes.json`.
 - Fails if any tracked file grows by more than **10%** (configurable as first arg).
 - Update baseline: `bash scripts/check-bundle-size.sh --update` (keys stay hash-free, e.g. `packages/app-effectui/dist/assets/index.js`).

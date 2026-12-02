@@ -1,6 +1,6 @@
 import { DatabaseProviderMessage, type ViewState } from "./DatabaseProvider.ts";
 
-/** packages/app's header click: none → ascending → descending → none. */
+/** the old front's header click: none → ascending → descending → none. */
 export const cycleSort = (
 	sorts: ViewState["sorts"],
 	fieldId: string,
@@ -41,7 +41,7 @@ export const moveBefore = (
 	return [...rest.slice(0, at), option, ...rest.slice(at)];
 };
 
-/** packages/app's drag end: `column` takes the place of `over`, the others shift. */
+/** the old front's drag end: `column` takes the place of `over`, the others shift. */
 export const moveColumn = (
 	order: ReadonlyArray<string>,
 	column: string,

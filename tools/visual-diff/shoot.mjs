@@ -2,7 +2,7 @@
 // Run (repo root, 3 terminals, then the loop):
 //   1. server:      PORT=3100 DATA_DIR=/tmp/vd BETTER_AUTH_SECRET=<any 32+ chars> bun run --cwd packages/server dev
 //                   (build shared first; TRUSTED_ORIGINS must include http://localhost:5173, the seed's origin)
-//   2. old app:     NOTARA_SERVER=http://127.0.0.1:3100 ./node_modules/.bin/vite --config vite.vd.config.ts --port 5173 (cwd packages/app)
+//   2. old app:     NOTARA_SERVER=http://127.0.0.1:3100 ./node_modules/.bin/vite --config vite.vd.config.ts --port 5173 (cwd the old front)
 //   3. effect app:  bunx vite --config vite.dev.config.ts --port 5190 (cwd packages/app-effectui)
 //   4. node tools/visual-diff/seed.mjs http://127.0.0.1:3100 && node tools/visual-diff/shoot.mjs
 // Hover rows need a hover-capable pointer, which headless Chrome lacks (Tailwind wraps hover: in @media (hover: hover)):
@@ -25,7 +25,7 @@ const VIEWPORTS = { desktop: [1440, 900], mobile: [390, 844] };
 const ab = (...a) =>
 	execFileSync("agent-browser", ["--session", process.env.VD_SESSION ?? "vd", ...a], { encoding: "utf8" });
 
-// Same page in both apps: packages/app's `?page=` route, app-effectui's `/w/:slug/p/:id`.
+// Same page in both apps: the old front's `?page=` route, app-effectui's `/w/:slug/p/:id`.
 const on = (id) => ({ path: `/${seed.slug}?page=${id}`, newPath: `/w/${seed.slug}/p/${id}`, auth: true });
 const settingsRows = () => {
 	const at = (slug, extra) => ({ path: `/settings/${slug}`, auth: true, ...extra });
@@ -150,7 +150,7 @@ const ROUTES = [
 	{ name: "block-menu-first", ...on(seed.menuLabId), vps: ["desktop"], act: "press(document.querySelector('[data-block-type=paragraph] [title^=\"Click for options\"]'))" },
 	{ name: "block-menu-last", ...on(seed.menuLabId), vps: ["desktop"], act: "press([...document.querySelectorAll('[data-block-type=paragraph] [title^=\"Click for options\"]')].at(-1))" },
 	{ name: "block-menu-right", ...on(seed.galleryId), vps: ["desktop"], act: "rclick(document.querySelector('[data-block-type=heading2]'))" },
-	// NO-41: the menu stays inside the frame at every edge, both viewports. packages/app clips at the bottom (NOT-237): these rows differ on purpose.
+	// NO-41: the menu stays inside the frame at every edge, both viewports. the old front clips at the bottom (NOT-237): these rows differ on purpose.
 	{ name: "block-menu-right-edge", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth - 20, innerHeight - 20)" },
 	{ name: "block-menu-bottom-edge", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth / 2, innerHeight - 20)" },
 	{ name: "block-menu-right-mid", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth - 20, innerHeight / 2)" },
@@ -193,14 +193,14 @@ var pickDate = (name) => { const s = document.querySelector('select[name=calenda
 var board = (f) => click((e) => text(e) === 'Board', '[role=tab]') && later(f);
 // Sidebar actions on a phone go through the drawer, as a user would.
 var drawer = (f) => { const t = document.querySelector('[aria-label="Toggle sidebar"]'); if (innerWidth >= 880 || !t) return f(); t.click(); return later(f); };
-// Real pointer sequence: packages/app opens menus on mouseup (dnd-kit handles), the port on click.
+// Real pointer sequence: the old front opens menus on mouseup (dnd-kit handles), the port on click.
 var press = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); const o = { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 0 }; for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) el.dispatchEvent(new (t.startsWith('pointer') ? PointerEvent : MouseEvent)(t, o)); return true; };
 // A right-click at the element's centre (or at x,y): the event the browser sends before its own menu.
 var rclick = (el, x, y) => { if (!el) return false; const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x ?? r.x + r.width / 2, clientY: y ?? r.y + r.height / 2, button: 2 })); return true; };
 var cell = (i) => document.querySelectorAll('table tbody tr:first-child td')[i]?.querySelector('div');
 // Caret at the end of the page's first editor paragraph, as a click there would leave it.
 var caret = () => { const p = document.querySelector('[contenteditable=true] p'); if (!p) return false; p.closest('[contenteditable]').focus(); const r = document.createRange(); r.selectNodeContents(p); r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r); return true; };
-// packages/app selects a cell on the first click and edits on the second; the port edits on the first.
+// the old front selects a cell on the first click and edits on the second; the port edits on the first.
 // A user clicks a cell they can see: bring it into view first, as far as the app would.
 var edit = (i) => (cell(i)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }), press(cell(i))) && later(() => document.activeElement?.tagName === 'INPUT' || press(cell(i)));
 var scrollEnd = () => { const s = [...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 10 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)).sort((a, b) => b.clientHeight - a.clientHeight)[0]; (s ?? document.scrollingElement).scrollTop = 1e6; return true; };
@@ -277,7 +277,7 @@ const shoot = async (origin, route, vp, file, path = route.path) => {
 	if (route.restore) await restoreDb(route.restore);
 	// Popovers sit on CSS anchor positioning: compare where the open one is, not only its pixels.
 	if (route.act || route.steps)
-		// packages/app's menus don't all carry a role: take the last floating box with a shadow.
+		// the old front's menus don't all carry a role: take the last floating box with a shadow.
 		return ab("eval", "var p = [...document.querySelectorAll('body *')].filter((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return /fixed|absolute/.test(c.position) && c.boxShadow !== 'none' && r.width * r.height > 5000 && r.width * r.height < innerWidth * innerHeight * 0.6 && !e.closest('.consent-banner'); }).at(-1); p ? (({ x, y, width, height }) => [x, y, width, height].map(Math.round).join(','))(p.getBoundingClientRect()) : '-'").trim().replaceAll('"', "");
 	return "";
 };

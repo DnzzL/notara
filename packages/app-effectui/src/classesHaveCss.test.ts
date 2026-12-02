@@ -16,7 +16,7 @@ const require = createRequire(import.meta.url);
 const read = (path: string) => readFileSync(path, "utf8");
 
 /**
- * Hook classes with no rule. Ported as they are: packages/app puts the same
+ * Hook classes with no rule. Ported as they are: the old front puts the same
  * class on the same element and has no rule for it either (the `db-cell` and
  * `record-panel-prop-value` ones are also JS lookups for the popover anchor).
  */

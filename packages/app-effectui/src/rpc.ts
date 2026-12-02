@@ -4,15 +4,15 @@ import {
 	type TypedApiClient,
 } from "@notara/shared";
 import { Cause, Option, Schema } from "effect";
-import { setCurrentWorkspaceId } from "#rpc-client";
+import { setCurrentWorkspaceId } from "./rpc-client.ts";
 
 // The one door to the server. Request/response types are inferred from the RPC
 // schemas of @notara/shared: renaming a field there breaks the compile here.
-// Same wire as packages/app's client (same envelope, same headers).
+// Same wire as the old front's client (same envelope, same headers).
 
 const decodeCause = Schema.decodeUnknownOption(ApiCause);
 
-/** A 403, kept as its own type as packages/app's client does. */
+/** A 403, kept as its own type as the old front's client does. */
 class AccessDeniedError extends Error {
 	readonly _tag = "AccessDeniedError";
 	constructor(message: string) {
@@ -45,7 +45,7 @@ let nextId = 1;
 
 /**
  * The workspace of the last `rpc(id)`. Block writes name no workspace (the
- * editor does not carry one) and ride on it, as they did on packages/app's
+ * editor does not carry one) and ride on it, as they did on the old front's
  * global: the one ambient value left, kept so the wire stays identical.
  */
 let lastWorkspaceId: string | null = null;
@@ -105,7 +105,7 @@ const transport =
  * The typed client for a workspace. The id travels as X-Workspace-Id on each
  * request of this client; without one it is the last workspace given.
  *
- * It is also mirrored into packages/app's own global: the editor and the
+ * It is also mirrored into the old front's own global: the editor and the
  * uploader reused from there read it and cannot be given the id otherwise.
  */
 export const rpc = (workspaceId?: string): TypedApiClient => {

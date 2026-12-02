@@ -2,15 +2,15 @@ import { Editor, Extension, getHTMLFromFragment } from "@tiptap/core";
 import { Effect, Queue, Schema, Stream } from "effect";
 import { Mount } from "effect/ui";
 import { ulid } from "ulidx";
-import { mergeBlocks } from "#block-document";
-import { applyFocus } from "#block-editing";
 import {
 	BlockNavigationExtension,
 	detectBlockTypeFromEditor,
-} from "#block-navigation";
-import { blockContent, sharedExtensions } from "#editor-schema";
-import { PageReferenceExtension } from "#page-reference";
-import { createPageReferenceRender } from "#page-reference-menu";
+} from "./components/BlockNavigationExtension.ts";
+import { applyFocus } from "./components/blockEditing.ts";
+import { blockContent, sharedExtensions } from "./components/editorSchema.ts";
+import { PageReferenceExtension } from "./components/PageReferenceExtension.ts";
+import { createPageReferenceRender } from "./components/PageReferenceMenu.tsx";
+import { mergeBlocks } from "./lib/blockDocument.ts";
 import { fitInViewport, watchFit } from "./ui/place.ts";
 
 // ── The host seam ────────────────────────────────────────────────────────────
@@ -20,13 +20,13 @@ import { fitInViewport, watchFit } from "./ui/place.ts";
 // the whole boundary: args in (what the Model says), facts out (what the user
 // did). The Model never sees an Editor, a ProseMirror node or a DOM event.
 //
-// The keys are packages/app's own BlockNavigationExtension, page references
+// The keys are the old front's own BlockNavigationExtension, page references
 // its PageReferenceExtension and menu: this file only turns their callbacks
 // into facts.
 
 const SAVE_DEBOUNCE_MS = 500;
 
-/** Where the caret lands: packages/app's FocusTarget. */
+/** Where the caret lands: the old front's FocusTarget. */
 export const FocusTarget = Schema.Union([
 	Schema.Struct({ kind: Schema.Literal("start") }),
 	Schema.Struct({ kind: Schema.Literal("end") }),
@@ -46,7 +46,7 @@ export type FocusTarget = typeof FocusTarget.Type;
  * document first, as an in-place slash command needs: the focused editor is
  * the one place the Model's content never reaches otherwise. `merge` is the
  * HTML of a block merged into this one: the host joins it to its own live
- * document with packages/app's mergeBlocks (it needs a DOM), puts the caret
+ * document with the old front's mergeBlocks (it needs a DOM), puts the caret
  * at the seam and reports the result as an edit.
  */
 export const FocusRequest = Schema.Struct({
@@ -95,7 +95,7 @@ export type HostEvent =
 	| { readonly _tag: "SlashKey"; readonly key: string; readonly newId: string }
 	| { readonly _tag: "ClickedPageRef"; readonly pageId: string };
 
-/** The `/query` the caret sits right after, or null. packages/app's rule. */
+/** The `/query` the caret sits right after, or null. the old front's rule. */
 export const slashQuery = (textBeforeCaret: string): string | null =>
 	textBeforeCaret.match(/(?:^|\s)\/([\w-]*)$/)?.[1] ?? null;
 
@@ -103,7 +103,7 @@ export const slashQuery = (textBeforeCaret: string): string | null =>
 const SLASH_KEYS = new Set(["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"]);
 
 /**
- * packages/app's page-reference popup, kept inside the viewport: it appends
+ * the old front's page-reference popup, kept inside the viewport: it appends
  * its own node to <body> (the last child right after onStart), which is the
  * panel placed here, as every other floating panel.
  */
@@ -179,7 +179,7 @@ export const AttachBlockEditor = Mount.makeStream(
 					emit({
 						_tag: "SlashTyped",
 						query,
-						// Kept on screen, as packages/app's SlashMenu does.
+						// Kept on screen, as the old front's SlashMenu does.
 						top: Math.min(coords.bottom, window.innerHeight - 300),
 						left: Math.min(coords.left, window.innerWidth - 250),
 						stripped: getHTMLFromFragment(tr.doc.content, editor.schema),
@@ -259,7 +259,7 @@ export const AttachBlockEditor = Mount.makeStream(
 										},
 									}),
 									PageReferenceExtension.configure({
-										// The menu runs its own search (packages/app's PageReferenceMenu).
+										// The menu runs its own search (the old front's PageReferenceMenu).
 										items: () => [],
 										render: fittedPageReferenceRender,
 									}),
@@ -278,7 +278,7 @@ export const AttachBlockEditor = Mount.makeStream(
 											emit({ _tag: "SlashKey", key: event.key, newId: ulid() });
 											return true;
 										}
-										// Esc leaves the block, as in packages/app.
+										// Esc leaves the block, as in the old front.
 										if (event.key === "Escape") {
 											(view.dom as HTMLElement).blur();
 											return true;

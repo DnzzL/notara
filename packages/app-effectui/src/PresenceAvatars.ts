@@ -37,7 +37,7 @@ export const PresenceAvatars = Html.component({
 	update: ($) => $.model,
 	view: (h) => {
 		const { others } = h.props;
-		// Nobody else: no box at all, so the header row keeps packages/app's gaps.
+		// Nobody else: no box at all, so the header row keeps the old front's gaps.
 		if (others.length === 0) return h.span.class("hidden");
 		return h.div
 			.class("presence-avatars")
@@ -85,7 +85,7 @@ const PresenceChanged = Schema.fromJsonString(
 const decodeChanged = Schema.decodeUnknownOption(PresenceChanged);
 
 /**
- * Everyone on a page, self included, as packages/app's presenceConnection
+ * Everyone on a page, self included, as the old front's presenceConnection
  * gets it: heartbeats out every 5s, the SSE `presence.changed` events in, and
  * a leave when nobody watches the page any more (or the tab goes away).
  * Block edits on the same stream are left to the editor (NO-5).

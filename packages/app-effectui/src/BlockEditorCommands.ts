@@ -146,7 +146,7 @@ export class DeleteBlock extends Command.Service<DeleteBlock>()(
 	);
 }
 
-/** Asks first (packages/app's window.confirm), then drops the database and its block. */
+/** Asks first (the old front's window.confirm), then drops the database and its block. */
 export class DeleteDatabase extends Command.Service<DeleteDatabase>()(
 	"notara/DeleteDatabase",
 	{

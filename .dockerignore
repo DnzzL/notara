@@ -1,6 +1,5 @@
 node_modules
 packages/*/node_modules
-packages/app/dist
 packages/app-effectui/dist
 packages/server/dist
 packages/shared/dist

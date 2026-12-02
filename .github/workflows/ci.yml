@@ -23,11 +23,11 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run apply-patches
 
-      # @notara/shared is consumed as built output by app and server.
+      # @notara/shared is consumed as built output by app-effectui and server.
       - run: bun run --filter @notara/shared build
 
       # Vite build otherwise only runs in the release Docker build.
-      # Builds app-effectui (shipped) and app (until removed) and compares sizes.
+      # Builds app-effectui and shared and compares sizes.
       # Replaces the plain build steps: the script is the build.
       - name: build + bundle size
         run: bash scripts/check-bundle-size.sh
@@ -39,8 +39,6 @@ jobs:
 
       - name: lint
         run: bun lint
-      - name: effect error channels
-        run: bash scripts/check-effect-errors.sh
 
       - name: test
         run: bun run test

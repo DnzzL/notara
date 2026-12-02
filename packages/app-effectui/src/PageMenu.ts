@@ -26,7 +26,7 @@ export const PageMenuMessage = UiSchema.TaggedEnum({
 	FailedExport: { reason: Schema.String },
 });
 
-/** Downloads the page as Markdown, as packages/app does. */
+/** Downloads the page as Markdown, as the old front does. */
 export class ExportPage extends Command.Service<ExportPage>()(
 	"notara/ExportPage",
 	{

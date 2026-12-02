@@ -56,7 +56,7 @@ export const CalendarMessage = UiSchema.TaggedEnum({
 const Msg = CalendarMessage;
 
 /**
- * A new record, titled, with its date when it is added to a day. packages/app
+ * A new record, titled, with its date when it is added to a day. the old front
  * creates it, then sets the date; the title goes in last.
  */
 export class AddDayRecord extends Command.Service<AddDayRecord>()(
@@ -116,7 +116,7 @@ export const CalendarViewNoDeps = Html.component({
 		/** The day (`YYYY-MM-DD`) the "New record" dialog adds to. */
 		addDay: Schema.NullOr(Schema.String),
 		title: Schema.String,
-		/** Below packages/app's 880px breakpoint: an agenda, not a grid. */
+		/** Below the old front's 880px breakpoint: an agenda, not a grid. */
 		compact: Schema.Boolean,
 	}),
 	message: CalendarMessage,

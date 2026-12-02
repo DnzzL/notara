@@ -2,11 +2,6 @@ import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
-import {
-	type FilterOperator,
-	OPERATOR_LABELS,
-	operatorsForFieldType,
-} from "#filter-engine";
 import { BoardView } from "./BoardView.ts";
 import { CalendarView } from "./CalendarView.ts";
 import {
@@ -24,6 +19,11 @@ import { DatabaseRows, PageDatabases } from "./dbQueries.ts";
 import { ui } from "./dbUi.ts";
 import { viewTypeTabs } from "./dbViewTypes.ts";
 import { failureLabel } from "./failure.ts";
+import {
+	type FilterOperator,
+	OPERATOR_LABELS,
+	operatorsForFieldType,
+} from "./lib/filterEngine.ts";
 import { RecordPanel } from "./RecordPanel.ts";
 import { TableView } from "./TableView.ts";
 import * as kit from "./ui/index.ts";
@@ -31,7 +31,7 @@ import { ViewSwitcher } from "./ViewSwitcher.ts";
 
 // ── Toolbar ──────────────────────────────────────────────────────────────────
 
-/** A filter's starting value, as packages/app's QueryBar picks it. */
+/** A filter's starting value, as the old front's QueryBar picks it. */
 const defaultFilter = (field: Field) => {
 	const operator = operatorsForFieldType(field.type)[0] ?? "contains";
 	return {
@@ -325,7 +325,7 @@ export const DatabaseToolbar = Html.component({
 						),
 				);
 
-		// packages/app's board Fields picker: which properties a card shows.
+		// the old front's board Fields picker: which properties a card shows.
 		const grouped = groupField(fields, state.groupByFieldId);
 		const cardFields = fields.filter((f) => f.id !== grouped?.id);
 		const hiddenCount = fields.filter((f) =>

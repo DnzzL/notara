@@ -377,7 +377,7 @@ it.layer(AppTest("/reset-password?token=t0k"), { buildPerTest: true })(
 it.layer(AppTest("/w/spike", true), { buildPerTest: true })(
 	"App sign out",
 	(it) => {
-		// As packages/app does on /:slug: no "Pick a page" dead end.
+		// As the old front does on /:slug: no "Pick a page" dead end.
 		it.effect("the workspace root opens its first page", () =>
 			Effect.gen(function* () {
 				const play = yield* HtmlPlay.make(App, yield* appProps);

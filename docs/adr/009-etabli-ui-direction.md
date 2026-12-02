@@ -69,10 +69,10 @@ rows:
 ## Consequences
 
 - `docs/design-system.md` is the living reference; this ADR records *why*.
-- `packages/app/test/design-tokens.test.ts` enforces the colour and radius rules,
+- `packages/app-effectui/src/design-tokens.test.ts` enforces the colour and radius rules,
   because a prose document cannot fail — this one claimed for months that the
   sidebar's selected node used the accent when the code used a taupe fill.
-- `packages/app/src/lib/useIsCompact.ts` is the only JS breakpoint in the app and
+- `COMPACT` in `packages/app-effectui/src/dbStrip.ts` is the only JS breakpoint in the app and
   should stay reserved for markup that differs, not layout that adapts.
 - Dragging a card between board columns has no thumb equivalent and is not
   offered on narrow screens; the record is one tap away instead.

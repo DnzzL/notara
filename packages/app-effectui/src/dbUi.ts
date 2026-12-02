@@ -1,4 +1,4 @@
-// Class strings copied verbatim from packages/app's database components
+// Class strings copied verbatim from the old front's database components
 // (DatabaseView, db/*, ui/Badge, ui/Input, ui/Tabs, ui/MenuItem), as ui/ does for
 // Modal and Button: the port reuses the app's utilities, it does not
 // restyle. Keep in step with those files.
@@ -67,7 +67,7 @@ export const ui = {
  */
 export const INHERIT_FONT = { fontFamily: "inherit" } as const;
 
-/** packages/app's db Popover box (CellComponents' Popover). */
+/** the old front's db Popover box (CellComponents' Popover). */
 export const popoverBox = {
 	background: "var(--surface)",
 	border: "1px solid var(--border)",
@@ -78,7 +78,7 @@ export const popoverBox = {
 	overflow: "auto",
 } as const;
 
-/** packages/app's inline cell editors (InlineCellEditor). */
+/** the old front's inline cell editors (InlineCellEditor). */
 export const cellEditorStyle = {
 	width: "100%",
 	border: "1px solid var(--accent)",

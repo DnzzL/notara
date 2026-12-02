@@ -1,6 +1,6 @@
 import { Effect, Layer, Schema } from "effect";
 import { Command } from "effect/ui";
-import { identify, resetAnalytics } from "#analytics";
+import { identify, resetAnalytics } from "./analytics.ts";
 
 // Ties PostHog's distinct_id to the signed-in user (the user id, never the
 // email: only its domain travels). Both are no-ops until PostHog has been

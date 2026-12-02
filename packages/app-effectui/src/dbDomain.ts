@@ -6,7 +6,11 @@ import {
 } from "@notara/shared";
 import { Schema, Struct } from "effect";
 import { Query } from "effect/ui";
-import { applyFiltersAndSorts, type Filter, type Sort } from "#filter-engine";
+import {
+	applyFiltersAndSorts,
+	type Filter,
+	type Sort,
+} from "./lib/filterEngine.ts";
 
 // The database views' models, derived from @notara/shared (see domain.ts).
 export const DatabasesTag = Query.Tag("databases");
@@ -144,7 +148,7 @@ export const SortSchema = Schema.Struct({
 	direction: Schema.Literals(["asc", "desc"]),
 });
 
-/** The rows a view shows: the shared filter and sort engine of packages/app. */
+/** The rows a view shows: the shared filter and sort engine of the old front. */
 export const visibleRows = (
 	contents: DatabaseContents,
 	filters: ReadonlyArray<Filter>,
@@ -184,7 +188,7 @@ const groupKey = (field: Field, row: Row): string => {
 };
 
 /**
- * Board columns, as packages/app's BoardView builds them: the field's options
+ * Board columns, as the old front's BoardView builds them: the field's options
  * in their order, every other value met after them, empty options included.
  */
 export const boardColumns = (
@@ -211,7 +215,7 @@ export const boardColumns = (
 		.map((key) => ({ key, rows: groups.get(key) ?? [] }));
 };
 
-/** Glyph and default width of a field type: the registry packages/app reads. */
+/** Glyph and default width of a field type: the registry the old front reads. */
 export const fieldGlyph = (type: string): string => fieldTypeSpec(type).icon;
 export const fieldWidth = (type: string): number =>
 	fieldTypeSpec(type).defaultWidth;

@@ -192,7 +192,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 		}),
 	);
 
-	// packages/app hides the box when the page holds a database.
+	// the old front hides the box when the page holds a database.
 	it.effect("a page holding only a database is not called empty", () =>
 		Effect.gen(function* () {
 			(yield* workspaceScene(BlockEditorNoDeps, {
@@ -336,7 +336,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 					story.model.blocks.map((b) => b.id),
 					["a"],
 				);
-				// The host of "a" joins the live HTML (packages/app's mergeBlocks).
+				// The host of "a" joins the live HTML (the old front's mergeBlocks).
 				assert.strictEqual(story.model.focus?.blockId, "a");
 				assert.strictEqual(story.model.focus?.request.merge, "<p>two!</p>");
 			}),
@@ -606,7 +606,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 	);
 });
 
-describe("BlockEditor: the host's slash rule (packages/app's)", () => {
+describe("BlockEditor: the host's slash rule (the old front's)", () => {
 	it("a / after a space or at the start opens; inside a word it doesn't", () => {
 		assert.strictEqual(slashQuery("/"), "");
 		assert.strictEqual(slashQuery("hello /call"), "call");
@@ -639,7 +639,7 @@ describe("BlockEditor: the database menu", () => {
 				.toHaveCount(1)
 				.expect(HtmlLocator.role("menuitem", { name: /Delete database/ }))
 				.toExist()
-				// packages/app's separator only sits between ordinary entries and a danger one.
+				// the old front's separator only sits between ordinary entries and a danger one.
 				.expect(
 					Locator.inside(
 						HtmlLocator.role("menu"),

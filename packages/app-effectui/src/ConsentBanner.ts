@@ -1,11 +1,15 @@
 import { Effect, Layer, Schema } from "effect";
 import { Command, Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { enableAnalyticsIfConsented, getConsent, setConsent } from "#consent";
+import {
+	enableAnalyticsIfConsented,
+	getConsent,
+	setConsent,
+} from "./consent.ts";
 import * as kit from "./ui/index.ts";
 
 // The opt-in rule itself (nothing analytical before an explicit Accept) stays
-// in packages/app's consent.ts, reached through "#consent". This component only
+// in the old front's consent.ts, reached through "./consent.ts". This component only
 // asks for the choice.
 const Decision = Schema.Literals(["accepted", "rejected"]);
 

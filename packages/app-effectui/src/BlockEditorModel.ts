@@ -30,7 +30,7 @@ export const Focus = Schema.Struct({
 export const BlockEditorProps = Schema.Struct({
 	pageId: Schema.String,
 	blocks: Schema.Array(BlockSummary),
-	/** The page's databases: those no block points at follow the blocks, as in packages/app. */
+	/** The page's databases: those no block points at follow the blocks, as in the old front. */
 	databases: Schema.optional(
 		Schema.Array(Schema.Struct({ id: Schema.String, name: Schema.String })),
 	),

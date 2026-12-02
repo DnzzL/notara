@@ -3,7 +3,7 @@ import { Effect, Schema, Stream } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Component, Mount } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { blockContent, sharedExtensions } from "#editor-schema";
+import { blockContent, sharedExtensions } from "./components/editorSchema.ts";
 import {
 	blockDepths,
 	type PublicDatabase,

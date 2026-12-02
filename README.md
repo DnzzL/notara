@@ -1,5 +1,5 @@
 <div align="center">
-<img src="packages/app/public/pwa-512x512.png" width="80" height="80" alt="Notara" />
+<img src="packages/app-effectui/public/pwa-512x512.png" width="80" height="80" alt="Notara" />
 
 # Notara
 

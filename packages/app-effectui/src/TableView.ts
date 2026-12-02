@@ -3,12 +3,6 @@ import { AsyncResult } from "effect/reactivity";
 import { Command, Component, UiSchema } from "effect/ui";
 import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html";
 import {
-	AGG_LABEL,
-	type AggType,
-	aggregate,
-	supportsNumericAggregation,
-} from "#aggregate";
-import {
 	DatabaseProvider,
 	DatabaseProviderMessage,
 } from "./DatabaseProvider.ts";
@@ -35,6 +29,12 @@ import { AddProperty, ColumnHeader, TitleHeader } from "./dbFields.ts";
 import { DatabaseRows } from "./dbQueries.ts";
 import { COMPACT, strip } from "./dbStrip.ts";
 import { cellEditorStyle, ui } from "./dbUi.ts";
+import {
+	AGG_LABEL,
+	type AggType,
+	aggregate,
+	supportsNumericAggregation,
+} from "./lib/aggregate.ts";
 import { WorkspacePages } from "./queries.ts";
 import { GoToRecordPage, goToRecordPage, pushPage } from "./RecordPanel.ts";
 import { WorkspaceMembers } from "./shellQueries.ts";
@@ -46,7 +46,7 @@ export const TITLE = "__title__";
 
 /** Field types edited in place with a text input. */
 const TYPED = new Set(["text", "number", "date"]);
-/** packages/app's MobileRuler glyphs (not the registry's: the strip has its own). */
+/** the old front's MobileRuler glyphs (not the registry's: the strip has its own). */
 const RULER_GLYPH: Readonly<Record<string, string>> = {
 	text: "Aa",
 	number: "#",
@@ -202,7 +202,7 @@ export const TableViewNoDeps = Html.component({
 		draft: Schema.String,
 		/** Footer calculation per column (field id, or TITLE). */
 		calculations: Schema.Record(Schema.String, Schema.String),
-		/** Below packages/app's 880px breakpoint: the field ruler. */
+		/** Below the old front's 880px breakpoint: the field ruler. */
 		compact: Schema.Boolean,
 		/** The field the ruler shows. */
 		fieldIndex: Schema.Number,
@@ -791,7 +791,7 @@ export const TableViewNoDeps = Html.component({
 		);
 
 		/**
-		 * packages/app's MobileRuler: the record list stays put, the strip picks
+		 * the old front's MobileRuler: the record list stays put, the strip picks
 		 * the one field it shows. A tap edits in a bottom sheet.
 		 */
 		function ruler() {

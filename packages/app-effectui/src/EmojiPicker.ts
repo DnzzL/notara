@@ -5,7 +5,7 @@ import emojiData from "emojibase-data/en/data.json" with { type: "json" };
 import messages from "emojibase-data/en/messages.json" with { type: "json" };
 import * as kit from "./ui/index.ts";
 
-// Same data and grouping as packages/app's EmojiPicker.
+// Same data and grouping as the old front's EmojiPicker.
 type EmojiEntry = {
 	readonly label: string;
 	readonly hexcode: string;

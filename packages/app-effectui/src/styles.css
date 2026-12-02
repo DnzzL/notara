@@ -1,9 +1,6 @@
-/* The shipping app's design system, imported as is: tokens, reset, components. */
-@import "../../app/src/styles.css";
+/* The design system: tokens, reset, components. */
+@import "./base.css";
 @import "./public.css";
-
-/* Tailwind only scans this package; the page-reference menu the editor reuses as is lives in packages/app. */
-@source "../../app/src/components/PageReferenceMenu.tsx";
 
 /* Effect UI renders navigation as links where the shipping app uses buttons. */
 a.workspace-card {
@@ -11,7 +8,7 @@ a.workspace-card {
   text-decoration: none;
 }
 
-/* packages/app relabels todo rows `bulletList` client side, so its list
+/* the old front relabels todo rows `bulletList` client side, so its list
    continuity rule also joins a bullet row and a todo row. Same spacing here,
    without the relabel. */
 [data-block-type="bulletList"] + [data-block-type="todo"] .group,

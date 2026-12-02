@@ -1,7 +1,4 @@
 import { HtmlFiles } from "effect/ui/html";
-import { stepTarget } from "#block-document";
-import { SLASH_COMMANDS } from "#block-types";
-import { defaultContentForType } from "#editor-schema";
 import {
 	BlockEditorMessage,
 	CreateBlock,
@@ -19,6 +16,9 @@ import {
 	parentForInsertAfter,
 	subtreeOf,
 } from "./blockList.ts";
+import { SLASH_COMMANDS } from "./components/blockTypes.ts";
+import { defaultContentForType } from "./components/editorSchema.ts";
+import { stepTarget } from "./lib/blockDocument.ts";
 
 /** `fromId` disappears into `intoId`; that block's editor joins them (see FocusRequest). */
 export const mergeInto = (
@@ -55,7 +55,7 @@ export const insertBelow = (
 
 /**
  * Cmd+D and the menu's Duplicate: a copy with the same type, content and
- * parent, after the block's subtree (packages/app's duplicateBlock): right
+ * parent, after the block's subtree (the old front's duplicateBlock): right
  * after the block, its children would be drawn under the copy.
  */
 export const duplicate = (
@@ -130,7 +130,7 @@ export const runMenu = (
 
 /**
  * A picked slash command. One that fills a block replaces this one in place
- * (packages/app replaces the whole block); the others take the `/query` out
+ * (the old front replaces the whole block); the others take the `/query` out
  * and add their block, database or upload after it.
  */
 export const runSlash = ($: Step, command: string, newId: string) => {

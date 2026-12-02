@@ -4,7 +4,7 @@ WORKDIR /app
 COPY package.json tsconfig.base.json ./
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/server/package.json ./packages/server/
-COPY packages/app/package.json ./packages/app/
+COPY packages/app-effectui/package.json ./packages/app-effectui/
 COPY packages/electron/package.json ./packages/electron/
 # The lockfile covers every workspace, so --frozen-lockfile needs all of their
 # manifests present — even the ones this image doesn't build.

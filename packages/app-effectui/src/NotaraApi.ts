@@ -1,5 +1,4 @@
 import { Context, Data, Effect, Layer, Schema, Semaphore } from "effect";
-import { uploadFile } from "#uploader";
 import {
 	AdminData,
 	type BlockSummary,
@@ -10,6 +9,7 @@ import {
 	type Workspace,
 } from "./domain.ts";
 import { restCall, rpc } from "./rpc.ts";
+import { uploadFile } from "./uploader.ts";
 
 // The seam between Effect UI and the existing Notara client. Every failure is
 // flattened to a string: that is all the views show.
@@ -33,7 +33,7 @@ export class AuthRefused extends Error {
 	}
 }
 
-// By tag, not instanceof: uploadFile throws packages/app's own RestError class.
+// By tag, not instanceof: uploadFile throws the old front's own RestError class.
 const isRestError = (
 	e: unknown,
 ): e is Error & { readonly _tag: "RestError"; readonly status: number } =>
@@ -60,7 +60,7 @@ const call = <A>(f: () => Promise<A>) =>
 /**
  * Block writes go to the server one at a time, in the order they were issued:
  * an Enter then a Tab must create the block before nesting it, or the server
- * answers "not found" (packages/app's blockStore waits with afterCreate).
+ * answers "not found" (the old front's blockStore waits with afterCreate).
  */
 const blockWrites = Semaphore.makeUnsafe(1);
 const inOrder = Semaphore.withPermits(blockWrites, 1);

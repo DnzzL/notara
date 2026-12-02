@@ -71,7 +71,7 @@ When editing existing code:
 
 When your changes create orphans, remove imports/variables/functions that **your** changes made unused. Don't remove pre-existing dead code unless asked.
 
-Pre-existing TS errors in `packages/app` (`PageReferenceMenu` extensions, `import.meta.env` in `__root.tsx`, etc.) are **not yours** — don't fix them unless asked.
+Pre-existing TS errors in `packages/app-effectui` are **not yours** — don't fix them unless asked.
 
 The test: every changed line should trace directly to the user's request.
 
@@ -87,7 +87,8 @@ Transform vague tasks into verifiable goals:
 Standard verification on this repo:
 ```
 bun --bun tsc --noEmit -p packages/server   # server type-check
-bun --bun tsc --noEmit -p packages/app      # app type-check (ignore pre-existing errors)
+bun --bun tsc --noEmit -p packages/app-effectui  # front type-check (ignore pre-existing errors)
+bun run --filter @notara/app-effectui test       # front tests (vitest)
 bun test packages/server/test               # 91 tests, ~1.3s
 ```
 
@@ -121,15 +122,14 @@ packages/server/src/
     permissions.ts          Zanzibar ACL checks
     workspaces.ts           seats live here; future tier gate would too
 
-packages/app-effectui/src/  THE shipped front (Effect UI). Still imports sources from packages/app/src
-packages/app/src/           old React front, kept for rollback (FRONT=app)
+packages/app-effectui/src/  THE front (Effect UI), the only one: Docker, CI, Electron. Owns its runtime modules
+                            (rpc-client, lib/, components/ = TipTap schema + page-ref menu) and styles (base.css)
   analytics.ts              posthog-js wrapper
   consent.ts                GDPR opt-in state (localStorage)
-  components/
-    ConsentBanner.tsx       bottom banner, Reject == Accept
-    AnalyticsIdentity.tsx   binds session → identify()
-    LandingPage.tsx         open source, free self-host (AGPL-3.0-or-later)
-  routes/{privacy,terms}.tsx  GDPR + ToS
+  ConsentBanner.ts          bottom banner, Reject == Accept
+  AnalyticsIdentity.ts      binds session → identify()
+  LandingPage.ts            open source, free self-host (AGPL-3.0-or-later)
+  Legal.ts                  GDPR + ToS (/privacy, /terms)
 
 packages/shared/src/api.ts  RPC schema + bounded string types
 docs/adr/                   Live decisions only — a superseded ADR is deleted (git keeps it)

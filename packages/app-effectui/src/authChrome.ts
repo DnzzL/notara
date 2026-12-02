@@ -49,7 +49,7 @@ export const authCard = <M, R, const B extends View.Children<M, R>>(
 		.class("auth-page")
 		.children(kit.card(h, { look: "auth" }).children(brand(h), ...body));
 
-/** Label + control, as `Field` in packages/app (`.auth-field`). */
+/** Label + control, as `Field` in the old front (`.auth-field`). */
 export const authField = <M, R>(
 	h: Html.H<M>,
 	id: string,

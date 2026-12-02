@@ -110,7 +110,7 @@ export const BoardViewNoDeps = Html.component({
 	}),
 	model: Schema.Struct({
 		over: Schema.NullOr(Schema.String),
-		/** Below packages/app's 880px breakpoint: one group at a time. */
+		/** Below the old front's 880px breakpoint: one group at a time. */
 		compact: Schema.Boolean,
 		group: Schema.Number,
 	}),
@@ -340,7 +340,7 @@ export const BoardViewNoDeps = Html.component({
 		if (!model.compact)
 			return h.div.class(ui.board).children(columns.map(column));
 
-		// packages/app's MobileBoard: the strip picks the group, its cards get
+		// the old front's MobileBoard: the strip picks the group, its cards get
 		// the full width; a card opens its record.
 		const index = Math.min(model.group, columns.length - 1);
 		const current = columns[index];

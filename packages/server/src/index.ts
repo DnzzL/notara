@@ -62,9 +62,9 @@ const rootDir = path.join(__dirname, "../../..");
 
 // Static file paths
 const possibleDistPaths = [
-	path.join(process.cwd(), "packages/app/dist"),
+	path.join(process.cwd(), "packages/app-effectui/dist"),
 	path.join(process.cwd(), "app/dist"),
-	"/app/packages/app/dist",
+	"/app/packages/app-effectui/dist",
 ];
 
 let appDist: string | null = null;

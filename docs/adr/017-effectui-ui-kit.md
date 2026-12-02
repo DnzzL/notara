@@ -10,7 +10,7 @@ A screen never writes `h.button`, `h.input`, `h.textarea`, `h.select` or `h.dial
 calls the kit (`import * as kit from "./ui/index.ts"`):
 
 - `kit.button(h, { variant, size, icon, full })`: the shared recipe (primary | secondary | ghost | danger,
-  sm | md | lg), moved from packages/app's `buttonStyles.ts`. `kit.buttonLink` / `buttonFace` paint an `<a>` / `<span>` the same.
+  sm | md | lg), moved from the old front's `buttonStyles.ts`. `kit.buttonLink` / `buttonFace` paint an `<a>` / `<span>` the same.
 - `kit.button(h, { look })`, `menuItem`, `tab`, `input` / `textarea` / `select`, `card` / `cardItem`, `menu` (the `role=menu` panel): a screen's own
   recipe is a **named look** in `ui/looks.ts`, the one place those classes live. `on` picks the active form.
 - `kit.modal(h, { look: "default" | "import" | "picker" | "calendar", wide })`, `kit.quietModal` (no Toaster), `kit.sheet` (side sheet), `MENU_KEYS`, `stepMenu`.

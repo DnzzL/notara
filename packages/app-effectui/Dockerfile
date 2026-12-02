@@ -4,7 +4,6 @@ WORKDIR /app
 COPY package.json tsconfig.base.json ./
 COPY packages/shared/package.json ./packages/shared/
 COPY packages/server/package.json ./packages/server/
-COPY packages/app/package.json ./packages/app/
 COPY packages/app-effectui/package.json ./packages/app-effectui/
 COPY packages/electron/package.json ./packages/electron/
 # The lockfile covers every workspace, so --frozen-lockfile needs all of their
@@ -33,16 +32,14 @@ COPY packages/app-effectui/tsconfig.json ./packages/app-effectui/
 COPY packages/app-effectui/vite.config.ts ./packages/app-effectui/
 COPY packages/app-effectui/index.html ./packages/app-effectui/
 COPY packages/app-effectui/src/ ./packages/app-effectui/src/
-# app-effectui imports sources and public/ from packages/app (package.json "imports").
-COPY packages/app/src/ ./packages/app/src/
 # Vite copies public/ into dist/ verbatim. Without it the build silently
 # succeeds and nginx serves a root with no favicons, no PWA icons and no hero
 # video — every miss swallowed by the SPA fallback as a 200.
-COPY packages/app/public/ ./packages/app/public/
+COPY packages/app-effectui/public/ ./packages/app-effectui/public/
 RUN cd packages/app-effectui && bun run build
 
 FROM nginx:alpine
 COPY --from=builder /app/packages/app-effectui/dist /usr/share/nginx/html
-COPY packages/app/nginx.conf /etc/nginx/conf.d/default.conf
+COPY packages/app-effectui/nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

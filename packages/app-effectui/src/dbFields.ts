@@ -1,4 +1,4 @@
-// The table header's property controls: packages/app's ColumnHeader menu
+// The table header's property controls: the old front's ColumnHeader menu
 // (FieldComponents.tsx) and its "+" AddFieldPopover. Each property is a
 // field row on the server; every write refreshes the database's contents.
 // Split by family; this file keeps the names the views and tests import.

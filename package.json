@@ -5,8 +5,6 @@
     "build:shared": "bun run --filter @notara/shared build",
     "predev:server": "bun run build:shared",
     "dev:server": "bun run --filter @notara/server dev",
-    "predev:app": "bun run build:shared",
-    "dev:app": "bun run --filter @notara/app dev",
     "predev:app-effectui": "bun run build:shared",
     "dev:app-effectui": "bun run --filter @notara/app-effectui dev",
     "predev:electron": "bun run build:shared",
@@ -24,8 +22,8 @@
     "typecheck:tests": "bun run build:shared && bunx tsc --noEmit -p tsconfig.tests.json",
     "quickcheck": "bun run typecheck && bun run typecheck:tests && bun run test",
     "lint:effect": "for pkg in packages/*/; do if [ -f \"$pkg/tsconfig.json\" ]; then bunx effect-tsgo diagnostics --project \"$pkg/tsconfig.json\" --severity error,warning --strict --format text || exit 1; fi; done",
-    "pre-merge": "bun run quickcheck && bun run lint && bun run lint:effect && bash scripts/check-effect-errors.sh && bash scripts/check-bundle-size.sh",
-		"coverage": "bash scripts/check-coverage.sh '@notara/server' packages/server 'bun test' && bash scripts/check-coverage.sh '@notara/app' packages/app 'bun test' && bash scripts/check-coverage.sh '@notara/electron' packages/electron 'bun test' && bash scripts/check-coverage.sh '@notara/shared' packages/shared 'bunx vitest run'"
+    "pre-merge": "bun run quickcheck && bun run lint && bun run lint:effect && bash scripts/check-bundle-size.sh",
+		"coverage": "bash scripts/check-coverage.sh '@notara/server' packages/server 'bun test' && bash scripts/check-coverage.sh '@notara/electron' packages/electron 'bun test' && bash scripts/check-coverage.sh '@notara/shared' packages/shared 'bunx vitest run'"
   },
   "workspaces": [
     "packages/*"
@@ -61,7 +59,7 @@
   },
   "simple-git-hooks": {
     "pre-commit": "bash scripts/pre-commit-lint-staged.sh",
-    "pre-push": "bun run lint && bash scripts/check-effect-errors.sh && bun run quickcheck"
+    "pre-push": "bun run lint && bun run quickcheck"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.6",
@@ -75,10 +73,5 @@
     "pngjs": "^7.0.0",
     "simple-git-hooks": "^2.13.1",
     "typescript": "^7.0.2"
-  },
-  "dependencies": {
-    "@dnd-kit/core": "^6.3.1",
-    "@dnd-kit/sortable": "^10.0.0",
-    "@dnd-kit/utilities": "^3.2.2"
   }
 }

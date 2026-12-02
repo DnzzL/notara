@@ -7,6 +7,7 @@
 		"sourceMap": false,
 		"lib": ["ES2023", "DOM", "DOM.Iterable"],
 		"types": ["vite/client"],
+		"jsx": "react-jsx",
 		"allowImportingTsExtensions": true,
 		"exactOptionalPropertyTypes": true,
 		"noUnusedLocals": true,

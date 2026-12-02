@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 import { twMerge } from "tailwind-merge";
 
-/** The button recipe. Moved here from packages/app's ui/buttonStyles.ts. */
+/** The button recipe. Moved here from the old front's ui/buttonStyles.ts. */
 const BASE =
 	"inline-flex items-center gap-1.5 font-semibold border rounded-sm cursor-pointer leading-none whitespace-nowrap tracking-[0.005em] transition-[background,color,border-color,box-shadow] duration-[var(--t)] ease-[var(--ease)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none pointer-coarse:min-h-11";
 

@@ -56,7 +56,7 @@ const IconButton = Html.ref("PageHeader.icon", "button");
 const silent = () => Component.noop;
 
 /**
- * The page's header row, as in packages/app: icon, title (click to rename),
+ * The page's header row, as in the old front: icon, title (click to rename),
  * favorite star, who else is here, and the ⋯ menu.
  */
 export const PageHeaderNoDeps = Html.component({

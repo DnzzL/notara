@@ -2,13 +2,13 @@ import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { parseViewConfig } from "#view-config";
 import { parseBlockJson } from "./BlockRenderers.ts";
 import { type Row, visibleRows } from "./dbDomain.ts";
 import { AllDatabases, DatabaseRows } from "./dbQueries.ts";
+import { parseViewConfig } from "./lib/viewConfig.ts";
 import * as kit from "./ui/index.ts";
 
-// packages/app's blocks/view-reference-block.tsx: a saved view of a database
+// the old front's blocks/view-reference-block.tsx: a saved view of a database
 // from another page, read-only, or the picker that chooses it.
 
 type Target = { databaseId: string; viewId: string };

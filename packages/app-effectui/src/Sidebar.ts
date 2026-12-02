@@ -40,7 +40,7 @@ const isUnder = (
 };
 
 /**
- * The move a drop asks for, as packages/app computes it: inside the target
+ * The move a drop asks for, as the old front computes it: inside the target
  * (last of its children), or beside it. Null for a drop that changes nothing
  * or would put a page inside itself.
  */
@@ -272,7 +272,7 @@ export const visiblePages = (
 /**
  * The workspace sidebar: switcher, search, filter, favorites, the page tree
  * (open, create, favorite, icon, delete, drag to reorder or nest) and the
- * footer. Rename is on the page title, as in packages/app.
+ * footer. Rename is on the page title, as in the old front.
  */
 export const SidebarNoDeps = Html.component({
 	name: "Sidebar",

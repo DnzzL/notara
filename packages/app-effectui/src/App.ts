@@ -138,7 +138,7 @@ export const AppNoDeps = Html.component({
 			}).run(
 				IdentifyUser.make({ userId: user.id, emailDomain: user.emailDomain }),
 			);
-			// Like packages/app: a sign-in lands on the workspace list.
+			// Like the old front: a sign-in lands on the workspace list.
 			return $.model.route._tag === "Login"
 				? identified.run(redirectTo(AppRoute.Workspaces()))
 				: identified;

@@ -3,7 +3,7 @@ import type { Html } from "effect/ui/html";
 import * as kit from "./ui/index.ts";
 
 /**
- * packages/app's compact breakpoint (useIsCompact): below it the table is a
+ * the old front's compact breakpoint (useIsCompact): below it the table is a
  * field ruler and the board one group at a time. Markup differs, so CSS alone
  * cannot do it.
  */
@@ -26,7 +26,7 @@ export const stripTarget = (
 					: null;
 
 /**
- * packages/app's db/Strip: a real tablist (roving tabindex, arrows, Home/End)
+ * the old front's db/Strip: a real tablist (roving tabindex, arrows, Home/End)
  * driving the list below it (`panelId`).
  */
 export const strip = <M>(

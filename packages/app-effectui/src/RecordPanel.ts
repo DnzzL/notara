@@ -33,7 +33,7 @@ import { WorkspaceMembers } from "./shellQueries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import * as kit from "./ui/index.ts";
 
-// packages/app's RecordPanel: the side sheet a record opens in, its title and
+// the old front's RecordPanel: the side sheet a record opens in, its title and
 // every property editable, and the record's page.
 
 /**

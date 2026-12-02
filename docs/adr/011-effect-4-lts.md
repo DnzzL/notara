@@ -58,7 +58,7 @@ that receive no v4 release.
   Left in place — retiring them with the `apply-patches` step and the CI/Docker
   lines that call it is a separate change.
 - Verified: `bun run typecheck`, `typecheck:tests`, `test` (all four packages),
-  `lint:effect`, `check-effect-errors.sh`, `check-bundle-size.sh`, `biome ci`.
+  `lint:effect`, `check-bundle-size.sh`, `biome ci`.
   App bundle 2.416 MB raw / 604.9 kB gzip against a stored baseline of
   2.406 MB / 601.0 kB (+0.4% / +0.7%, well inside the 10% threshold). Browser-level
   verification ran through `agent-browser` (Chrome via CDP) against the built app

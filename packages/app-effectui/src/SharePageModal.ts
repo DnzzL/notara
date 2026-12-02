@@ -2,8 +2,8 @@ import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Command, Component, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { capture } from "#analytics";
 import { CurrentUser } from "./adminQueries.ts";
+import { capture } from "./analytics.ts";
 import {
 	type AclEntry,
 	AclRelation,
@@ -69,7 +69,7 @@ export class WritePermissions extends Command.Service<WritePermissions>()(
 	);
 }
 
-/** The `page_shared` funnel event, as packages/app sends it. */
+/** The `page_shared` funnel event, as the old front sends it. */
 export class CapturePageShared extends Command.Service<CapturePageShared>()(
 	"notara/CapturePageShared",
 	{ args: { relation: AclRelation } },

@@ -88,7 +88,7 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 				},
 			]),
 	],
-	// packages/app's WorkspaceSwitcher markup and classes; links stay links.
+	// the old front's WorkspaceSwitcher markup and classes; links stay links.
 	view: (h, model) => {
 		const workspaces = AsyncResult.isSuccess(h.queries.workspaces)
 			? h.queries.workspaces.value

@@ -2,7 +2,7 @@ import { Effect, Layer, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { Command, Component, UiSchema, type View } from "effect/ui";
 import { Html } from "effect/ui/html";
-import { capture } from "#analytics";
+import { capture } from "./analytics.ts";
 import { NotaraApi } from "./NotaraApi.ts";
 import { Instance } from "./queries.ts";
 import * as kit from "./ui/index.ts";

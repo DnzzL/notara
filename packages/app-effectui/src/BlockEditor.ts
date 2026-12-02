@@ -2,13 +2,6 @@ import { Command, Component, Mount, Router, type View } from "effect/ui";
 import { Html, HtmlSubscription } from "effect/ui/html";
 import { ulid } from "ulidx";
 import {
-	blockDepths,
-	computeNumberedRunIndices,
-	reparentChanges,
-	splitBlock,
-} from "#block-document";
-import { defaultContentForType } from "#editor-schema";
-import {
 	addBlockControls,
 	BLOCK_DRAG,
 	ContextMenu,
@@ -62,7 +55,14 @@ import {
 	parentForInsertAfter,
 	RENDERED,
 } from "./blockList.ts";
+import { defaultContentForType } from "./components/editorSchema.ts";
 import { DatabaseView } from "./DatabaseView.ts";
+import {
+	blockDepths,
+	computeNumberedRunIndices,
+	reparentChanges,
+	splitBlock,
+} from "./lib/blockDocument.ts";
 import { AppRoute } from "./routes.ts";
 import * as kit from "./ui/index.ts";
 import { ViewReferenceBlock } from "./ViewReferenceBlock.ts";
@@ -391,7 +391,7 @@ export const BlockEditorNoDeps = Html.component({
 			),
 	],
 	view: (h, model) => {
-		// packages/app's list counter: each numbered item shows its run index.
+		// the old front's list counter: each numbered item shows its run index.
 		const runs = computeNumberedRunIndices(model.blocks);
 		const depths = blockDepths(model.blocks);
 		const matches = model.slash === null ? [] : slashMatches(model.slash.query);
@@ -409,7 +409,7 @@ export const BlockEditorNoDeps = Html.component({
 				index: model.blocks.length + n,
 			}));
 		const rowFor = (block: Block, i: number) => {
-			// packages/app's SortableBlock: hover gutter (+ and handle), then the block.
+			// the old front's SortableBlock: hover gutter (+ and handle), then the block.
 			const row = (content: View.Content<Message, any>, framed = true) =>
 				h.div
 					.key(block.id)
@@ -574,7 +574,7 @@ export const BlockEditorNoDeps = Html.component({
 				{ blocks: model.blocks.length, loose: loose.length },
 				newBlock,
 			),
-			// Databases no block points at follow the add-block bar, as in packages/app.
+			// Databases no block points at follow the add-block bar, as in the old front.
 			loose.map(rowFor),
 			model.slash !== null &&
 				matches.length > 0 &&

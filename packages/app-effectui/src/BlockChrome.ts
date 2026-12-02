@@ -1,13 +1,13 @@
 import type { Html } from "effect/ui/html";
 import { ulid } from "ulidx";
-import { stepTarget } from "#block-document";
-import { SLASH_COMMANDS } from "#block-types";
 import { BlockEditorMessage } from "./BlockEditorCommands.ts";
 import type { Message, Model, Slash } from "./BlockEditorModel.ts";
 import type { Block } from "./blockList.ts";
+import { SLASH_COMMANDS } from "./components/blockTypes.ts";
+import { stepTarget } from "./lib/blockDocument.ts";
 import * as kit from "./ui/index.ts";
 
-/** The slash commands matching `query`, by name or id (packages/app's SlashMenu filter). */
+/** The slash commands matching `query`, by name or id (the old front's SlashMenu filter). */
 export const slashMatches = (query: string) => {
 	const q = query.toLowerCase();
 	return SLASH_COMMANDS.filter(
@@ -24,7 +24,7 @@ export const MENU_ITEMS = [
 	{ id: "delete", label: "Delete", icon: "🗑" },
 ] as const;
 
-/** A database's menu has one entry (packages/app's buildDatabaseMenuItems). */
+/** A database's menu has one entry (the old front's buildDatabaseMenuItems). */
 const DATABASE_MENU_ITEMS = [
 	{ id: "delete-database", label: "Delete database", icon: "🗑" },
 ] as const;
@@ -42,7 +42,7 @@ export const menuItemsFor = (
 		: MENU_ITEMS;
 
 /**
- * packages/app's shouldOpenBlockMenu: a database's wrapper spans its whole table, so
+ * the old front's shouldOpenBlockMenu: a database's wrapper spans its whole table, so
  * only a right-click on its name opens the menu. The event payload has no target,
  * hence the hit test.
  */
@@ -52,7 +52,7 @@ export const onDatabaseName = (x: number, y: number) =>
 
 // ── View pieces ──────────────────────────────────────────────────────────────
 
-/** packages/app's hover gutter: "+" adds a block below, the handle drags or opens the menu. */
+/** the old front's hover gutter: "+" adds a block below, the handle drags or opens the menu. */
 export const Gutter = (h: Html.H<Message>, block: Block) =>
 	h.div
 		.class(
@@ -81,7 +81,7 @@ export const Gutter = (h: Html.H<Message>, block: Block) =>
 				.on("dragend", BlockEditorMessage.EndedBlockDrag())
 				.on("click", BlockEditorMessage.ClickedBlockHandle({ id: block.id }))
 				.children(
-					// packages/app's DragHandle icon.
+					// the old front's DragHandle icon.
 					h.svg
 						.attrs({
 							width: "16",
@@ -105,7 +105,7 @@ export const Gutter = (h: Html.H<Message>, block: Block) =>
 				),
 		);
 
-/** packages/app's SlashMenu, at the caret. */
+/** the old front's SlashMenu, at the caret. */
 export const SlashMenu = (
 	h: Html.H<Message>,
 	slash: typeof Slash.Type,
@@ -170,7 +170,7 @@ export const SlashMenu = (
 			),
 		);
 
-/** packages/app's BlockContextMenu, opened by the handle: 4px right of it, level with it. */
+/** the old front's BlockContextMenu, opened by the handle: 4px right of it, level with it. */
 export const ContextMenu = (h: Html.H<Message>, model: Model) => {
 	const menu = model.menu;
 	if (menu === null) return null;
@@ -243,7 +243,7 @@ export const ContextMenu = (h: Html.H<Message>, model: Model) => {
 };
 
 /**
- * packages/app's empty-page box and add-block bar (with the mobile button), as
+ * the old front's empty-page box and add-block bar (with the mobile button), as
  * the two children they are in the editor.
  */
 export const addBlockControls = (
@@ -252,7 +252,7 @@ export const addBlockControls = (
 	onNew: () => Message,
 ) =>
 	[
-		// packages/app's empty-page box: the only way into a blank page.
+		// the old front's empty-page box: the only way into a blank page.
 		blocks === 0 &&
 			loose === 0 &&
 			kit
@@ -267,7 +267,7 @@ export const addBlockControls = (
 						.buttonFace(h, { variant: "secondary", size: "sm" })
 						.children("+ New block"),
 				),
-		// packages/app's add-block bar and mobile floating button: both append.
+		// the old front's add-block bar and mobile floating button: both append.
 		blocks > 0 && [
 			kit
 				.button(h, { look: "newBlockBar" })

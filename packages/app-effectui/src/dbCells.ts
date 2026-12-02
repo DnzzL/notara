@@ -1,11 +1,11 @@
 import type { Html } from "effect/ui/html";
-import { tryEvaluate } from "#formula";
-import { splitMultiSelect } from "#multi-select";
 import { type Field, listValue } from "./dbDomain.ts";
 import { ui } from "./dbUi.ts";
+import { tryEvaluate } from "./lib/formula.ts";
+import { splitMultiSelect } from "./lib/multiSelect.ts";
 
 // Read-only cell rendering, shared by the table and the board. A port of
-// packages/app's CellDisplay, one branch per field type.
+// the old front's CellDisplay, one branch per field type.
 
 const SELECT_DOTS = [
 	"var(--text-3)",
@@ -137,7 +137,7 @@ export const CellDisplay = <M>(
 						: v,
 			);
 	}
-	// Empty comes first, as in packages/app: a checkbox never set shows nothing.
+	// Empty comes first, as in the old front: a checkbox never set shows nothing.
 	if (value === null || value === undefined || value === "") return Empty(h);
 	if (field.type === "checkbox")
 		return Checkbox(h, value === true || value === "true");
@@ -173,7 +173,7 @@ export const CellDisplay = <M>(
 		case "page": {
 			const ids = listValue(value);
 			if (ids.length === 0) return Empty(h);
-			// packages/app's PageChip.
+			// the old front's PageChip.
 			const hint = navigator.platform.includes("Mac") ? "⌘" : "Ctrl";
 			return h.div.style(CHIPS).children(
 				ids.map((id) => {
@@ -198,7 +198,7 @@ export const CellDisplay = <M>(
 		case "people": {
 			const ids = listValue(value);
 			if (ids.length === 0) return Empty(h);
-			// packages/app's PeopleChip.
+			// the old front's PeopleChip.
 			return h.div
 				.style({ ...CHIPS, gap: "6px", alignItems: "center" })
 				.children(

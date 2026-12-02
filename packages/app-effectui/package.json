@@ -3,72 +3,6 @@
 	"private": true,
 	"type": "module",
 	"description": "Notara front on Effect UI. The front shipped by the Docker image, CI and Electron.",
-	"imports": {
-		"#rpc-client": {
-			"types": "./src/rpc-client.d.ts",
-			"default": "../app/src/rpc-client.ts"
-		},
-		"#uploader": {
-			"types": "./src/uploader.d.ts",
-			"default": "../app/src/uploader.ts"
-		},
-		"#editor-schema": {
-			"types": "./src/app-editor.d.ts",
-			"default": "../app/src/components/editorSchema.ts"
-		},
-		"#block-editing": {
-			"types": "./src/app-editor.d.ts",
-			"default": "../app/src/components/blockEditing.ts"
-		},
-		"#block-types": {
-			"types": "./src/app-editor.d.ts",
-			"default": "../app/src/components/blockTypes.ts"
-		},
-		"#block-document": {
-			"types": "./src/app-editor.d.ts",
-			"default": "../app/src/lib/blockDocument.ts"
-		},
-		"#block-navigation": {
-			"types": "./src/app-editor.d.ts",
-			"default": "../app/src/components/BlockNavigationExtension.ts"
-		},
-		"#page-reference": {
-			"types": "./src/app-editor.d.ts",
-			"default": "../app/src/components/PageReferenceExtension.ts"
-		},
-		"#page-reference-menu": {
-			"types": "./src/app-editor.d.ts",
-			"default": "../app/src/components/PageReferenceMenu.tsx"
-		},
-		"#consent": {
-			"types": "./src/consent.d.ts",
-			"default": "../app/src/consent.ts"
-		},
-		"#analytics": {
-			"types": "./src/analytics.d.ts",
-			"default": "../app/src/analytics.ts"
-		},
-		"#filter-engine": {
-			"types": "./src/app-db.d.ts",
-			"default": "../app/src/lib/filterEngine.ts"
-		},
-		"#view-config": {
-			"types": "./src/app-db.d.ts",
-			"default": "../app/src/lib/viewConfig.ts"
-		},
-		"#aggregate": {
-			"types": "./src/app-db.d.ts",
-			"default": "../app/src/lib/aggregate.ts"
-		},
-		"#formula": {
-			"types": "./src/app-db.d.ts",
-			"default": "../app/src/lib/formula.ts"
-		},
-		"#multi-select": {
-			"types": "./src/app-db.d.ts",
-			"default": "../app/src/lib/multiSelect.ts"
-		}
-	},
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build",
@@ -76,16 +10,30 @@
 	},
 	"dependencies": {
 		"@notara/shared": "workspace:*",
+		"@tiptap/core": "2.11.0",
+		"@tiptap/extension-horizontal-rule": "2.11.0",
+		"@tiptap/extension-image": "2.11.0",
+		"@tiptap/extension-link": "2.11.0",
+		"@tiptap/extension-placeholder": "2.11.0",
+		"@tiptap/extension-task-item": "2.11.0",
+		"@tiptap/extension-task-list": "2.11.0",
+		"@tiptap/react": "2.11.0",
+		"@tiptap/starter-kit": "2.11.0",
+		"@tiptap/suggestion": "^3.23.4",
 		"class-variance-authority": "^0.7.1",
 		"effect": "^4.2.0",
 		"emojibase-data": "^17.0.0",
-		"@tiptap/core": "2.11.0",
+		"posthog-js": "^1.190.0",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0",
 		"tailwind-merge": "^3.6.0",
 		"ulidx": "^2.3.0"
 	},
 	"devDependencies": {
 		"@effect/vitest": "^4.2.0",
 		"@tailwindcss/vite": "^4.3.0",
+		"@types/react": "^19.0.0",
+		"@types/react-dom": "^19.0.0",
 		"tailwindcss": "^4.3.0",
 		"typescript": "^7.0.2",
 		"vite": "^8.3.6",

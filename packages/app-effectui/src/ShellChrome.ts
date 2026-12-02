@@ -23,7 +23,7 @@ export const ChromeEvents = UiSchema.TaggedEnum({
 	ClosedSearch: {},
 });
 
-// Same utility classes as packages/app's Sidebar.tsx (same tokens, same Tailwind theme).
+// Same utility classes as the old front's Sidebar.tsx (same tokens, same Tailwind theme).
 const SEARCH_TOP =
 	"order-1 sticky top-0 z-[2] bg-sb px-2.5 pt-2.5 pb-[7px] flex flex-col gap-1.5 border-b border-transparent";
 const FOOTER =
@@ -33,7 +33,7 @@ const FOOTER =
  * The shell's global affordances: the search trigger, the page filter, the
  * footer the sidebar fills, their
  * keyboard shortcuts (⌘/Ctrl+K toggles search, `/` opens it, ⌘/Ctrl+[ and ]
- * walk the history, like packages/app). `searching` says whether the
+ * walk the history, like the old front). `searching` says whether the
  * sidebar shows the palette, so Escape closes it.
  */
 export const ShellChrome = Html.component({
