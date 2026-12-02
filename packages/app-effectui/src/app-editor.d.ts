@@ -1,8 +1,7 @@
 // Types for the TipTap pieces of packages/app reused as-is (imported at
 // runtime through the "#…" aliases in package.json). Declarations, not
 // imports: type-checking those files here would drag in React node views and
-// apply this package's tsconfig to packages/app code. Same trick as
-// rpc-client.d.ts.
+// apply this package's tsconfig to packages/app code.
 declare module "#editor-schema" {
 	export function sharedExtensions(blockType: string): Array<any>;
 	export function defaultContentForType(type: string): string;

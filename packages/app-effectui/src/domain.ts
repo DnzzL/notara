@@ -1,39 +1,37 @@
-import { Schema } from "effect";
-import { Role } from "./adminDomain.ts";
+import { Block, Page, Workspace as WorkspaceRpc } from "@notara/shared";
+import { Schema, Struct } from "effect";
 
-// Only the fields the slice reads. Own schemas (Effect 4.1.6) instead of
-// @notara/shared's (Effect 4.0.0): the two Schema runtimes must not meet.
+// The UI's models, derived from the schemas of @notara/shared (one effect
+// install): a field renamed or retyped there changes these types.
+// isDemo is optional here: a UI-built workspace (a fixture, the context) need
+// not say; a server answer always does.
 export const Workspace = Schema.Struct({
-	id: Schema.String,
-	name: Schema.String,
-	slug: Schema.String,
-	role: Role,
-	// The invite link's token; only an owner is sent one.
-	inviteToken: Schema.NullOr(Schema.String),
-	isDemo: Schema.optional(Schema.Boolean),
+	...WorkspaceRpc.fields,
+	isDemo: Schema.optional(WorkspaceRpc.fields.isDemo),
 });
 export type Workspace = typeof Workspace.Type;
 
+// The last editor is optional here: only the header reads it.
 export const PageSummary = Schema.Struct({
-	id: Schema.String,
-	title: Schema.String,
-	icon: Schema.NullOr(Schema.String),
-	parentId: Schema.NullOr(Schema.String),
-	sortOrder: Schema.Number,
-	isDeleted: Schema.Boolean,
-	isFavorite: Schema.Boolean,
-	// Last editor: a member's user id, or the API key's name when a key wrote.
-	updatedBy: Schema.optional(Schema.NullOr(Schema.String)),
-	updatedByKeyName: Schema.optional(Schema.NullOr(Schema.String)),
+	...Struct.pick(Page.fields, [
+		"id",
+		"title",
+		"icon",
+		"parentId",
+		"sortOrder",
+		"isDeleted",
+		"isFavorite",
+	]),
+	updatedBy: Schema.optional(Page.fields.updatedBy),
+	updatedByKeyName: Schema.optional(Page.fields.updatedByKeyName),
 });
 export type PageSummary = typeof PageSummary.Type;
 
+// `type` stays a string: the editor builds block types from menu entries, and
+// createBlock/updateBlock take any string (the server validates).
 export const BlockSummary = Schema.Struct({
-	id: Schema.String,
+	...Struct.pick(Block.fields, ["id", "content", "parentId", "index"]),
 	type: Schema.String,
-	content: Schema.String,
-	parentId: Schema.NullOr(Schema.String),
-	index: Schema.Number,
 });
 export type BlockSummary = typeof BlockSummary.Type;
 

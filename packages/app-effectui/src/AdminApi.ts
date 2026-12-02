@@ -187,15 +187,19 @@ export class AdminApi extends Context.Service<
 				),
 			),
 			importNotion: (workspaceId, file) =>
-				scoped(workspaceId, (api) =>
-					restCall<unknown>("/import-notion", {
-						method: "POST",
-						headers: {
-							"Content-Type": "application/zip",
-							"Content-Disposition": `attachment; filename="${file.name}"`,
+				call(() =>
+					restCall<unknown>(
+						"/import-notion",
+						{
+							method: "POST",
+							headers: {
+								"Content-Type": "application/zip",
+								"Content-Disposition": `attachment; filename="${file.name}"`,
+							},
+							body: file,
 						},
-						body: file,
-					}),
+						workspaceId,
+					),
 				).pipe(Effect.flatMap(decodeImport)),
 		}),
 	);

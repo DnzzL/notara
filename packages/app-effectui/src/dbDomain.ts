@@ -1,32 +1,41 @@
 import { Query } from "@effect/ui";
-import { fieldTypeSpec } from "@notara/shared";
-import { Schema } from "effect";
+import {
+	Database,
+	DatabaseField,
+	DatabaseView,
+	fieldTypeSpec,
+} from "@notara/shared";
+import { Schema, Struct } from "effect";
 import { applyFiltersAndSorts, type Filter, type Sort } from "#filter-engine";
 
-// Only the fields the database views read. Own schemas, as in domain.ts: the
-// Effect 4.0.0 classes of @notara/shared must not meet Effect UI's runtime.
+// The database views' models, derived from @notara/shared (see domain.ts).
 export const DatabasesTag = Query.Tag("databases");
 export const RecordsTag = Query.Tag("records");
 
-export const DatabaseSummary = Schema.Struct({
-	id: Schema.String,
-	pageId: Schema.String,
-	name: Schema.String,
-	titleLabel: Schema.String,
-	titleHidden: Schema.Boolean,
-	sortOrder: Schema.Number,
-	isDeleted: Schema.Boolean,
-});
+export const DatabaseSummary = Schema.Struct(
+	Struct.pick(Database.fields, [
+		"id",
+		"pageId",
+		"name",
+		"titleLabel",
+		"titleHidden",
+		"sortOrder",
+		"isDeleted",
+	]),
+);
 export type DatabaseSummary = typeof DatabaseSummary.Type;
 
+// `type` stays a string: createField/updateField take one, the editor casts.
 export const Field = Schema.Struct({
-	id: Schema.String,
-	name: Schema.String,
+	...Struct.pick(DatabaseField.fields, [
+		"id",
+		"name",
+		"options",
+		"relationTargetDbId",
+		"formula",
+		"sortOrder",
+	]),
 	type: Schema.String,
-	options: Schema.NullOr(Schema.Array(Schema.String)),
-	relationTargetDbId: Schema.NullOr(Schema.String),
-	formula: Schema.NullOr(Schema.String),
-	sortOrder: Schema.Number,
 });
 export type Field = typeof Field.Type;
 
@@ -41,17 +50,19 @@ export const Row = Schema.Struct({
 });
 export type Row = typeof Row.Type;
 
-export const ViewType = Schema.Literals(["table", "board", "calendar"]);
+export const ViewType = DatabaseView.fields.type;
 export type ViewType = typeof ViewType.Type;
 
-export const SavedView = Schema.Struct({
-	id: Schema.String,
-	name: Schema.String,
-	type: ViewType,
-	groupByFieldId: Schema.NullOr(Schema.String),
-	config: Schema.String,
-	isDefault: Schema.Boolean,
-});
+export const SavedView = Schema.Struct(
+	Struct.pick(DatabaseView.fields, [
+		"id",
+		"name",
+		"type",
+		"groupByFieldId",
+		"config",
+		"isDefault",
+	]),
+);
 export type SavedView = typeof SavedView.Type;
 
 /** A view to save: the working state under a name. */

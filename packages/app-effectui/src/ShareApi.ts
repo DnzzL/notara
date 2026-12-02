@@ -1,5 +1,12 @@
-import type { TypedApiClient } from "@notara/shared";
-import { Context, Data, Effect, Layer, Schema } from "effect";
+import {
+	AclEntry as AclEntryRpc,
+	PagePermissions as PagePermissionsRpc,
+	AclRelation as SharedAclRelation,
+	Subject as SharedSubject,
+	type TypedApiClient,
+	WorkspaceMember,
+} from "@notara/shared";
+import { Context, Data, Effect, Layer, Schema, Struct } from "effect";
 import { rpc } from "./rpc.ts";
 
 // Who can see a page: its ACL (direct and inherited grants, revisioned), the
@@ -11,39 +18,21 @@ export class ShareApiError extends Data.TaggedError("ShareApiError")<{
 	readonly stale: boolean;
 }> {}
 
-export const AclRelation = Schema.Literals(["owner", "editor", "viewer"]);
+// Derived from @notara/shared (see domain.ts).
+export const AclRelation = SharedAclRelation;
 export type AclRelation = typeof AclRelation.Type;
-
-export const Subject = Schema.Union([
-	Schema.Struct({ type: Schema.Literal("user"), id: Schema.String }),
-	Schema.Struct({
-		type: Schema.Literal("workspace"),
-		id: Schema.String,
-		relation: Schema.Literal("member"),
-	}),
-	Schema.Struct({ type: Schema.Literal("public") }),
-]);
+export const Subject = SharedSubject;
 export type Subject = typeof Subject.Type;
 
-export const AclEntry = Schema.Struct({
-	relation: AclRelation,
-	subject: Subject,
-});
+export const AclEntry = Schema.Struct(AclEntryRpc.fields);
 export type AclEntry = typeof AclEntry.Type;
 
-export const PagePermissions = Schema.Struct({
-	direct: Schema.Array(AclEntry),
-	inheritedFromPageId: Schema.NullOr(Schema.String),
-	inherited: Schema.Array(AclEntry),
-	revision: Schema.String,
-});
+export const PagePermissions = Schema.Struct(PagePermissionsRpc.fields);
 export type PagePermissions = typeof PagePermissions.Type;
 
-export const Member = Schema.Struct({
-	userId: Schema.String,
-	name: Schema.String,
-	email: Schema.String,
-});
+export const Member = Schema.Struct(
+	Struct.pick(WorkspaceMember.fields, ["userId", "name", "email"]),
+);
 export type Member = typeof Member.Type;
 
 /** One atomic ACL write: grants to set, subjects to drop. */

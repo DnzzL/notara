@@ -1,5 +1,13 @@
 import { Query } from "@effect/ui";
-import { Schema } from "effect";
+import {
+	ApiKeyCreated as ApiKeyCreatedRpc,
+	ApiKey as ApiKeyRpc,
+	ApiKeyScope,
+	AuditEntry as AuditEntryRpc,
+	WorkspaceMember,
+	Workspace as WorkspaceRpc,
+} from "@notara/shared";
+import { Schema, Struct } from "effect";
 
 // Cache tags: a write that changes a list invalidates the queries tagged with it.
 export const WorkspacesTag = Query.Tag("notara/workspaces");
@@ -8,60 +16,33 @@ export const ApiKeysTag = Query.Tag("notara/api-keys");
 export const BackupsTag = Query.Tag("notara/backups");
 export const BackupSettingsTag = Query.Tag("notara/backup-settings");
 
-// Own schemas for the auth/workspace/settings slice (see domain.ts for why the
-// shared ones are not reused).
-export const Role = Schema.Literals(["owner", "member"]);
+// Derived from @notara/shared (see domain.ts); the settings/backup shapes below
+// are REST bodies shared defines no schema for.
+export const Role = WorkspaceRpc.fields.role;
 
-export const WorkspaceDetails = Schema.Struct({
-	id: Schema.String,
-	name: Schema.String,
-	slug: Schema.String,
-	role: Role,
-	inviteToken: Schema.NullOr(Schema.String),
-});
+export const WorkspaceDetails = Schema.Struct(
+	Struct.pick(WorkspaceRpc.fields, [
+		"id",
+		"name",
+		"slug",
+		"role",
+		"inviteToken",
+	]),
+);
 export type WorkspaceDetails = typeof WorkspaceDetails.Type;
 
-export const Member = Schema.Struct({
-	userId: Schema.String,
-	name: Schema.String,
-	email: Schema.String,
-	role: Role,
-});
+export const Member = Schema.Struct(WorkspaceMember.fields);
 export type Member = typeof Member.Type;
 
-export const ApiKeyScope = Schema.Literals(["read", "write"]);
-export type ApiKeyScope = typeof ApiKeyScope.Type;
+export { ApiKeyScope };
 
-export const ApiKey = Schema.Struct({
-	id: Schema.String,
-	name: Schema.String,
-	keyPrefix: Schema.String,
-	scope: ApiKeyScope,
-	rootPageId: Schema.NullOr(Schema.String),
-	createdAt: Schema.String,
-	lastUsedAt: Schema.NullOr(Schema.String),
-});
+export const ApiKey = Schema.Struct(ApiKeyRpc.fields);
 export type ApiKey = typeof ApiKey.Type;
 
-export const ApiKeyCreated = Schema.Struct({
-	id: Schema.String,
-	name: Schema.String,
-	keyPrefix: Schema.String,
-	scope: ApiKeyScope,
-	rootPageId: Schema.NullOr(Schema.String),
-	rawKey: Schema.String,
-	createdAt: Schema.String,
-});
+export const ApiKeyCreated = Schema.Struct(ApiKeyCreatedRpc.fields);
 export type ApiKeyCreated = typeof ApiKeyCreated.Type;
 
-export const AuditEntry = Schema.Struct({
-	id: Schema.String,
-	at: Schema.String,
-	keyId: Schema.String,
-	keyName: Schema.String,
-	operation: Schema.String,
-	target: Schema.NullOr(Schema.String),
-});
+export const AuditEntry = Schema.Struct(AuditEntryRpc.fields);
 export type AuditEntry = typeof AuditEntry.Type;
 
 export const BackupSchedule = Schema.Literals([

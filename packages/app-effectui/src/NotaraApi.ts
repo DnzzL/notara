@@ -9,7 +9,7 @@ import {
 	SessionUser,
 	type Workspace,
 } from "./domain.ts";
-import { RestError, restCall, rpc } from "./rpc.ts";
+import { restCall, rpc } from "./rpc.ts";
 
 // The seam between Effect UI and the existing Notara client. Every failure is
 // flattened to a string: that is all the views show.
@@ -33,13 +33,19 @@ export class AuthRefused extends Error {
 	}
 }
 
+// By tag, not instanceof: uploadFile throws packages/app's own RestError class.
+const isRestError = (
+	e: unknown,
+): e is Error & { readonly _tag: "RestError"; readonly status: number } =>
+	e instanceof Error && (e as { _tag?: unknown })._tag === "RestError";
+
 const call = <A>(f: () => Promise<A>) =>
 	Effect.tryPromise({
 		try: f,
 		catch: (e) =>
 			e instanceof AuthRefused && e.code !== undefined
 				? new NotaraApiError({ message: e.message, code: e.code, cause: e })
-				: e instanceof RestError
+				: isRestError(e)
 					? new NotaraApiError({
 							message: e.message,
 							status: e.status,

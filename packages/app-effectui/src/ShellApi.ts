@@ -1,5 +1,9 @@
-import type { TypedApiClient } from "@notara/shared";
-import { Context, Data, Effect, Layer, Schema } from "effect";
+import {
+	Backlink as BacklinkRpc,
+	SearchResult,
+	type TypedApiClient,
+} from "@notara/shared";
+import { Context, Data, Effect, Layer, Schema, Struct } from "effect";
 import { rpc } from "./rpc.ts";
 
 // Shell-slice reads/writes (search, trash, the page tree and its menus).
@@ -10,13 +14,15 @@ export class ShellApiError extends Data.TaggedError("ShellApiError")<{
 	readonly cause?: unknown;
 }> {}
 
-export const SearchHit = Schema.Struct({
-	type: Schema.Literals(["page", "block"]),
-	id: Schema.String,
-	title: Schema.String,
-	content: Schema.String,
-	pageId: Schema.String,
-});
+export const SearchHit = Schema.Struct(
+	Struct.pick(SearchResult.fields, [
+		"type",
+		"id",
+		"title",
+		"content",
+		"pageId",
+	]),
+);
 export type SearchHit = typeof SearchHit.Type;
 
 export const TrashKind = Schema.Literals(["page", "database", "record"]);
@@ -40,6 +46,8 @@ const call = <A>(workspaceId: string, f: (api: TypedApiClient) => Promise<A>) =>
 			}),
 	});
 
+// listTemplates answers an inline struct shared does not export, so this one
+// stays written out (tsc checks it against the response in `templates`).
 export const Template = Schema.Struct({
 	id: Schema.String,
 	title: Schema.String,
@@ -48,13 +56,7 @@ export const Template = Schema.Struct({
 });
 export type Template = typeof Template.Type;
 
-export const Backlink = Schema.Struct({
-	blockId: Schema.String,
-	pageId: Schema.String,
-	pageTitle: Schema.String,
-	blockType: Schema.String,
-	content: Schema.String,
-});
+export const Backlink = Schema.Struct(BacklinkRpc.fields);
 export type Backlink = typeof Backlink.Type;
 
 export const PageMove = Schema.Struct({
