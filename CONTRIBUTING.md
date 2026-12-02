@@ -44,7 +44,8 @@ Setup, run, build, and test instructions live in the [docs/development.md](./doc
 Before opening a PR, please make sure the standard checks pass:
 
 ```bash
-bun test                                 # unit tests
+bun test packages/server/test            # server tests (not bare `bun test`: it picks up the Playwright specs)
+bun run --filter @notara/app-effectui test   # front tests (vitest)
 bun --bun tsc --noEmit -p packages/server
 bun --bun tsc --noEmit -p packages/app-effectui
 ```
