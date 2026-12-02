@@ -1,28 +1,50 @@
-import { Effect, Schema } from "effect";
-import {
-	Command,
-	Component,
-	Mount,
-	Router,
-	UiSchema,
-	type View,
-} from "effect/ui";
-import { Html, HtmlFiles, HtmlSubscription } from "effect/ui/html";
+import { Command, Component, Mount, Router, type View } from "effect/ui";
+import { Html, HtmlSubscription } from "effect/ui/html";
 import { ulid } from "ulidx";
 import {
 	blockDepths,
 	computeNumberedRunIndices,
 	reparentChanges,
 	splitBlock,
-	stepTarget,
 } from "#block-document";
-import { SLASH_COMMANDS } from "#block-types";
 import { defaultContentForType } from "#editor-schema";
 import {
-	AttachBlockEditor,
-	FocusRequest,
-	type HostEvent,
-} from "./BlockHost.ts";
+	addBlockControls,
+	BLOCK_DRAG,
+	ContextMenu,
+	Gutter,
+	menuItemsFor,
+	onDatabaseName,
+	SlashMenu,
+	slashMatches,
+} from "./BlockChrome.ts";
+import {
+	BlockEditorMessage,
+	CreateBlock,
+	CreateDatabase,
+	DeleteBlock,
+	DeleteDatabase,
+	MoveBlock,
+	ReparentBlock,
+	SaveBlock,
+	UploadFiles,
+} from "./BlockEditorCommands.ts";
+import {
+	BlockEditorModel,
+	BlockEditorProps,
+	focusOn,
+	type Message,
+} from "./BlockEditorModel.ts";
+import {
+	duplicate,
+	fromHost,
+	insertBelow,
+	mergeInto,
+	runMenu,
+	runSlash,
+	step,
+} from "./BlockEditorOps.ts";
+import { AttachBlockEditor } from "./BlockHost.ts";
 import {
 	FileBlock,
 	ImageBlock,
@@ -30,479 +52,39 @@ import {
 	PdfBlock,
 	PeopleBlock,
 } from "./BlockRenderers.ts";
+import {
+	adoptOrder,
+	type Block,
+	byIndex,
+	dropPosition,
+	insertAt,
+	orphanRowId,
+	parentForInsertAfter,
+	RENDERED,
+} from "./blockList.ts";
 import { DatabaseView } from "./DatabaseView.ts";
-import { DbApi } from "./DbApi.ts";
-import { DatabasesTag } from "./dbDomain.ts";
-import { BlockSummary } from "./domain.ts";
-import { NotaraApi } from "./NotaraApi.ts";
 import { AppRoute } from "./routes.ts";
 import * as kit from "./ui/index.ts";
 import { ViewReferenceBlock } from "./ViewReferenceBlock.ts";
 import { WorkspaceContext } from "./WorkspaceContext.ts";
 
+export { slashMatches } from "./BlockChrome.ts";
+export {
+	BlockEditorMessage,
+	CreateBlock,
+	CreateDatabase,
+	DeleteBlock,
+	DeleteDatabase,
+	MoveBlock,
+	ReparentBlock,
+	SaveBlock,
+	UploadFiles,
+} from "./BlockEditorCommands.ts";
 export { AttachBlockEditor } from "./BlockHost.ts";
+export { adoptOrder, dropPosition, parentForInsertAfter } from "./blockList.ts";
 
-// ── Pure block-list helpers ──────────────────────────────────────────────────
-
-type Block = BlockSummary;
-
-/** Block types drawn by their own renderer; every other type is a TipTap editor. */
-const RENDERED = new Set([
-	"divider",
-	"database",
-	"pageLink",
-	"people",
-	"image",
-	"pdf",
-	"file",
-	"viewReference",
-]);
-
-const byIndex = (blocks: ReadonlyArray<Block>) =>
-	blocks.toSorted((a, b) => a.index - b.index);
-
-/** The block list with `created` at its index, the later ones shifted: the server's insert. */
-const insertAt = (blocks: ReadonlyArray<Block>, created: Block) =>
-	byIndex([
-		...blocks.map((b) =>
-			b.index >= created.index ? { ...b, index: b.index + 1 } : b,
-		),
-		created,
-	]);
-
-/**
- * Whom a block inserted right after `id` belongs to: its first child slot
- * when it has children (so they stay under it), else its sibling slot.
- * packages/app's parentForInsertAfter.
- */
-export const parentForInsertAfter = (
-	blocks: ReadonlyArray<Block>,
-	id: string,
-): string | null => {
-	const list = byIndex(blocks);
-	const i = list.findIndex((b) => b.id === id);
-	const current = list[i];
-	if (current === undefined) return null;
-	return list[i + 1]?.parentId === id ? id : current.parentId;
-};
-
-/** A block and everything nested under it (the list is depth-first). */
-const subtreeOf = (blocks: ReadonlyArray<Block>, id: string) => {
-	const tree = new Set([id]);
-	for (const b of byIndex(blocks))
-		if (b.parentId !== null && tree.has(b.parentId)) tree.add(b.id);
-	return tree;
-};
-
-/**
- * The server's order and nesting, with the content the Model already holds:
- * a move answers with what the server had saved, which can trail the editor.
- * A block the server doesn't list yet (its create was issued after the move)
- * stays; one only the server lists (deleted here meanwhile) is dropped,
- * unless `addNew` (an upload, whose blocks the server made).
- */
-export const adoptOrder = (
-	local: ReadonlyArray<Block>,
-	server: ReadonlyArray<Block>,
-	addNew = false,
-) => {
-	const mine = new Map(local.map((b) => [b.id, b]));
-	const listed = new Set(server.map((b) => b.id));
-	return byIndex([
-		...server.flatMap((b) => {
-			const kept = mine.get(b.id);
-			if (kept !== undefined) return [{ ...b, content: kept.content }];
-			return addNew ? [b] : [];
-		}),
-		...local.filter((b) => !listed.has(b.id)),
-	]);
-};
-
-/** Where a dragged block lands on `targetId`: after it moving down, before it moving up. */
-export const dropPosition = (
-	blocks: ReadonlyArray<Block>,
-	id: string,
-	targetId: string,
-): "before" | "after" | null => {
-	const list = byIndex(blocks);
-	const from = list.findIndex((b) => b.id === id);
-	const to = list.findIndex((b) => b.id === targetId);
-	if (from === -1 || to === -1 || from === to) return null;
-	return from < to ? "after" : "before";
-};
-
-/** The slash commands matching `query`, by name or id (packages/app's SlashMenu filter). */
-export const slashMatches = (query: string) => {
-	const q = query.toLowerCase();
-	return SLASH_COMMANDS.filter(
-		(c) => c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q),
-	);
-};
-
-const BLOCK_DRAG = "application/x-notara-block";
-
-const MENU_ITEMS = [
-	{ id: "duplicate", label: "Duplicate", icon: "⎘" },
-	{ id: "move-up", label: "Move up", icon: "↑" },
-	{ id: "move-down", label: "Move down", icon: "↓" },
-	{ id: "delete", label: "Delete", icon: "🗑" },
-] as const;
-
-/** A database's menu has one entry (packages/app's buildDatabaseMenuItems). */
-const DATABASE_MENU_ITEMS = [
-	{ id: "delete-database", label: "Delete database", icon: "🗑" },
-] as const;
-
-/** The id a page's loose database (no block points at it) gets as a row. */
-const orphanRowId = (databaseId: string) => `db-${databaseId}`;
-
-type MenuItem = { id: string; label: string; icon: string };
-
-/** The entries for `blockId`'s menu: a database row (inline or loose) gets the database's. */
-const menuItemsFor = (
-	blocks: ReadonlyArray<Block>,
-	blockId: string,
-): ReadonlyArray<MenuItem> =>
-	blockId.startsWith("db-") ||
-	blocks.find((b) => b.id === blockId)?.type === "database"
-		? DATABASE_MENU_ITEMS
-		: MENU_ITEMS;
-
-/**
- * packages/app's shouldOpenBlockMenu: a database's wrapper spans its whole table, so
- * only a right-click on its name opens the menu. The event payload has no target,
- * hence the hit test.
- */
-const onDatabaseName = (x: number, y: number) =>
-	globalThis.document?.elementFromPoint(x, y)?.closest(".db-toolbar-name") !=
-	null;
-
-// ── Messages and Commands ────────────────────────────────────────────────────
-
-export const BlockEditorMessage = UiSchema.TaggedEnum({
-	EditedBlock: {
-		id: Schema.String,
-		content: Schema.String,
-		type: Schema.String,
-	},
-	/** Enter (or Mod-Enter mid-block): `before` stays, `after` is a new block. Whole HTML. */
-	PressedEnter: {
-		id: Schema.String,
-		before: Schema.String,
-		after: Schema.String,
-		newType: Schema.NullOr(Schema.String),
-		currentType: Schema.NullOr(Schema.String),
-		newId: Schema.String,
-	},
-	/** Mod-Enter at the end, or the gutter's +. */
-	RequestedBlockBelow: { id: Schema.String, newId: Schema.String },
-	PressedBackspaceAtStart: { id: Schema.String, html: Schema.String },
-	PressedDeleteAtEnd: { id: Schema.String },
-	LeftBlockEdge: {
-		id: Schema.String,
-		dir: Schema.Literals(["prev", "next"]),
-		x: Schema.NullOr(Schema.Number),
-	},
-	PressedTab: { id: Schema.String, direction: Schema.Literals(["in", "out"]) },
-	PressedDuplicate: {
-		id: Schema.String,
-		html: Schema.String,
-		newId: Schema.String,
-	},
-	PressedMoveKey: { id: Schema.String, dir: Schema.Literals(["up", "down"]) },
-	TypedSlash: {
-		id: Schema.String,
-		query: Schema.String,
-		top: Schema.Number,
-		left: Schema.Number,
-		stripped: Schema.String,
-	},
-	ClosedSlash: {},
-	PressedSlashKey: { key: Schema.String, newId: Schema.String },
-	HoveredSlashCommand: { index: Schema.Number },
-	ClickedSlashCommand: { command: Schema.String, newId: Schema.String },
-	PickedFiles: { files: Schema.Array(Schema.instanceOf(File)) },
-	ClickedPageRef: { pageId: Schema.String },
-	StartedBlockDrag: { id: Schema.String },
-	DraggedOverBlock: { id: Schema.String },
-	DroppedBlock: { id: Schema.String, targetId: Schema.String },
-	EndedBlockDrag: {},
-	ClickedBlockHandle: { id: Schema.String },
-	/** Right-click: the menu opens at the pointer. */
-	OpenedBlockMenu: { id: Schema.String, x: Schema.Number, y: Schema.Number },
-	/** A database and its block (if any) are gone. */
-	DeletedDatabase: { blockId: Schema.NullOr(Schema.String) },
-	PressedMenuKey: { key: Schema.String, newId: Schema.String },
-	HoveredMenuItem: { index: Schema.Number },
-	ClickedMenuItem: { item: Schema.String, newId: Schema.String },
-	ClickedOutsideMenu: {},
-	ChangedBlock: { id: Schema.String, content: Schema.String },
-	ToggledPdfPreview: { id: Schema.String },
-	/** The "+ New block" row or the mobile button; the view mints the id. */
-	ClickedNewBlock: { newId: Schema.String },
-	/** The page's blocks as the server ordered them after a move. */
-	MovedBlocks: { blocks: Schema.Array(BlockSummary) },
-	/** The page's blocks after an upload added some. */
-	UploadedFiles: { blocks: Schema.Array(BlockSummary) },
-	SavedBlock: {},
-	FailedSave: { error: Schema.String },
-});
-
-const failed = (e: { message: string }) =>
-	BlockEditorMessage.FailedSave({ error: e.message });
-
-export class SaveBlock extends Command.Service<SaveBlock>()(
-	"notara/SaveBlock",
-	{
-		args: {
-			id: Schema.String,
-			content: Schema.String,
-			/** Only when it changed (a markdown shortcut turned it into a list). */
-			type: Schema.optional(Schema.String),
-		},
-		success: BlockEditorMessage,
-	},
-) {
-	static readonly layer = this.toLayer(
-		Effect.gen(function* () {
-			const api = yield* NotaraApi;
-			return ({ id, content, type }) =>
-				api.updateBlock(id, content, type).pipe(
-					Effect.match({
-						onSuccess: () => BlockEditorMessage.SavedBlock(),
-						onFailure: failed,
-					}),
-				);
-		}),
-	);
-}
-
-export class CreateBlock extends Command.Service<CreateBlock>()(
-	"notara/CreateBlock",
-	{
-		args: {
-			pageId: Schema.String,
-			block: BlockSummary,
-		},
-		success: BlockEditorMessage,
-	},
-) {
-	static readonly layer = this.toLayer(
-		Effect.gen(function* () {
-			const api = yield* NotaraApi;
-			return ({ pageId, block }) =>
-				api.createBlock({ ...block, pageId }).pipe(
-					Effect.match({
-						onSuccess: () => BlockEditorMessage.SavedBlock(),
-						onFailure: failed,
-					}),
-				);
-		}),
-	);
-}
-
-/** Deletes a block; the server drops its children with it. */
-export class DeleteBlock extends Command.Service<DeleteBlock>()(
-	"notara/DeleteBlock",
-	{ args: { id: Schema.String }, success: BlockEditorMessage },
-) {
-	static readonly layer = this.toLayer(
-		Effect.gen(function* () {
-			const api = yield* NotaraApi;
-			return ({ id }) =>
-				api.deleteBlock(id).pipe(
-					Effect.match({
-						onSuccess: () => BlockEditorMessage.SavedBlock(),
-						onFailure: failed,
-					}),
-				);
-		}),
-	);
-}
-
-/** Asks first (packages/app's window.confirm), then drops the database and its block. */
-export class DeleteDatabase extends Command.Service<DeleteDatabase>()(
-	"notara/DeleteDatabase",
-	{
-		args: {
-			workspaceId: Schema.String,
-			databaseId: Schema.String,
-			name: Schema.String,
-			blockId: Schema.NullOr(Schema.String),
-		},
-		success: BlockEditorMessage,
-		invalidates: () => [DatabasesTag],
-	},
-) {
-	static readonly layer = this.toLayer(
-		Effect.gen(function* () {
-			const api = yield* NotaraApi;
-			const db = yield* DbApi;
-			return ({ workspaceId, databaseId, name, blockId }) =>
-				Effect.gen(function* () {
-					const sure = globalThis.confirm?.(
-						`Delete database "${name}"? It can be restored from Trash.`,
-					);
-					if (sure !== true) return BlockEditorMessage.SavedBlock();
-					yield* db.deleteDatabase(workspaceId, databaseId);
-					if (blockId !== null) yield* api.deleteBlock(blockId);
-					return BlockEditorMessage.DeletedDatabase({ blockId });
-				}).pipe(
-					Effect.match({ onSuccess: (message) => message, onFailure: failed }),
-				);
-		}),
-	);
-}
-
-export class ReparentBlock extends Command.Service<ReparentBlock>()(
-	"notara/ReparentBlock",
-	{
-		args: { id: Schema.String, direction: Schema.Literals(["in", "out"]) },
-		success: BlockEditorMessage,
-	},
-) {
-	static readonly layer = this.toLayer(
-		Effect.gen(function* () {
-			const api = yield* NotaraApi;
-			return ({ id, direction }) =>
-				api.reparentBlock(id, direction).pipe(
-					Effect.match({
-						onSuccess: (blocks) => BlockEditorMessage.MovedBlocks({ blocks }),
-						onFailure: failed,
-					}),
-				);
-		}),
-	);
-}
-
-export class MoveBlock extends Command.Service<MoveBlock>()(
-	"notara/MoveBlock",
-	{
-		args: {
-			id: Schema.String,
-			targetId: Schema.String,
-			position: Schema.Literals(["before", "after"]),
-		},
-		success: BlockEditorMessage,
-	},
-) {
-	static readonly layer = this.toLayer(
-		Effect.gen(function* () {
-			const api = yield* NotaraApi;
-			return ({ id, targetId, position }) =>
-				api.moveBlock(id, targetId, position).pipe(
-					Effect.match({
-						onSuccess: (blocks) => BlockEditorMessage.MovedBlocks({ blocks }),
-						onFailure: failed,
-					}),
-				);
-		}),
-	);
-}
-
-/** Uploads files (the server adds a block each), then reads the page's blocks. */
-export class UploadFiles extends Command.Service<UploadFiles>()(
-	"notara/UploadFiles",
-	{
-		args: {
-			workspaceId: Schema.String,
-			pageId: Schema.String,
-			files: Schema.Array(Schema.instanceOf(File)),
-		},
-		success: BlockEditorMessage,
-	},
-) {
-	static readonly layer = this.toLayer(
-		Effect.gen(function* () {
-			const api = yield* NotaraApi;
-			return ({ workspaceId, pageId, files }) =>
-				Effect.forEach(files, (file) => api.uploadFile(pageId, file)).pipe(
-					Effect.andThen(api.blocks(workspaceId, pageId)),
-					Effect.match({
-						onSuccess: (blocks) => BlockEditorMessage.UploadedFiles({ blocks }),
-						onFailure: failed,
-					}),
-				);
-		}),
-	);
-}
-
-/** /database: an Untitled database, shown after the page's blocks as in the app. */
-export class CreateDatabase extends Command.Service<CreateDatabase>()(
-	"notara/CreateDatabase",
-	{
-		args: { workspaceId: Schema.String, pageId: Schema.String },
-		success: BlockEditorMessage,
-		invalidates: () => [DatabasesTag],
-	},
-) {
-	static readonly layer = this.toLayer(
-		Effect.gen(function* () {
-			const db = yield* DbApi;
-			return ({ workspaceId, pageId }) =>
-				db.createDatabase(workspaceId, pageId).pipe(
-					Effect.match({
-						onSuccess: () => BlockEditorMessage.SavedBlock(),
-						onFailure: failed,
-					}),
-				);
-		}),
-	);
-}
-
-// ── Component ────────────────────────────────────────────────────────────────
-
-const Slash = Schema.Struct({
-	blockId: Schema.String,
-	query: Schema.String,
-	top: Schema.Number,
-	left: Schema.Number,
-	/** The block without its `/query`. */
-	stripped: Schema.String,
-	active: Schema.Number,
-});
-
-const BlockMenu = Schema.Struct({
-	blockId: Schema.String,
-	active: Schema.Number,
-	/** Where a right-click opened it; null for the handle's, which sits beside the row. */
-	at: Schema.NullOr(Schema.Struct({ x: Schema.Number, y: Schema.Number })),
-});
-
-const Focus = Schema.Struct({ blockId: Schema.String, request: FocusRequest });
-
-const BlockEditorProps = Schema.Struct({
-	pageId: Schema.String,
-	blocks: Schema.Array(BlockSummary),
-	/** The page's databases: those no block points at follow the blocks, as in packages/app. */
-	databases: Schema.optional(
-		Schema.Array(Schema.Struct({ id: Schema.String, name: Schema.String })),
-	),
-});
-
-const BlockEditorModel = Schema.Struct({
-	blocks: Schema.Array(BlockSummary),
-	/** The last caret request, and the block it is for. */
-	focus: Schema.NullOr(Focus),
-	slash: Schema.NullOr(Slash),
-	menu: Schema.NullOr(BlockMenu),
-	dragging: Schema.NullOr(Schema.String),
-	dropOver: Schema.NullOr(Schema.String),
-	pdfPreviews: Schema.Array(Schema.String),
-	error: Schema.NullOr(Schema.String),
-});
-type Model = typeof BlockEditorModel.Type;
-type Message = typeof BlockEditorMessage.Type;
-/** The `$` the update helpers below take. */
-type Step = Component.Update<
-	Model,
-	Message,
-	never,
-	typeof BlockEditorProps.Type,
-	Record<never, never>,
-	Message,
-	{ ws: typeof WorkspaceContext }
->;
+/** A fresh ULID per click: the server only honours ULID block ids. */
+const newBlock = () => BlockEditorMessage.ClickedNewBlock({ newId: ulid() });
 
 export const BlockEditorNoDeps = Html.component({
 	name: "BlockEditor",
@@ -987,60 +569,11 @@ export const BlockEditorNoDeps = Html.component({
 			model.error !== null &&
 				h.p.class("auth-error").attr("role", "alert").children(model.error),
 			model.blocks.map(rowFor),
-			// packages/app's empty-page box: the only way into a blank page.
-			model.blocks.length === 0 &&
-				loose.length === 0 &&
-				kit
-					.button(h, { look: "emptyBlock" })
-					.key("empty")
-					.on("click", newBlock)
-					.children(
-						h.span
-							.class("text-[14px] text-text-3")
-							.children("This page is empty"),
-						kit
-							.buttonFace(h, { variant: "secondary", size: "sm" })
-							.children("+ New block"),
-					),
-			// packages/app's add-block bar and mobile floating button: both append.
-			model.blocks.length > 0 && [
-				kit
-					.button(h, { look: "newBlockBar" })
-					.key("new-block")
-					.on("click", newBlock)
-					.children(
-						h.span
-							.class(
-								"inline-flex items-center justify-center w-6 h-6 rounded-full border-[1.5px] border-border-mid text-[16px] leading-none shrink-0 transition-[border-color] duration-[var(--t)] ease-[var(--ease)] group-hover:border-accent",
-							)
-							.attr("aria-hidden", "true")
-							.children("+"),
-						h.span.children("New block"),
-					),
-				kit
-					.button(h, { look: "fab" })
-					.key("fab")
-					.attr("aria-label", "Add block")
-					.on("click", newBlock)
-					.children(
-						h.svg
-							.attrs({
-								width: "20",
-								height: "20",
-								viewBox: "0 0 20 20",
-								fill: "none",
-								"aria-hidden": "true",
-							})
-							.children(
-								h.path.attrs({
-									d: "M10 4v12M4 10h12",
-									stroke: "currentColor",
-									"stroke-width": "2",
-									"stroke-linecap": "round",
-								}),
-							),
-					),
-			],
+			...addBlockControls(
+				h,
+				{ blocks: model.blocks.length, loose: loose.length },
+				newBlock,
+			),
 			// Databases no block points at follow the add-block bar, as in packages/app.
 			loose.map(rowFor),
 			model.slash !== null &&
@@ -1049,425 +582,6 @@ export const BlockEditorNoDeps = Html.component({
 		);
 	},
 });
-
-/** A fresh ULID per click: the server only honours ULID block ids. */
-const newBlock = () => BlockEditorMessage.ClickedNewBlock({ newId: ulid() });
-
-const focusOn = (
-	model: Model,
-	blockId: string,
-	target: FocusRequest["target"],
-	content: string | null = null,
-	merge: string | null = null,
-) => ({
-	blockId,
-	request: {
-		seq: (model.focus?.request.seq ?? 0) + 1,
-		target,
-		content,
-		merge,
-	},
-});
-
-/** `fromId` disappears into `intoId`; that block's editor joins them (see FocusRequest). */
-const mergeInto = ($: Step, intoId: string, fromId: string, html: string) =>
-	$.evolve({
-		blocks: $.model.blocks.filter((b) => b.id !== fromId),
-		focus: focusOn($.model, intoId, { kind: "end" }, null, html),
-	}).run(DeleteBlock.make({ id: fromId }));
-
-/** A new block right after `current`, inside it when it has children. */
-const insertBelow = (
-	$: Step,
-	current: Block,
-	block: { id: string; type: string; content: string; focus: boolean },
-) => {
-	const created = {
-		id: block.id,
-		type: block.type,
-		content: block.content,
-		index: current.index + 1,
-		parentId: parentForInsertAfter($.model.blocks, current.id),
-	};
-	return $.evolve({
-		blocks: insertAt($.model.blocks, created),
-		focus: block.focus
-			? focusOn($.model, created.id, { kind: "start" })
-			: $.model.focus,
-	}).run(CreateBlock.make({ pageId: $.props.pageId, block: created }));
-};
-
-/**
- * Cmd+D and the menu's Duplicate: a copy with the same type, content and
- * parent, after the block's subtree (packages/app's duplicateBlock): right
- * after the block, its children would be drawn under the copy.
- */
-const duplicate = ($: Step, id: string, html: string | null, newId: string) => {
-	const current = $.model.blocks.find((b) => b.id === id);
-	if (current === undefined || current.type === "database") return $.model;
-	const tree = subtreeOf($.model.blocks, id);
-	const last = Math.max(
-		...$.model.blocks.filter((b) => tree.has(b.id)).map((b) => b.index),
-	);
-	const created = {
-		id: newId,
-		type: current.type,
-		content: html ?? current.content,
-		index: last + 1,
-		parentId: current.parentId,
-	};
-	return $.evolve({
-		blocks: insertAt($.model.blocks, created),
-		menu: null,
-	}).run(CreateBlock.make({ pageId: $.props.pageId, block: created }));
-};
-
-/** Cmd+Shift+↑/↓: past the neighbouring sibling, subtree and all. */
-const step = ($: Step, id: string, dir: "up" | "down") => {
-	const target = stepTarget($.model.blocks, id, dir);
-	const done = $.evolve({ menu: null });
-	return target === null ? done : done.run(MoveBlock.make({ id, ...target }));
-};
-
-const runMenu = ($: Step, blockId: string, item: string, newId: string) => {
-	switch (item) {
-		case "duplicate":
-			return duplicate($, blockId, null, newId);
-		case "move-up":
-			return step($, blockId, "up");
-		case "move-down":
-			return step($, blockId, "down");
-		case "delete": {
-			const gone = subtreeOf($.model.blocks, blockId);
-			return $.evolve({
-				blocks: $.model.blocks.filter((b) => !gone.has(b.id)),
-				menu: null,
-			}).run(DeleteBlock.make({ id: blockId }));
-		}
-		case "delete-database": {
-			const inline = $.model.blocks.find((b) => b.id === blockId);
-			const databaseId = inline?.content ?? blockId.slice("db-".length);
-			return $.evolve({ menu: null }).run(
-				DeleteDatabase.make({
-					workspaceId: $.reads.ws.workspace.id,
-					databaseId,
-					name:
-						($.props.databases ?? []).find((d) => d.id === databaseId)?.name ||
-						"Untitled",
-					blockId: inline?.id ?? null,
-				}),
-			);
-		}
-	}
-	return $.evolve({ menu: null });
-};
-
-/**
- * A picked slash command. One that fills a block replaces this one in place
- * (packages/app replaces the whole block); the others take the `/query` out
- * and add their block, database or upload after it.
- */
-const runSlash = ($: Step, command: string, newId: string) => {
-	const slash = $.model.slash;
-	const current = $.model.blocks.find((b) => b.id === slash?.blockId);
-	const def = SLASH_COMMANDS.find((c) => c.id === command);
-	if (slash === null || current === undefined || def === undefined)
-		return $.evolve({ slash: null });
-	const content = def.defaultContent ?? slash.stripped;
-	const kept = $.evolve({
-		slash: null,
-		blocks: $.model.blocks.map((b) =>
-			b.id === current.id ? { ...b, content } : b,
-		),
-		focus: focusOn($.model, current.id, { kind: "end" }, content),
-	});
-	const save = SaveBlock.make({ id: current.id, content });
-	if (def.defaultContent !== null) return kept.run(save);
-	switch (command) {
-		case "database":
-			return kept.run(
-				save,
-				CreateDatabase.make({
-					workspaceId: $.reads.ws.workspace.id,
-					pageId: $.props.pageId,
-				}),
-			);
-		case "image":
-		case "file":
-			return kept.run(
-				save,
-				HtmlFiles.pick((picked) => BlockEditorMessage.PickedFiles(picked), {
-					multiple: true,
-				}),
-			);
-	}
-	// divider, pageLink, people, viewReference: a block of that type below.
-	const created = {
-		id: newId,
-		type: command,
-		content: defaultContentForType(command),
-		index: current.index + 1,
-		parentId: parentForInsertAfter($.model.blocks, current.id),
-	};
-	return kept
-		.evolve({ blocks: (blocks) => insertAt(blocks, created) })
-		.run(save, CreateBlock.make({ pageId: $.props.pageId, block: created }));
-};
-
-/** The host's facts, as this component's messages. */
-const fromHost = (id: string, event: HostEvent) => {
-	switch (event._tag) {
-		case "Edited":
-			return BlockEditorMessage.EditedBlock({
-				id,
-				content: event.html,
-				type: event.type,
-			});
-		case "Split":
-			return BlockEditorMessage.PressedEnter({
-				id,
-				before: event.before,
-				after: event.after,
-				newType: event.newType,
-				currentType: event.currentType,
-				newId: event.newId,
-			});
-		case "InsertedAfter":
-			return BlockEditorMessage.RequestedBlockBelow({ id, newId: event.newId });
-		case "MergedBack":
-			return BlockEditorMessage.PressedBackspaceAtStart({
-				id,
-				html: event.html,
-			});
-		case "MergedForward":
-			return BlockEditorMessage.PressedDeleteAtEnd({ id });
-		case "LeftEdge":
-			return BlockEditorMessage.LeftBlockEdge({
-				id,
-				dir: event.dir,
-				x: event.x,
-			});
-		case "Reparented":
-			return BlockEditorMessage.PressedTab({ id, direction: event.direction });
-		case "Duplicated":
-			return BlockEditorMessage.PressedDuplicate({
-				id,
-				html: event.html,
-				newId: event.newId,
-			});
-		case "Stepped":
-			return BlockEditorMessage.PressedMoveKey({ id, dir: event.dir });
-		case "SlashTyped":
-			return BlockEditorMessage.TypedSlash({
-				id,
-				query: event.query,
-				top: event.top,
-				left: event.left,
-				stripped: event.stripped,
-			});
-		case "SlashGone":
-			return BlockEditorMessage.ClosedSlash();
-		case "SlashKey":
-			return BlockEditorMessage.PressedSlashKey({
-				key: event.key,
-				newId: event.newId,
-			});
-		case "ClickedPageRef":
-			return BlockEditorMessage.ClickedPageRef({ pageId: event.pageId });
-	}
-};
-
-// ── View pieces ──────────────────────────────────────────────────────────────
-
-/** packages/app's hover gutter: "+" adds a block below, the handle drags or opens the menu. */
-const Gutter = (h: Html.H<Message>, block: Block) =>
-	h.div
-		.class(
-			"flex items-center gap-0 w-12 shrink-0 mt-0.5 opacity-0 transition-opacity duration-[var(--t)] ease-[var(--ease)] group-hover:opacity-100 focus-within:opacity-100 pointer-events-none group-hover:pointer-events-auto relative z-20 max-[880px]:hidden",
-		)
-		.children(
-			kit
-				.button(h, { look: "blockAddBelow" })
-				.attr("title", "Add block below")
-				.attr("aria-label", "Add block below")
-				.on("click", () =>
-					BlockEditorMessage.RequestedBlockBelow({
-						id: block.id,
-						newId: ulid(),
-					}),
-				)
-				.children("+"),
-			kit
-				.button(h, { look: "blockHandle" })
-				.attr("title", "Click for options, drag to reorder")
-				.attr("aria-label", "Block options")
-				.attr("aria-haspopup", "menu")
-				.attr("data-drag-handle", "true")
-				.draggable({ [BLOCK_DRAG]: block.id })
-				.on("dragstart", BlockEditorMessage.StartedBlockDrag({ id: block.id }))
-				.on("dragend", BlockEditorMessage.EndedBlockDrag())
-				.on("click", BlockEditorMessage.ClickedBlockHandle({ id: block.id }))
-				.children(
-					// packages/app's DragHandle icon.
-					h.svg
-						.attrs({
-							width: "16",
-							height: "16",
-							viewBox: "0 0 16 16",
-							fill: "currentColor",
-							"aria-hidden": "true",
-						})
-						.children(
-							...[
-								[5, 3],
-								[11, 3],
-								[5, 8],
-								[11, 8],
-								[5, 13],
-								[11, 13],
-							].map(([cx, cy]) =>
-								h.circle.attrs({ cx: String(cx), cy: String(cy), r: "1.5" }),
-							),
-						),
-				),
-		);
-
-/** packages/app's SlashMenu, at the caret. */
-const SlashMenu = (
-	h: Html.H<Message>,
-	slash: typeof Slash.Type,
-	matches: ReturnType<typeof slashMatches>,
-) =>
-	h.div
-		.key("slash-menu")
-		.class(
-			"bg-surface border border-border-mid rounded shadow-[var(--shadow-xl)] p-1.5 min-w-[272px] max-h-[400px] overflow-y-auto [&::-webkit-scrollbar]:w-[4px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-surface-4 [&::-webkit-scrollbar-thumb]:rounded-sm",
-		)
-		.attr("data-slash-menu", "")
-		.attr("role", "listbox")
-		.attr("aria-label", "Blocks")
-		.attr("data-fit", "")
-		.style({
-			position: "fixed",
-			top: `${slash.top}px`,
-			left: `${slash.left}px`,
-			zIndex: "9999",
-		})
-		.children(
-			h.div
-				.class(
-					"px-2.5 pt-2 pb-1 text-[10.5px] font-semibold text-text-3 uppercase tracking-[0.07em]",
-				)
-				.children("Blocks"),
-			matches.map((cmd, index) =>
-				kit
-					.menuItem(h, { look: "slashCommand", on: index === slash.active })
-					.key(cmd.id)
-					.attr("role", "option")
-					.attr("aria-selected", index === slash.active ? "true" : "false")
-					.attr("tabindex", "-1")
-					// Keeps the caret in the block: a click must not blur its editor.
-					.on("mousedown", () => undefined, { preventDefault: true })
-					.on("pointerenter", BlockEditorMessage.HoveredSlashCommand({ index }))
-					.on(
-						"click",
-						BlockEditorMessage.ClickedSlashCommand({
-							command: cmd.id,
-							newId: ulid(),
-						}),
-					)
-					.children(
-						h.span
-							.class(
-								"flex items-center justify-center w-7 h-7 bg-surface-3 border border-border rounded-lg text-[13px] shrink-0",
-							)
-							.attr("aria-hidden", "true")
-							.children(cmd.icon),
-						h.div
-							.class("flex items-center flex-1 justify-between gap-2")
-							.children(
-								h.span.class("font-medium").children(cmd.name),
-								h.span
-									.class(
-										"text-[11px] text-text-3 [font-family:var(--font-mono)]",
-									)
-									.children(cmd.shortcut),
-							),
-					),
-			),
-		);
-
-/** packages/app's BlockContextMenu, opened by the handle: 4px right of it, level with it. */
-const ContextMenu = (h: Html.H<Message>, model: Model) => {
-	const menu = model.menu;
-	if (menu === null) return null;
-	const items = menuItemsFor(model.blocks, menu.blockId);
-	return [
-		h.div
-			.key("menu-scrim")
-			.class("fixed inset-0 z-[999]")
-			.on("mousedown", BlockEditorMessage.ClickedOutsideMenu()),
-		kit
-			.menu(h, { look: "blockEditor" })
-			.key("block-menu")
-			.style(
-				menu.at === null
-					? { position: "absolute", top: "5px", left: "50px", zIndex: "1000" }
-					: {
-							// Placed at the click; kit.menu keeps it inside the viewport.
-							position: "fixed",
-							top: `${menu.at.y}px`,
-							left: `${menu.at.x}px`,
-							zIndex: "1000",
-						},
-			)
-			.children(
-				items.flatMap((item, i) => {
-					const disabled =
-						(item.id === "move-up" &&
-							stepTarget(model.blocks, menu.blockId, "up") === null) ||
-						(item.id === "move-down" &&
-							stepTarget(model.blocks, menu.blockId, "down") === null);
-					const danger = item.id.startsWith("delete");
-					return [
-						danger &&
-							i > 0 &&
-							!items[i - 1]?.id.startsWith("delete") &&
-							h.div
-								.key("sep")
-								.attr("role", "separator")
-								.class("h-px bg-border my-1 -mx-1.5"),
-						kit
-							.menuItem(h, { look: danger ? "blockDanger" : "block" })
-							.key(item.id)
-							.attr("role", "menuitem")
-							.attr("disabled", disabled ? "" : undefined)
-							.attr("data-active", i === menu.active ? "" : undefined)
-							.on(
-								"pointerenter",
-								BlockEditorMessage.HoveredMenuItem({ index: i }),
-							)
-							.on(
-								"click",
-								BlockEditorMessage.ClickedMenuItem({
-									item: item.id,
-									newId: ulid(),
-								}),
-							)
-							.children(
-								h.span
-									.class(
-										"inline-flex items-center justify-center w-[18px] h-[18px] text-[13px] shrink-0",
-									)
-									.attr("aria-hidden", "true")
-									.children(item.icon),
-								h.span.class("flex-1").children(item.label),
-							),
-					];
-				}),
-			),
-	];
-};
 
 export const BlockEditor = BlockEditorNoDeps.pipe(
 	Component.provide(SaveBlock.layer),
