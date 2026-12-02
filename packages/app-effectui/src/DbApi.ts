@@ -1,15 +1,15 @@
-import type { FieldType } from "@notara/shared";
-import { Context, Data, Effect, Layer, Schema } from "effect";
-import { api, setCurrentWorkspaceId } from "#rpc-client";
-import {
+import type { FieldType, TypedApiClient } from "@notara/shared";
+import { Context, Data, Effect, Layer } from "effect";
+import type {
 	DatabaseContents,
 	DatabaseSummary,
-	type FieldPatch,
-	type NewField,
-	type NewView,
+	FieldPatch,
+	NewField,
+	NewView,
 	SavedView,
-	type ViewPatch,
+	ViewPatch,
 } from "./dbDomain.ts";
+import { rpc } from "./rpc.ts";
 
 // Database-view reads/writes, through the existing typed client. Separate
 // service like ShellApi; same flattening of failures to a string.
@@ -18,26 +18,15 @@ export class DbApiError extends Data.TaggedError("DbApiError")<{
 	readonly cause?: unknown;
 }> {}
 
-const call = <A>(workspaceId: string, f: () => Promise<A>) =>
+const call = <A>(workspaceId: string, f: (api: TypedApiClient) => Promise<A>) =>
 	Effect.tryPromise({
-		try: () => {
-			setCurrentWorkspaceId(workspaceId);
-			return f();
-		},
+		try: () => f(rpc(workspaceId)),
 		catch: (e) =>
 			new DbApiError({
 				message: e instanceof Error ? e.message : String(e),
 				cause: e,
 			}),
 	});
-
-const invalid = (e: Schema.SchemaError) =>
-	new DbApiError({ message: `invalid response: ${e.message}`, cause: e });
-const decodeDatabases = Schema.decodeUnknownEffect(
-	Schema.Array(DatabaseSummary),
-);
-const decodeContents = Schema.decodeUnknownEffect(DatabaseContents);
-const decodeView = Schema.decodeUnknownEffect(SavedView);
 
 export class DbApi extends Context.Service<
 	DbApi,
@@ -139,10 +128,7 @@ export class DbApi extends Context.Service<
 		DbApi,
 		DbApi.of({
 			pageDatabases: (workspaceId, pageId) =>
-				call(workspaceId, () => api.listDatabases({ pageId })).pipe(
-					Effect.flatMap((v) =>
-						decodeDatabases(v).pipe(Effect.mapError(invalid)),
-					),
+				call(workspaceId, (api) => api.listDatabases({ pageId })).pipe(
 					Effect.map((dbs) =>
 						dbs
 							.filter((d) => !d.isDeleted)
@@ -150,7 +136,7 @@ export class DbApi extends Context.Service<
 					),
 				),
 			contents: (workspaceId, databaseId) =>
-				call(workspaceId, async () => {
+				call(workspaceId, async (api): Promise<DatabaseContents> => {
 					const [fields, rows, views] = await Promise.all([
 						api.listFields({ databaseId }),
 						api.listRecordsWithValues({ databaseId }),
@@ -184,24 +170,20 @@ export class DbApi extends Context.Service<
 						relationTitles,
 						relationRecords,
 					};
-				}).pipe(
-					Effect.flatMap((v) =>
-						decodeContents(v).pipe(Effect.mapError(invalid)),
-					),
-				),
+				}),
 			setValue: (workspaceId, recordId, fieldId, value) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					api.updateFieldValue({ recordId, fieldId, value }),
 				).pipe(Effect.asVoid),
 			createRecord: (workspaceId, databaseId, initial) =>
-				call(workspaceId, async () => {
+				call(workspaceId, async (api) => {
 					const record = await api.createRecord({ databaseId, title: "" });
 					if (initial !== null)
 						await api.updateFieldValue({ recordId: record.id, ...initial });
 					return record.id;
 				}),
 			createField: (workspaceId, databaseId, field) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					api.createField({
 						databaseId,
 						...field,
@@ -209,7 +191,7 @@ export class DbApi extends Context.Service<
 					}),
 				).pipe(Effect.asVoid),
 			updateField: (workspaceId, id, { type, ...patch }) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					api.updateField({
 						id,
 						...patch,
@@ -217,46 +199,43 @@ export class DbApi extends Context.Service<
 					}),
 				).pipe(Effect.asVoid),
 			deleteField: (workspaceId, id) =>
-				call(workspaceId, () => api.deleteField({ id })).pipe(Effect.asVoid),
+				call(workspaceId, (api) => api.deleteField({ id })).pipe(Effect.asVoid),
 			reorderFields: (workspaceId, databaseId, fieldIds) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					api.reorderFields({ databaseId, fieldIds }),
 				).pipe(Effect.asVoid),
 			updateDatabase: (workspaceId, id, patch) =>
-				call(workspaceId, () => api.updateDatabase({ id, ...patch })).pipe(
+				call(workspaceId, (api) => api.updateDatabase({ id, ...patch })).pipe(
 					Effect.asVoid,
 				),
 			renameRecord: (workspaceId, id, title) =>
-				call(workspaceId, () => api.updateRecord({ id, title })).pipe(
+				call(workspaceId, (api) => api.updateRecord({ id, title })).pipe(
 					Effect.asVoid,
 				),
 			openRecordAsPage: (workspaceId, recordId) =>
-				call(workspaceId, () => api.openRecordAsPage({ recordId })).pipe(
+				call(workspaceId, (api) => api.openRecordAsPage({ recordId })).pipe(
 					Effect.map((r) => r.pageId),
 				),
 			allDatabases: (workspaceId) =>
-				call(workspaceId, () => api.listAllDatabases()).pipe(
-					Effect.flatMap((v) =>
-						decodeDatabases(v).pipe(Effect.mapError(invalid)),
-					),
+				call(workspaceId, (api) => api.listAllDatabases()).pipe(
 					Effect.map((dbs) => dbs.filter((d) => !d.isDeleted)),
 				),
 			createDatabase: (workspaceId, pageId) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					api.createDatabase({ pageId, name: "Untitled" }),
 				).pipe(Effect.asVoid),
 			deleteDatabase: (workspaceId, id) =>
-				call(workspaceId, () => api.deleteDatabase({ id })).pipe(Effect.asVoid),
-			createView: (workspaceId, databaseId, view) =>
-				call(workspaceId, () => api.createView({ databaseId, ...view })).pipe(
-					Effect.flatMap((v) => decodeView(v).pipe(Effect.mapError(invalid))),
+				call(workspaceId, (api) => api.deleteDatabase({ id })).pipe(
+					Effect.asVoid,
 				),
+			createView: (workspaceId, databaseId, view) =>
+				call(workspaceId, (api) => api.createView({ databaseId, ...view })),
 			updateView: (workspaceId, id, patch) =>
-				call(workspaceId, () => api.updateView({ id, ...patch })).pipe(
+				call(workspaceId, (api) => api.updateView({ id, ...patch })).pipe(
 					Effect.asVoid,
 				),
 			deleteView: (workspaceId, id) =>
-				call(workspaceId, () => api.deleteView({ id })).pipe(Effect.asVoid),
+				call(workspaceId, (api) => api.deleteView({ id })).pipe(Effect.asVoid),
 		}),
 	);
 }

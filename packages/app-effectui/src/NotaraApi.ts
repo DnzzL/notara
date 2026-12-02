@@ -1,16 +1,15 @@
 import { Context, Data, Effect, Layer, Schema, Semaphore } from "effect";
-import { RestError, restCall } from "#rest-client";
-import { api, setCurrentWorkspaceId } from "#rpc-client";
 import { uploadFile } from "#uploader";
 import {
 	AdminData,
-	BlockSummary,
+	type BlockSummary,
 	InstanceInfo,
-	PageSummary,
+	type PageSummary,
 	PublicPageData,
 	SessionUser,
-	Workspace,
+	type Workspace,
 } from "./domain.ts";
+import { RestError, restCall, rpc } from "./rpc.ts";
 
 // The seam between Effect UI and the existing Notara client. Every failure is
 // flattened to a string: that is all the views show.
@@ -59,10 +58,6 @@ const call = <A>(f: () => Promise<A>) =>
  */
 const blockWrites = Semaphore.makeUnsafe(1);
 const inOrder = Semaphore.withPermits(blockWrites, 1);
-
-const decodeWorkspaces = Schema.decodeUnknownEffect(Schema.Array(Workspace));
-const decodePages = Schema.decodeUnknownEffect(Schema.Array(PageSummary));
-const decodeBlocks = Schema.decodeUnknownEffect(Schema.Array(BlockSummary));
 
 const decodeSession = Schema.decodeUnknownEffect(SessionUser);
 const decodeInstance = Schema.decodeUnknownEffect(InstanceInfo);
@@ -178,7 +173,7 @@ export class NotaraApi extends Context.Service<
 			}),
 			startDemo: call(async () => {
 				try {
-					return await api.startDemo();
+					return await rpc().startDemo();
 				} catch {
 					// Not signed in (or already anonymous, which better-auth refuses a
 					// second time): sign in anonymously, then retry once.
@@ -187,7 +182,7 @@ export class NotaraApi extends Context.Service<
 						headers: { "Content-Type": "application/json" },
 						body: "{}",
 					}).catch(() => undefined);
-					return await api.startDemo();
+					return await rpc().startDemo();
 				}
 			}),
 			adminData: call(async () => {
@@ -220,44 +215,23 @@ export class NotaraApi extends Context.Service<
 						throw new AuthRefused(body.message ?? "Sign in failed", body.code);
 					}
 				}),
-			workspaces: call(() => api.getMyWorkspaces()).pipe(
-				Effect.flatMap((v) =>
-					decodeWorkspaces(v).pipe(Effect.mapError(invalid)),
-				),
-			),
-			pages: (workspaceId) =>
-				call(async () => {
-					setCurrentWorkspaceId(workspaceId);
-					return await api.listPages();
-				}).pipe(
-					Effect.flatMap((v) => decodePages(v).pipe(Effect.mapError(invalid))),
-				),
+			workspaces: call(() => rpc().getMyWorkspaces()),
+			pages: (workspaceId) => call(() => rpc(workspaceId).listPages()),
 			blocks: (workspaceId, pageId) =>
-				call(async () => {
-					setCurrentWorkspaceId(workspaceId);
-					return await api.listBlocks({ pageId });
-				}).pipe(
-					Effect.flatMap((v) => decodeBlocks(v).pipe(Effect.mapError(invalid))),
-				),
+				call(() => rpc(workspaceId).listBlocks({ pageId })),
 			updateBlock: (id, content, type) =>
 				call(async () => {
-					await api.updateBlock(
+					await rpc().updateBlock(
 						type === undefined ? { id, content } : { id, content, type },
 					);
 				}).pipe(inOrder),
 			createBlock: (block) =>
-				call(async () => void (await api.createBlock(block))).pipe(inOrder),
-			deleteBlock: (id) => call(() => api.deleteBlock({ id })).pipe(inOrder),
+				call(async () => void (await rpc().createBlock(block))).pipe(inOrder),
+			deleteBlock: (id) => call(() => rpc().deleteBlock({ id })).pipe(inOrder),
 			reparentBlock: (id, direction) =>
-				call(() => api.reparentBlock({ id, direction })).pipe(
-					inOrder,
-					Effect.flatMap((v) => decodeBlocks(v).pipe(Effect.mapError(invalid))),
-				),
+				call(() => rpc().reparentBlock({ id, direction })).pipe(inOrder),
 			moveBlock: (id, targetId, position) =>
-				call(() => api.moveBlock({ id, targetId, position })).pipe(
-					inOrder,
-					Effect.flatMap((v) => decodeBlocks(v).pipe(Effect.mapError(invalid))),
-				),
+				call(() => rpc().moveBlock({ id, targetId, position })).pipe(inOrder),
 			uploadFile: (pageId, file) =>
 				call(async () => void (await uploadFile(pageId, file))),
 		}),

@@ -1,25 +1,25 @@
+import type { TypedApiClient } from "@notara/shared";
 import { Context, Effect, Layer, Schema, Struct } from "effect";
-import { restCall } from "#rest-client";
-import { api, setCurrentWorkspaceId } from "#rpc-client";
 import {
-	ApiKey,
-	ApiKeyCreated,
+	type ApiKey,
+	type ApiKeyCreated,
 	type ApiKeyScope,
-	AuditEntry,
+	type AuditEntry,
 	BackupListItem,
 	BackupResult,
 	DEFAULT_S3_SETTINGS,
 	ImportSummary,
-	Member,
+	type Member,
 	S3Settings,
-	WorkspaceDetails,
+	type WorkspaceDetails,
 } from "./adminDomain.ts";
 import { NotaraApiError } from "./NotaraApi.ts";
+import { restCall, rpc } from "./rpc.ts";
 
 // Workspaces, members, API keys, backups, import: everything the settings
 // slice reads or writes. Every failure is flattened to a string, as in
-// NotaraApi. Workspace-scoped calls take the workspace id and pin it on the
-// transport first (the existing client sends it as X-Workspace-Id).
+// NotaraApi. Workspace-scoped calls take the workspace id (sent as
+// X-Workspace-Id).
 const call = <A>(f: () => Promise<A>) =>
 	Effect.tryPromise({
 		try: f,
@@ -43,18 +43,11 @@ const decoded =
 			),
 		) as Effect.Effect<S["Type"], NotaraApiError>;
 
-const scoped = <A>(workspaceId: string, f: () => Promise<A>) =>
-	call(async () => {
-		setCurrentWorkspaceId(workspaceId);
-		return await f();
-	});
+const scoped = <A>(
+	workspaceId: string,
+	f: (api: TypedApiClient) => Promise<A>,
+) => call(() => f(rpc(workspaceId)));
 
-const decodeWorkspace = decoded(WorkspaceDetails);
-const decodeWorkspaces = decoded(Schema.Array(WorkspaceDetails));
-const decodeMembers = decoded(Schema.Array(Member));
-const decodeKeys = decoded(Schema.Array(ApiKey));
-const decodeKeyCreated = decoded(ApiKeyCreated);
-const decodeAudit = decoded(Schema.Array(AuditEntry));
 const decodeSettings = decoded(
 	S3Settings.mapFields(Struct.map(Schema.optionalKey)),
 );
@@ -134,43 +127,30 @@ export class AdminApi extends Context.Service<
 	static readonly layer = Layer.succeed(
 		AdminApi,
 		AdminApi.of({
-			workspaces: call(() => api.getMyWorkspaces()).pipe(
-				Effect.flatMap(decodeWorkspaces),
-			),
+			workspaces: call(() => rpc().getMyWorkspaces()),
 			createWorkspace: (name, slug) =>
-				call(() => api.createWorkspace({ name, slug })).pipe(
-					Effect.flatMap(decodeWorkspace),
-				),
+				call(() => rpc().createWorkspace({ name, slug })),
 			joinWorkspace: (inviteToken) =>
-				call(() => api.joinWorkspaceByToken({ inviteToken })).pipe(
-					Effect.flatMap(decodeWorkspace),
-				),
+				call(() => rpc().joinWorkspaceByToken({ inviteToken })),
 			members: (workspaceId) =>
-				call(() => api.getWorkspaceMembers({ workspaceId })).pipe(
-					Effect.flatMap(decodeMembers),
-				),
+				call(() => rpc().getWorkspaceMembers({ workspaceId })),
 			removeMember: (workspaceId, userId) =>
-				call(() => api.removeMember({ workspaceId, userId })),
+				call(() => rpc().removeMember({ workspaceId, userId })),
 			inviteByEmail: (workspaceId, email) =>
-				call(() => api.inviteMemberByEmail({ workspaceId, email })),
+				call(() => rpc().inviteMemberByEmail({ workspaceId, email })),
 			regenerateInviteLink: (workspaceId) =>
-				call(() => api.regenerateInviteLink({ workspaceId })).pipe(
+				call(() => rpc().regenerateInviteLink({ workspaceId })).pipe(
 					Effect.map((r) => r.inviteToken),
 				),
-			apiKeys: (workspaceId) =>
-				scoped(workspaceId, () => api.listApiKeys()).pipe(
-					Effect.flatMap(decodeKeys),
-				),
+			apiKeys: (workspaceId) => scoped(workspaceId, (api) => api.listApiKeys()),
 			createApiKey: (workspaceId, input) =>
-				scoped(workspaceId, () => api.createApiKey(input)).pipe(
-					Effect.flatMap(decodeKeyCreated),
-				),
+				scoped(workspaceId, (api) => api.createApiKey(input)),
 			revokeApiKey: (workspaceId, id) =>
-				scoped(workspaceId, () => api.revokeApiKey({ id })),
+				scoped(workspaceId, (api) => api.revokeApiKey({ id })),
 			auditLog: (workspaceId, keyId) =>
-				scoped(workspaceId, () =>
+				scoped(workspaceId, (api) =>
 					api.listAuditLog(keyId === null ? {} : { keyId }),
-				).pipe(Effect.flatMap(decodeAudit)),
+				),
 			backupSettings: call(() => restCall<unknown>("/api/settings")).pipe(
 				Effect.flatMap(decodeSettings),
 				Effect.map((partial) => ({ ...DEFAULT_S3_SETTINGS, ...partial })),
@@ -207,7 +187,7 @@ export class AdminApi extends Context.Service<
 				),
 			),
 			importNotion: (workspaceId, file) =>
-				scoped(workspaceId, () =>
+				scoped(workspaceId, (api) =>
 					restCall<unknown>("/import-notion", {
 						method: "POST",
 						headers: {

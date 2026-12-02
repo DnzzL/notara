@@ -1,5 +1,6 @@
+import type { TypedApiClient } from "@notara/shared";
 import { Context, Data, Effect, Layer, Schema } from "effect";
-import { api, setCurrentWorkspaceId } from "#rpc-client";
+import { rpc } from "./rpc.ts";
 
 // Shell-slice reads/writes (search, trash, the page tree and its menus).
 // Separate from NotaraApi so the NO-2 scaffold seam stays untouched; same
@@ -29,47 +30,15 @@ export const TrashItem = Schema.Struct({
 });
 export type TrashItem = typeof TrashItem.Type;
 
-const call = <A>(workspaceId: string, f: () => Promise<A>) =>
+const call = <A>(workspaceId: string, f: (api: TypedApiClient) => Promise<A>) =>
 	Effect.tryPromise({
-		try: () => {
-			setCurrentWorkspaceId(workspaceId);
-			return f();
-		},
+		try: () => f(rpc(workspaceId)),
 		catch: (e) =>
 			new ShellApiError({
 				message: e instanceof Error ? e.message : String(e),
 				cause: e,
 			}),
 	});
-
-const TrashContents = Schema.Struct({
-	pages: Schema.Array(
-		Schema.Struct({
-			id: Schema.String,
-			title: Schema.String,
-			deletedAt: Schema.NullOr(Schema.String),
-		}),
-	),
-	databases: Schema.Array(
-		Schema.Struct({
-			id: Schema.String,
-			name: Schema.String,
-			deletedAt: Schema.NullOr(Schema.String),
-		}),
-	),
-	records: Schema.Array(
-		Schema.Struct({
-			id: Schema.String,
-			title: Schema.String,
-			deletedAt: Schema.NullOr(Schema.String),
-		}),
-	),
-});
-const decodeTrash = Schema.decodeUnknownEffect(TrashContents);
-const invalid = (e: Schema.SchemaError) =>
-	new ShellApiError({ message: `invalid response: ${e.message}`, cause: e });
-
-const decodeHits = Schema.decodeUnknownEffect(Schema.Array(SearchHit));
 
 export const Template = Schema.Struct({
 	id: Schema.String,
@@ -78,7 +47,6 @@ export const Template = Schema.Struct({
 	description: Schema.String,
 });
 export type Template = typeof Template.Type;
-const decodeTemplates = Schema.decodeUnknownEffect(Schema.Array(Template));
 
 export const Backlink = Schema.Struct({
 	blockId: Schema.String,
@@ -88,7 +56,6 @@ export const Backlink = Schema.Struct({
 	content: Schema.String,
 });
 export type Backlink = typeof Backlink.Type;
-const decodeBacklinks = Schema.decodeUnknownEffect(Schema.Array(Backlink));
 
 export const PageMove = Schema.Struct({
 	id: Schema.String,
@@ -171,12 +138,9 @@ export class ShellApi extends Context.Service<
 		ShellApi,
 		ShellApi.of({
 			search: (workspaceId, query) =>
-				call(workspaceId, () => api.globalSearch({ query })).pipe(
-					Effect.flatMap((v) => decodeHits(v).pipe(Effect.mapError(invalid))),
-				),
+				call(workspaceId, (api) => api.globalSearch({ query })),
 			trash: (workspaceId) =>
-				call(workspaceId, () => api.listTrash()).pipe(
-					Effect.flatMap((v) => decodeTrash(v).pipe(Effect.mapError(invalid))),
+				call(workspaceId, (api) => api.listTrash()).pipe(
 					Effect.map((t) => [
 						...t.pages.map((p) => ({
 							kind: "page" as const,
@@ -199,7 +163,7 @@ export class ShellApi extends Context.Service<
 					]),
 				),
 			restore: (workspaceId, kind, id) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					kind === "page"
 						? api.restorePage({ id })
 						: kind === "database"
@@ -207,7 +171,7 @@ export class ShellApi extends Context.Service<
 							: api.restoreRecord({ id }),
 				).pipe(Effect.asVoid),
 			purge: (workspaceId, kind, id) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					kind === "page"
 						? api.purgePage({ id })
 						: kind === "database"
@@ -215,40 +179,32 @@ export class ShellApi extends Context.Service<
 							: api.purgeRecord({ id }),
 				).pipe(Effect.asVoid),
 			createPage: (workspaceId, templateId) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					templateId === null
 						? api.createPage({ title: "Untitled", parentId: null })
 						: api.createPageFromTemplate({ templateId, parentId: null }),
 				).pipe(Effect.map((page) => page.id)),
 			updatePage: (workspaceId, id, patch) =>
-				call(workspaceId, () => api.updatePage({ id, ...patch })).pipe(
+				call(workspaceId, (api) => api.updatePage({ id, ...patch })).pipe(
 					Effect.asVoid,
 				),
 			deletePage: (workspaceId, id) =>
-				call(workspaceId, () => api.deletePage({ id })),
+				call(workspaceId, (api) => api.deletePage({ id })),
 			// Parent first: reorderPages checks that every id shares the parent.
 			// A move to the same parent would still stamp the page as edited.
 			placePage: (workspaceId, { id, fromParentId, parentId, order }) =>
-				call(workspaceId, async () => {
+				call(workspaceId, async (api) => {
 					if (fromParentId !== parentId) await api.movePage({ id, parentId });
 					await api.reorderPages({ parentId, pageIds: [...order] });
 				}),
 			templates: (workspaceId) =>
-				call(workspaceId, () => api.listTemplates()).pipe(
-					Effect.flatMap((v) =>
-						decodeTemplates(v).pipe(Effect.mapError(invalid)),
-					),
-				),
+				call(workspaceId, (api) => api.listTemplates()),
 			lockedPageIds: (workspaceId) =>
-				call(workspaceId, () => api.listLockedPageIds()),
+				call(workspaceId, (api) => api.listLockedPageIds()),
 			backlinks: (workspaceId, pageId) =>
-				call(workspaceId, () => api.getBacklinks({ pageId })).pipe(
-					Effect.flatMap((v) =>
-						decodeBacklinks(v).pipe(Effect.mapError(invalid)),
-					),
-				),
+				call(workspaceId, (api) => api.getBacklinks({ pageId })),
 			exportPage: (workspaceId, pageId, includeDatabases) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					api.exportPage({ pageId, includeDatabases }),
 				).pipe(Effect.map((r) => ({ title: r.title, markdown: r.markdown }))),
 		}),

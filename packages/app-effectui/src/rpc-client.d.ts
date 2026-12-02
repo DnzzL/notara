@@ -1,7 +1,4 @@
-// Types for the real client in packages/app (imported at runtime through
-// "#rpc-client"). A declaration, not an import: type-checking that file here
-// would apply Effect UI's stricter tsconfig to packages/app code.
-import type { TypedApiClient } from "@notara/shared";
-
-export const api: TypedApiClient;
+// The one packages/app global app-effectui still has to feed: the editor and
+// uploader reused from there read it (see rpc.ts). Nothing else of
+// packages/app/src/rpc-client.ts is used here.
 export function setCurrentWorkspaceId(id: string | null): void;

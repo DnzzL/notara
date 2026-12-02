@@ -1,5 +1,6 @@
+import type { TypedApiClient } from "@notara/shared";
 import { Context, Data, Effect, Layer, Schema } from "effect";
-import { api, setCurrentWorkspaceId } from "#rpc-client";
+import { rpc } from "./rpc.ts";
 
 // Who can see a page: its ACL (direct and inherited grants, revisioned), the
 // workspace's members to grant to, and the public link. Same flattening of
@@ -52,15 +53,9 @@ export const AclWrite = Schema.Struct({
 });
 export type AclWrite = typeof AclWrite.Type;
 
-const decodePermissions = Schema.decodeUnknownEffect(PagePermissions);
-const decodeMembers = Schema.decodeUnknownEffect(Schema.Array(Member));
-
-const call = <A>(workspaceId: string, f: () => Promise<A>) =>
+const call = <A>(workspaceId: string, f: (api: TypedApiClient) => Promise<A>) =>
 	Effect.tryPromise({
-		try: () => {
-			setCurrentWorkspaceId(workspaceId);
-			return f();
-		},
+		try: () => f(rpc(workspaceId)),
 		catch: (e) => {
 			const message = e instanceof Error ? e.message : String(e);
 			return new ShareApiError({
@@ -69,9 +64,6 @@ const call = <A>(workspaceId: string, f: () => Promise<A>) =>
 			});
 		},
 	});
-
-const invalid = (e: Schema.SchemaError) =>
-	new ShareApiError({ message: e.message, stale: false });
 
 export class ShareApi extends Context.Service<
 	ShareApi,
@@ -111,23 +103,15 @@ export class ShareApi extends Context.Service<
 		ShareApi,
 		ShareApi.of({
 			permissions: (workspaceId, pageId) =>
-				call(workspaceId, () => api.getPagePermissions({ pageId })).pipe(
-					Effect.flatMap((v) =>
-						decodePermissions(v).pipe(Effect.mapError(invalid)),
-					),
-				),
+				call(workspaceId, (api) => api.getPagePermissions({ pageId })),
 			members: (workspaceId) =>
-				call(workspaceId, () => api.getWorkspaceMembers({ workspaceId })).pipe(
-					Effect.flatMap((v) =>
-						decodeMembers(v).pipe(Effect.mapError(invalid)),
-					),
-				),
+				call(workspaceId, (api) => api.getWorkspaceMembers({ workspaceId })),
 			canManage: (workspaceId, pageId) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					api.checkPagePermission({ pageId, relation: "owner" }),
 				).pipe(Effect.map((r) => r.allowed)),
 			writePermissions: (workspaceId, pageId, revision, write) =>
-				call(workspaceId, () =>
+				call(workspaceId, (api) =>
 					api.writePagePermissions({
 						pageId,
 						set: [...write.set],
@@ -136,9 +120,9 @@ export class ShareApi extends Context.Service<
 					}),
 				).pipe(Effect.asVoid),
 			shareToken: (workspaceId, pageId) =>
-				call(workspaceId, () => api.getPageShare({ pageId })),
+				call(workspaceId, (api) => api.getPageShare({ pageId })),
 			setSharing: (workspaceId, pageId, enabled) =>
-				call(workspaceId, () => api.setPageSharing({ pageId, enabled })),
+				call(workspaceId, (api) => api.setPageSharing({ pageId, enabled })),
 		}),
 	);
 }
