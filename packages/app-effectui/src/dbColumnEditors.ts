@@ -7,13 +7,14 @@ import * as kit from "./ui/index.ts";
 
 const Col = ColumnMessage;
 
-export const OPTION = "application/x-notara-option";
+const OPTION = "application/x-notara-option";
 export const COLUMN = "application/x-notara-column";
-export const OptionInput = Html.ref("FieldOptionInput", "input");
+const OptionInput = Html.ref("FieldOptionInput", "input");
 const FormulaInput = Html.ref("FieldFormulaInput", "textarea");
 export const focusOption = HtmlCommand.focus(OptionInput, silent);
 export const focusFormula = HtmlCommand.focus(FormulaInput, silent);
 
+// OptionsEditor and FormulaEditor sit outside the header in the app:
 // they don't take its mono capitals.
 const plain =
 	"normal-case tracking-normal font-normal [font-family:var(--font-ui)] text-left text-[13px] text-text";

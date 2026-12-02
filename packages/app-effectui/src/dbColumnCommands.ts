@@ -36,7 +36,7 @@ export const ColumnMessage = UiSchema.TaggedEnum({
 });
 const Col = ColumnMessage;
 
-export const colDone = done<typeof Col.Type>(Col.SucceededWrite(), (reason) =>
+const colDone = done<typeof Col.Type>(Col.SucceededWrite(), (reason) =>
 	Col.FailedWrite({ reason }),
 );
 
