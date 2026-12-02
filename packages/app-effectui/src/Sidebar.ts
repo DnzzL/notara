@@ -475,7 +475,7 @@ export const SidebarNoDeps = Html.component({
 		const kids = (parentId: string | null) => childrenOf(shown, parentId);
 
 		const menu = (page: PageSummary) =>
-			kit.menu(h, { look: "sidebarPage" }).children(
+			kit.menu(h, { look: "sidebarPage", roving: true }).children(
 				kit
 					.menuItem(h, { look: "sidebarRow" })
 					.attr("role", "menuitem")

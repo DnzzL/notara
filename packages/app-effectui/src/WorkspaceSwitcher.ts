@@ -152,7 +152,7 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 						.on("mousedown", SwitcherMessage.ClosedMenu()),
 				model.open &&
 					kit
-						.menu(h, { look: "workspaces" })
+						.menu(h, { look: "workspaces", roving: true })
 						.attr("aria-label", "Workspaces")
 						.children(
 							h.div.class("p-1 border-b border-border").children(

@@ -494,7 +494,7 @@ export const ViewSwitcherNoDeps = Html.component({
 				);
 
 		const menu = kit
-			.menu(h, { look: "views" })
+			.menu(h, { look: "views", roving: true })
 			.style({ maxHeight: "320px", overflowY: "auto" })
 			.children(
 				kit
