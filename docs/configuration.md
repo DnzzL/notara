@@ -78,6 +78,27 @@ PostHog only loads after the user accepts the consent banner (GDPR opt-in). The 
 </details>
 
 <details>
+<summary><strong>Backups, retention and logs</strong> (optional)</summary>
+
+Environment values override what an admin saves in **Settings → Backups** (`settings.json`). Setting `BACKUP_DIR` or
+`S3_BUCKET` selects that target; `BACKUP_DIR` wins if both are set. How to back up and restore: [README](../README.md#upgrade-backup-and-restore).
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `BACKUP_DIR` | — | Local backup directory (mount it from outside `/data`). |
+| `BACKUP_TARGET` | — | Force the target: `off`, `local` or `s3`. |
+| `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | — | S3-compatible bucket and credentials. |
+| `S3_REGION` | `us-east-1` | Bucket region. |
+| `S3_ENDPOINT` | — | Custom endpoint (MinIO, R2, …). |
+| `S3_PREFIX` | `backups` | Key prefix inside the bucket. |
+| `S3_SCHEDULE` | `manual` | `manual`, `hourly`, `every6h`, `daily` or `weekly`. |
+| `S3_KEEP_LAST` | `10` | Backups kept; older ones are pruned. |
+| `TRASH_RETENTION_DAYS` | `30` | Days a trashed page stays restorable before it is purged. |
+| `LOG_LEVEL` | `Info` (`Debug` outside production) | `All`, `Trace`, `Debug`, `Info`, `Warning`, `Error`, `Fatal` or `None`. |
+| `NODE_ENV` | `production` | Any other value switches to the development log format and `Debug` level. |
+</details>
+
+<details>
 <summary><strong>Admin panel</strong> (optional)</summary>
 
 | Variable | Description |

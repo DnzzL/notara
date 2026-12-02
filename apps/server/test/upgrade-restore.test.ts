@@ -244,7 +244,7 @@ for (const PREV of TAGS)
 					"bun",
 					"-e",
 					`import { Effect } from "effect";
-				import { WorkspaceDb, WorkspaceDbLive } from ${JSON.stringify(path.join(import.meta.dir, "..", "src", "db.ts"))};
+				import { WorkspaceDb, WorkspaceDbLive } from ${JSON.stringify(path.join(import.meta.dir, "..", "src", "db", "db.ts"))};
 				await Effect.runPromise(Effect.gen(function* () { (yield* WorkspaceDb).getLayer("ws-seed"); }).pipe(Effect.provide(WorkspaceDbLive)));`,
 				],
 				{

@@ -71,7 +71,7 @@ When editing existing code:
 
 When your changes create orphans, remove imports/variables/functions that **your** changes made unused. Don't remove pre-existing dead code unless asked.
 
-Pre-existing TS errors in `apps/web` are **not yours** — don't fix them unless asked.
+Pre-existing TS errors in `apps/web` (none at NO-51) are **not yours** — don't fix them unless asked.
 
 The test: every changed line should trace directly to the user's request.
 
@@ -87,9 +87,10 @@ Transform vague tasks into verifiable goals:
 Standard verification on this repo:
 ```
 bun --bun tsc --noEmit -p apps/server   # server type-check
-bun --bun tsc --noEmit -p apps/web  # front type-check (ignore pre-existing errors)
-bun run --filter @notara/web test       # front tests (vitest)
-bun test apps/server/test               # 91 tests, ~1.3s
+bun --bun tsc --noEmit -p apps/web      # front type-check
+bun run --filter @notara/web test       # front tests (vitest): 367 tests, ~30s
+bun test apps/server/test               # 474 tests, ~2 min (+ `cd apps/server && bun test src`: 55)
+bash scripts/check-bundle-size.sh       # builds shared + web, compares .github/bundle-sizes.json
 ```
 
 If you can't run these, say so explicitly rather than claiming success.
