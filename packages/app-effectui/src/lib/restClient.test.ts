@@ -17,7 +17,7 @@ afterEach(() => {
 
 /** Stub fetch with one canned response, and capture what was sent. */
 function stub(response: Response) {
-	const calls: Array<{ url: string; init?: RequestInit }> = [];
+	const calls: Array<{ url: string; init?: RequestInit | undefined }> = [];
 	globalThis.fetch = (async (url: string, init?: RequestInit) => {
 		calls.push({ url, init });
 		return response;

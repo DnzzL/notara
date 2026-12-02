@@ -1,8 +1,4 @@
-import {
-	type DatabaseField,
-	type DatabaseRecord,
-	fieldTypeSpec,
-} from "@notara/shared";
+import { type DatabaseRecord, fieldTypeSpec } from "@notara/shared";
 
 export type FilterOperator =
 	| "contains"
@@ -55,16 +51,26 @@ export interface Sort {
 	direction: "asc" | "desc";
 }
 
+/** What the engine reads of a row: its values by field name. */
+type RowValues = { readonly values: { readonly [name: string]: unknown } };
+
+/** What the engine reads of a field. */
+type FieldInfo = {
+	readonly id: string;
+	readonly name: string;
+	readonly type: string;
+};
+
 export type RecordWithValues = {
 	record: DatabaseRecord;
 	values: Record<string, unknown>;
 };
 
-export function applyFilters(
-	records: RecordWithValues[],
-	fields: DatabaseField[],
-	filters: Filter[],
-): RecordWithValues[] {
+export function applyFilters<R extends RowValues>(
+	records: ReadonlyArray<R>,
+	fields: ReadonlyArray<FieldInfo>,
+	filters: ReadonlyArray<Filter>,
+): ReadonlyArray<R> {
 	if (filters.length === 0) return records;
 	return records.filter((row) =>
 		filters.every((filter) => {
@@ -116,11 +122,11 @@ export function applyFilters(
 	);
 }
 
-export function applySorts(
-	records: RecordWithValues[],
-	fields: DatabaseField[],
-	sorts: Sort[],
-): RecordWithValues[] {
+export function applySorts<R extends RowValues>(
+	records: ReadonlyArray<R>,
+	fields: ReadonlyArray<FieldInfo>,
+	sorts: ReadonlyArray<Sort>,
+): ReadonlyArray<R> {
 	if (sorts.length === 0) return records;
 	const result = [...records];
 	// Apply sorts from last to first so the first sort has highest precedence.
@@ -142,11 +148,11 @@ export function applySorts(
 	return result;
 }
 
-export function applyFiltersAndSorts(
-	records: RecordWithValues[],
-	fields: DatabaseField[],
-	filters: Filter[],
-	sorts: Sort[],
-): RecordWithValues[] {
+export function applyFiltersAndSorts<R extends RowValues>(
+	records: ReadonlyArray<R>,
+	fields: ReadonlyArray<FieldInfo>,
+	filters: ReadonlyArray<Filter>,
+	sorts: ReadonlyArray<Sort>,
+): ReadonlyArray<R> {
 	return applySorts(applyFilters(records, fields, filters), fields, sorts);
 }

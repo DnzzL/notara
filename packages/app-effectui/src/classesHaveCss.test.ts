@@ -141,11 +141,7 @@ const hasRule = (css: string, token: string) => {
 const orphans = async () => {
 	const tokens = used();
 	const stylesheet = `${src}styles.css`;
-	const authored = [
-		stylesheet,
-		`${src}public.css`,
-		resolve(src, "../../app/src/styles.css"),
-	]
+	const authored = [stylesheet, `${src}public.css`, `${src}base.css`]
 		.map(read)
 		.join("\n");
 	const tailwind = await compile(read(stylesheet), {

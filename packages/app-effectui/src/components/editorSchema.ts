@@ -96,8 +96,6 @@ export function sharedExtensions(blockType: string) {
 					new InputRule({
 						find: /\[([^\]]+)\]\(([^)\s]+)\)$/,
 						handler({ range, match, commands }) {
-							const _start = range.from;
-							const _end = range.to;
 							const text = match[1];
 							const url = match[2];
 							// Insert HTML with the link already baked in

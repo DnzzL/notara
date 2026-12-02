@@ -32,7 +32,7 @@ export interface MergeOperation {
 
 export interface SplitOperation {
 	/** Truncate the split block down to what stays before the cursor. */
-	updateBlock: { id: string; content: string; type?: string };
+	updateBlock: { id: string; content: string; type?: string | undefined };
 	/** The new block created from what was after the cursor. */
 	insertBlock: {
 		id: string;
