@@ -1,7 +1,7 @@
-import { Component, UiSchema } from "@effect/ui";
-import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Component, UiSchema } from "effect/ui";
+import { Html, HtmlSubscription } from "effect/ui/html";
 import { Templates } from "./shellQueries.ts";
 import * as kit from "./ui/index.ts";
 

@@ -1,7 +1,7 @@
-import { Command, Component, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Effect, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { square } from "./authChrome.ts";
 import { NotaraApi } from "./NotaraApi.ts";
 import { AdminDirectory } from "./queries.ts";

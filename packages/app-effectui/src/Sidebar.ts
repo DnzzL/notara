@@ -1,7 +1,7 @@
-import { Command, Component, Router, UiSchema } from "@effect/ui";
-import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, Router, UiSchema } from "effect/ui";
+import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html";
 import { childrenOf, type PageSummary } from "./domain.ts";
 import { EmojiPicker } from "./EmojiPicker.ts";
 import { failureLabel } from "./failure.ts";

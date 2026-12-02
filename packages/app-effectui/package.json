@@ -75,18 +75,16 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@e0b7cec",
-		"@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@e0b7cec",
 		"@notara/shared": "workspace:*",
 		"class-variance-authority": "^0.7.1",
-		"effect": "^4.1.6",
+		"effect": "^4.2.0",
 		"emojibase-data": "^17.0.0",
 		"@tiptap/core": "2.11.0",
 		"tailwind-merge": "^3.6.0",
 		"ulidx": "^2.3.0"
 	},
 	"devDependencies": {
-		"@effect/vitest": "^4.1.6",
+		"@effect/vitest": "^4.2.0",
 		"@tailwindcss/vite": "^4.3.0",
 		"tailwindcss": "^4.3.0",
 		"typescript": "^7.0.2",

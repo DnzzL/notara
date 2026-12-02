@@ -1,6 +1,6 @@
-import { Story } from "@effect/ui/testing";
 import { assert, it } from "@effect/vitest";
 import { Effect } from "effect";
+import { Story } from "effect/ui/testing";
 import { LoginMessage, LoginPageNoDeps, SignIn } from "./LoginPage.ts";
 
 it.effect(

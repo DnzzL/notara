@@ -1,6 +1,6 @@
-import { Command, Component, UiSchema } from "@effect/ui";
-import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html, HtmlSubscription } from "effect/ui/html";
 import { SharePageModal } from "./SharePageModal.ts";
 import { ShellApi } from "./ShellApi.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";

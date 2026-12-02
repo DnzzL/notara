@@ -1,7 +1,7 @@
-import { Command, Component, UiSchema } from "@effect/ui";
-import { Html, HtmlCommand } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html, HtmlCommand } from "effect/ui/html";
 import { isDirty, parseViewConfig, serializeViewConfig } from "#view-config";
 import {
 	DatabaseProvider,

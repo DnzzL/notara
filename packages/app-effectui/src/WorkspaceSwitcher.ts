@@ -1,7 +1,7 @@
-import { Command, Component, UiSchema } from "@effect/ui";
-import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html, HtmlSubscription } from "effect/ui/html";
 import { AuthApi } from "./AuthApi.ts";
 import { MyWorkspaceDetails } from "./adminQueries.ts";
 import { AppRoute } from "./routes.ts";

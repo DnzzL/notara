@@ -1,7 +1,7 @@
-import { Component } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Component } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { Instance } from "./queries.ts";
 
 const FALLBACK_SOURCE = "https://github.com/DnzzL/notara";

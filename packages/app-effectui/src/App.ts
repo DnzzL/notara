@@ -1,6 +1,6 @@
-import { Command, Component, Head, Router, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
+import { Command, Component, Head, Router, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { AdminPage } from "./AdminPage.ts";
 import { AgentsPage } from "./AgentsPage.ts";
 import { ForgetUser, IdentifyUser } from "./AnalyticsIdentity.ts";

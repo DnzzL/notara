@@ -1,7 +1,7 @@
-import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
-import { Locator, Story } from "@effect/ui/testing";
 import { it } from "@effect/vitest";
 import { Effect } from "effect";
+import { HtmlLocator, HtmlScene } from "effect/ui/html/testing";
+import { Locator, Story } from "effect/ui/testing";
 import { BoardMessage, BoardViewNoDeps } from "./BoardView.ts";
 import {
 	DatabaseProvider,

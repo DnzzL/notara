@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { ImportModal } from "./ImportModal.ts";
 import { WorkspaceContext } from "./WorkspaceContext.ts";
 import { WorkspaceSettingsModal } from "./WorkspaceSettingsModal.ts";

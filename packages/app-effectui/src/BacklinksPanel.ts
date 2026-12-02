@@ -1,7 +1,7 @@
-import { Command, Component, Router, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, Router, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { AppRoute } from "./routes.ts";
 import type { Backlink } from "./ShellApi.ts";
 import { PageBacklinks } from "./shellQueries.ts";

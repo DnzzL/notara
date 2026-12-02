@@ -1,5 +1,5 @@
-import { Command } from "@effect/ui";
 import { Effect, Layer, Schema } from "effect";
+import { Command } from "effect/ui";
 import { identify, resetAnalytics } from "#analytics";
 
 // Ties PostHog's distinct_id to the signed-in user (the user id, never the

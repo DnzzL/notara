@@ -1,7 +1,7 @@
-import { Component, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { parseViewConfig } from "#view-config";
 import { parseBlockJson } from "./BlockRenderers.ts";
 import { type Row, visibleRows } from "./dbDomain.ts";

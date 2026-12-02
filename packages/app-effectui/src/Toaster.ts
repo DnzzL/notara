@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import * as kit from "./ui/index.ts";
 
 // Toasts live in one Provider mounted at the shell root; any component below

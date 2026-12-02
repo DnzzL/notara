@@ -1,6 +1,6 @@
-import { HtmlScene } from "@effect/ui/html/testing";
-import { Story } from "@effect/ui/testing";
 import { Effect } from "effect";
+import { HtmlScene } from "effect/ui/html/testing";
+import { Story } from "effect/ui/testing";
 import {
 	WorkspaceContext,
 	type WorkspaceValue,

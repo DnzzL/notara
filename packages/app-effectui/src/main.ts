@@ -1,6 +1,6 @@
-import { Router } from "@effect/ui";
-import { BrowserHost, BrowserRouter } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
+import { Router } from "effect/ui";
+import { BrowserHost, BrowserRouter } from "effect/ui/html";
 import { AdminApi } from "./AdminApi.ts";
 import { App } from "./App.ts";
 import { AuthApi } from "./AuthApi.ts";

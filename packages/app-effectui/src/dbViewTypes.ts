@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html";
+import type { Html } from "effect/ui/html";
 import type { ViewType } from "./dbDomain.ts";
 import { ui } from "./dbUi.ts";
 import * as kit from "./ui/index.ts";

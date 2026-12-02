@@ -1,6 +1,6 @@
-import { Command, Component, Router, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
+import { Command, Component, Router, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { AuthApi } from "./AuthApi.ts";
 import { authCard, authField } from "./authChrome.ts";
 import { AppRoute } from "./routes.ts";

@@ -1,9 +1,9 @@
-import { Router } from "@effect/ui";
-import { HtmlLocator, HtmlPlay } from "@effect/ui/html/testing";
-import { Locator, TestHost } from "@effect/ui/testing";
 import { assert, it } from "@effect/vitest";
 import { Effect, Layer, Ref } from "effect";
 import { TestClock } from "effect/testing";
+import { Router } from "effect/ui";
+import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
+import { Locator, TestHost } from "effect/ui/testing";
 import { App } from "./App.ts";
 import { DbApi } from "./DbApi.ts";
 import { FakeAdminApi, FakeAuthApi } from "./fakes.ts";

@@ -1,9 +1,9 @@
-import { Router } from "@effect/ui";
-import { HtmlCommand } from "@effect/ui/html";
-import { HtmlLocator } from "@effect/ui/html/testing";
-import { Locator } from "@effect/ui/testing";
 import { assert, describe, it } from "@effect/vitest";
 import { Effect } from "effect";
+import { Router } from "effect/ui";
+import { HtmlCommand } from "effect/ui/html";
+import { HtmlLocator } from "effect/ui/html/testing";
+import { Locator } from "effect/ui/testing";
 import { AppRoute } from "./routes.ts";
 import {
 	orderHits,

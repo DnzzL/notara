@@ -1,6 +1,6 @@
-import { Command, Component, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { enableAnalyticsIfConsented, getConsent, setConsent } from "#consent";
 import * as kit from "./ui/index.ts";
 

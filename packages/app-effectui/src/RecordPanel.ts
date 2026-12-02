@@ -1,8 +1,8 @@
-import { Command, Component, Router, UiSchema } from "@effect/ui";
-import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html";
 import { fieldTypeSpec } from "@notara/shared";
 import { Effect, Layer, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, Router, UiSchema } from "effect/ui";
+import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html";
 import {
 	DatabaseProvider,
 	DatabaseProviderMessage,

@@ -1,6 +1,6 @@
-import type { Renderer } from "@effect/ui";
-import type { Html } from "@effect/ui/html";
 import { AsyncResult } from "effect/reactivity";
+import type { Renderer } from "effect/ui";
+import type { Html } from "effect/ui/html";
 import { CheckSquare, type Names, optionDot } from "./dbCells.ts";
 import { type Field, listValue, type RelatedRecord } from "./dbDomain.ts";
 import * as kit from "./ui/index.ts";

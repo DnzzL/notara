@@ -1,6 +1,6 @@
-import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
 import { describe, it } from "@effect/vitest";
 import { Effect } from "effect";
+import { HtmlLocator, HtmlScene } from "effect/ui/html/testing";
 import { testWorkspace } from "./testWorkspace.ts";
 import { BarEvents, WorkspaceBar } from "./WorkspaceBar.ts";
 import { WorkspaceContext } from "./WorkspaceContext.ts";

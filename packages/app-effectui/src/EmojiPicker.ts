@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui";
-import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html, HtmlSubscription } from "effect/ui/html";
 import emojiData from "emojibase-data/en/data.json" with { type: "json" };
 import messages from "emojibase-data/en/messages.json" with { type: "json" };
 import * as kit from "./ui/index.ts";

@@ -1,6 +1,6 @@
-import { Command, Component, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { AdminApi } from "./AdminApi.ts";
 import { ImportSummary } from "./adminDomain.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";

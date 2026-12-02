@@ -1,7 +1,7 @@
-import { Command, Component, Router, UiSchema } from "@effect/ui";
-import { Html, HtmlCommand } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, Router, UiSchema } from "effect/ui";
+import { Html, HtmlCommand } from "effect/ui/html";
 import type { PageSummary } from "./domain.ts";
 import { failureLabel } from "./failure.ts";
 import { WorkspacePages } from "./queries.ts";

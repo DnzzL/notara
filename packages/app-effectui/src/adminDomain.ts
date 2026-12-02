@@ -1,4 +1,4 @@
-import { Query } from "@effect/ui";
+import { Query } from "effect/ui";
 import {
 	ApiKeyCreated as ApiKeyCreatedRpc,
 	ApiKey as ApiKeyRpc,

@@ -1,7 +1,7 @@
-import { Command, Component, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { AppRoute } from "./routes.ts";
 import { ShareApi } from "./ShareApi.ts";
 import { PageShareToken, ShareTag } from "./shellQueries.ts";

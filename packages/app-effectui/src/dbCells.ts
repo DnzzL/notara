@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html";
+import type { Html } from "effect/ui/html";
 import { tryEvaluate } from "#formula";
 import { splitMultiSelect } from "#multi-select";
 import { type Field, listValue } from "./dbDomain.ts";

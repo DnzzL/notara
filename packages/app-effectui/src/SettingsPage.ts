@@ -1,7 +1,7 @@
-import { Component, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { AboutPanel } from "./AboutPanel.ts";
 import { ApiKeysPanel } from "./ApiKeysPanel.ts";
 import { MyWorkspaceDetails } from "./adminQueries.ts";

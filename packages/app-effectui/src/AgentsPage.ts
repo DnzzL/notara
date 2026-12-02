@@ -1,7 +1,7 @@
-import { Component } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Component } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { parseOperations } from "./domain.ts";
 import { legalPage } from "./Legal.ts";
 import { LlmsTxt } from "./queries.ts";

@@ -1,7 +1,7 @@
-import { Command, Component, UiSchema } from "@effect/ui";
-import { Html, HtmlCommand } from "@effect/ui/html";
 import { Effect, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html, HtmlCommand } from "effect/ui/html";
 import { PageSummary } from "./domain.ts";
 import { EmojiPicker } from "./EmojiPicker.ts";
 import { PageMenu } from "./PageMenu.ts";

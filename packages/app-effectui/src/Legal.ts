@@ -1,6 +1,6 @@
-import type { View } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
+import type { View } from "effect/ui";
+import { Html } from "effect/ui/html";
 
 type H = Html.H<never>;
 

@@ -1,7 +1,7 @@
-import { Command, Component, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { failureLabel } from "./failure.ts";
 import { PagesTag } from "./queries.ts";
 import { ShellApi, type TrashItem, TrashKind } from "./ShellApi.ts";

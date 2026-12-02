@@ -1,3 +1,4 @@
+import { Effect, Schema } from "effect";
 import {
 	Command,
 	Component,
@@ -5,9 +6,8 @@ import {
 	Router,
 	UiSchema,
 	type View,
-} from "@effect/ui";
-import { Html, HtmlFiles, HtmlSubscription } from "@effect/ui/html";
-import { Effect, Schema } from "effect";
+} from "effect/ui";
+import { Html, HtmlFiles, HtmlSubscription } from "effect/ui/html";
 import { ulid } from "ulidx";
 import {
 	blockDepths,

@@ -1,7 +1,7 @@
-import { Component, Query } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Effect, Queue, Schema, Stream } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Component, Query } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { CurrentUser } from "./adminQueries.ts";
 
 export const Collaborator = Schema.Struct({

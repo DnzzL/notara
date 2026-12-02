@@ -31,7 +31,6 @@
     "packages/*"
   ],
   "overrides": {
-    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@e0b7cec",
     "@tiptap/core": "2.11.0",
     "@tiptap/pm": "2.11.0",
     "@tiptap/react": "2.11.0",

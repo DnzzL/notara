@@ -1,8 +1,8 @@
-import { Component } from "@effect/ui";
-import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
-import { Locator } from "@effect/ui/testing";
 import { assert, describe, it } from "@effect/vitest";
 import { Effect } from "effect";
+import { Component } from "effect/ui";
+import { HtmlLocator, HtmlScene } from "effect/ui/html/testing";
+import { Locator } from "effect/ui/testing";
 import { AboutPanel } from "./AboutPanel.ts";
 import { AdminMessage, AdminPageNoDeps, DeleteUser } from "./AdminPage.ts";
 import { AgentsPage } from "./AgentsPage.ts";

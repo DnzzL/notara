@@ -1,7 +1,7 @@
-import { Command, Component, Router, UiSchema } from "@effect/ui";
-import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, Router, UiSchema } from "effect/ui";
+import { Html, HtmlSubscription } from "effect/ui/html";
 import { BacklinksPanel } from "./BacklinksPanel.ts";
 import { BlockEditor } from "./BlockEditor.ts";
 import { DemoBanner } from "./DemoBanner.ts";

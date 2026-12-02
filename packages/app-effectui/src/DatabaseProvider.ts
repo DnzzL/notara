@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { parseViewConfig } from "#view-config";
 import { FilterSchema, SavedView, SortSchema, ViewType } from "./dbDomain.ts";
 

@@ -1,6 +1,6 @@
-import { Command, Router, UiSchema } from "@effect/ui";
-import { Html, HtmlSubscription } from "@effect/ui/html";
 import { Schema } from "effect";
+import { Command, Router, UiSchema } from "effect/ui";
+import { Html, HtmlSubscription } from "effect/ui/html";
 import * as kit from "./ui/index.ts";
 
 export const ChromeMessage = UiSchema.TaggedEnum({

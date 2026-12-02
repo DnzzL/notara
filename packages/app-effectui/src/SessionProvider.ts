@@ -1,7 +1,7 @@
-import { UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { CurrentUser } from "./adminQueries.ts";
 
 // Shared state for everything below the signed-in gate: who is looking. Panels

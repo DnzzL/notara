@@ -1,6 +1,6 @@
-import { Mount } from "@effect/ui";
 import { Editor, Extension, getHTMLFromFragment } from "@tiptap/core";
 import { Effect, Queue, Schema, Stream } from "effect";
+import { Mount } from "effect/ui";
 import { ulid } from "ulidx";
 import { mergeBlocks } from "#block-document";
 import { applyFocus } from "#block-editing";

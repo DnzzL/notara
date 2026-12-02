@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html";
+import type { Html } from "effect/ui/html";
 import { type Look, looks } from "./looks.ts";
 import { type Core, coreClass } from "./recipe.ts";
 

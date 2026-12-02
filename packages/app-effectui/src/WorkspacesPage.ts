@@ -1,7 +1,7 @@
-import { Command, Component, Router, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Command, Component, Router, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { AdminApi } from "./AdminApi.ts";
 import { slugify, WorkspacesTag } from "./adminDomain.ts";
 import { MyWorkspaceDetails } from "./adminQueries.ts";

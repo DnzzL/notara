@@ -1,7 +1,7 @@
-import { Component, UiSchema } from "@effect/ui";
-import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { Component, UiSchema } from "effect/ui";
+import { Html } from "effect/ui/html";
 import { WorkspacePages } from "./queries.ts";
 import { AppRoute } from "./routes.ts";
 import { WorkspaceMembers } from "./shellQueries.ts";
