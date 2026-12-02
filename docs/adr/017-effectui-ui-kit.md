@@ -24,7 +24,7 @@ explicit allow-list), `.class(...)` chained onto a `kit.*(...)` call fails (`CLA
 
 ## Rejected
 
-- Dropping `.class` from the kit's return type: the builder is a `Shorthand` of `@effect/ui`, so the type would be rebuilt by hand; a test that reads the chain is cheaper and says why.
+- Dropping `.class` from the kit's return type: the builder is a `Shorthand` of `effect/ui`, so the type would be rebuilt by hand; a test that reads the chain is cheaper and says why.
 - Free `className` prop on the kit: reopens the hole (any string, no CSS check).
 - One variant per visual quirk in the core recipe: ~60 one-off buttons would bloat `variant`; a named look
   keeps the core four small and the quirks greppable.
