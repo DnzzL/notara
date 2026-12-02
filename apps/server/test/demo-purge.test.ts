@@ -10,9 +10,9 @@ import {
 	WorkspaceDb,
 	WorkspaceDbLive,
 	workspaceDbFile,
-} from "../src/db.js";
-import { purgeExpiredDemos } from "../src/demo.js";
-import { runPlatformMigrations } from "../src/platform-db.js";
+} from "../src/db/db.js";
+import { runPlatformMigrations } from "../src/db/platform-db.js";
+import { purgeExpiredDemos } from "../src/platform/demo.js";
 
 function makeTestPlatformDb() {
 	const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "notara-demo-test-"));

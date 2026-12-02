@@ -18,10 +18,10 @@ import {
 } from "@notara/shared";
 import { Cause, Effect, Exit, Option, Schema } from "effect";
 import type { SqlClient } from "effect/sql";
-import { makeSqliteLayer } from "../src/db.js";
+import { makeSqliteLayer } from "../src/db/db.js";
 import * as Pages from "../src/handlers/pages.js";
-import { failureResponse } from "../src/http-error.js";
-import { dieUnlessApiError } from "../src/rpc-handlers.js";
+import { failureResponse } from "../src/platform/http-error.js";
+import { dieUnlessApiError } from "../src/rpc/handlers.js";
 
 const migrationsDir = path.join(
 	import.meta.dirname || __dirname,

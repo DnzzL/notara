@@ -17,9 +17,9 @@
 import { AuthError } from "@notara/shared";
 import { Effect } from "effect";
 import type { SqlClient } from "effect/sql";
-import * as Permissions from "./handlers/permissions.js";
+import type { PlatformDb } from "../db/platform-db.js";
+import * as Permissions from "../handlers/permissions.js";
 import * as Membership from "./membership.js";
-import type { PlatformDb } from "./platform-db.js";
 import { CurrentUser, fromCheck, type Policy, policy } from "./policy.js";
 
 // ── Workspace ────────────────────────────────────────────────────────────────

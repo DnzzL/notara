@@ -2,7 +2,7 @@ import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { Effect } from "effect";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
-import { healthResponse } from "../src/health.js";
+import { healthResponse } from "../src/platform/health.js";
 
 const run = (db: Database) =>
 	Effect.runPromise(healthResponse(db)).then((r) =>

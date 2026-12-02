@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 import { ulid } from "ulidx";
-import { WorkspaceDb } from "../db.js";
+import { WorkspaceDb } from "../db/db.js";
 
 const STARTER_BLOCKS: ReadonlyArray<{ type: string; content: string }> = [
 	{ type: "paragraph", content: "<p></p>" },

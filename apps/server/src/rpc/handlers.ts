@@ -13,28 +13,28 @@ import {
 	RecordFieldValue,
 } from "@notara/shared";
 import { Effect } from "effect";
-import { typedOperations } from "./api-v1/operations.js";
-import { trackChange } from "./change-events.js";
-import * as ApiKeys from "./handlers/api-keys.js";
-import * as Audit from "./handlers/audit.js";
-import * as Blocks from "./handlers/blocks.js";
-import * as Databases from "./handlers/databases.js";
-import * as ImportExport from "./handlers/importExport.js";
-import * as Onboarding from "./handlers/onboarding.js";
-import * as PageShares from "./handlers/page-shares.js";
-import * as Pages from "./handlers/pages.js";
-import * as Permissions from "./handlers/permissions.js";
-import * as Search from "./handlers/search.js";
-import * as Templates from "./handlers/templates.js";
-import * as Workspaces from "./handlers/workspaces.js";
-import { track } from "./observability.js";
-import { presence } from "./presence/index.js";
 import {
 	getSessionUser,
 	requireWorkspaceOwner,
 	requireWorkspaceRole,
 	withAuthedWorkspace,
-} from "./workspace-context.js";
+} from "../auth/workspace-context.js";
+import * as ApiKeys from "../handlers/api-keys.js";
+import * as Audit from "../handlers/audit.js";
+import * as Blocks from "../handlers/blocks.js";
+import * as Databases from "../handlers/databases.js";
+import * as ImportExport from "../handlers/importExport.js";
+import * as Onboarding from "../handlers/onboarding.js";
+import * as PageShares from "../handlers/page-shares.js";
+import * as Pages from "../handlers/pages.js";
+import * as Permissions from "../handlers/permissions.js";
+import * as Search from "../handlers/search.js";
+import * as Templates from "../handlers/templates.js";
+import * as Workspaces from "../handlers/workspaces.js";
+import { track } from "../platform/observability.js";
+import { trackChange } from "../realtime/change-events.js";
+import { presence } from "../realtime/presence/index.js";
+import { typedOperations } from "../rest/operations.js";
 
 /**
  * Keep the API's declared failures (`error: ApiError` on every RPC) in the error

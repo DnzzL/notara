@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
-import { makeSqliteLayer } from "../src/db.js";
+import { makeSqliteLayer } from "../src/db/db.js";
+import { applyMigrations, checkForeignKeys } from "../src/db/platform-db.js";
 import * as Databases from "../src/handlers/databases.js";
-import { applyMigrations, checkForeignKeys } from "../src/platform-db.js";
 
 const MIGRATIONS = path.join(import.meta.dir, "..", "migrations");
 const dirs: string[] = [];

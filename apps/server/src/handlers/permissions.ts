@@ -12,9 +12,9 @@ import {
 } from "@notara/shared";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
-import * as Acl from "../acl.js";
-import * as Membership from "../membership.js";
-import type { PlatformDb } from "../platform-db.js";
+import * as Acl from "../auth/acl.js";
+import * as Membership from "../auth/membership.js";
+import type { PlatformDb } from "../db/platform-db.js";
 import * as Blocks from "./blocks.js";
 
 export type AclRelation = Acl.Relation;

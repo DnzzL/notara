@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
-import { makeSqliteLayer } from "../src/db.js";
+import { makeSqliteLayer } from "../src/db/db.js";
+import { applyMigrations } from "../src/db/platform-db.js";
 import * as Blocks from "../src/handlers/blocks.js";
-import { applyMigrations } from "../src/platform-db.js";
 
 const dirs: string[] = [];
 afterEach(() => {

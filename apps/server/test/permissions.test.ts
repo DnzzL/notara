@@ -4,10 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Effect, Layer } from "effect";
-import { makeSqliteLayer } from "../src/db.js";
+import { makeSqliteLayer } from "../src/db/db.js";
+import { PlatformDb, runPlatformMigrations } from "../src/db/platform-db.js";
 import * as Pages from "../src/handlers/pages.js";
 import * as Permissions from "../src/handlers/permissions.js";
-import { PlatformDb, runPlatformMigrations } from "../src/platform-db.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

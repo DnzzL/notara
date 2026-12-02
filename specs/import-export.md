@@ -9,12 +9,12 @@ Implement import/export functionality for the Notara application. This includes:
 - Export all pages as a directory structure (for ZIP)
 
 ## Architecture
-- Import logic: `packages/server/src/import/notion.ts` (already partially exists)
-- Export logic: `packages/server/src/export/page.ts` (new)
-- RPC handlers: `packages/server/src/handlers/importExport.ts` (new)
+- Import logic: `apps/server/src/import/notion.ts` (already partially exists)
+- Export logic: `apps/server/src/export/page.ts` (new)
+- RPC handlers: `apps/server/src/handlers/importExport.ts` (new)
 - RPC schemas: `packages/shared/src/schema.ts` (extend)
 - RPC endpoints: `packages/shared/src/api.ts` (extend)
-- Server wiring: `packages/server/src/index.ts` (extend)
+- Server wiring: `apps/server/src/index.ts` (extend)
 
 ---
 
@@ -98,7 +98,7 @@ Add RPC endpoints before the closing `);` of `RpcGroup.make`:
 
 **Depends on:** (can run in parallel with Task 1)
 
-### Create: packages/server/src/export/page.ts
+### Create: apps/server/src/export/page.ts
 
 Create the export module with these functions:
 
@@ -138,7 +138,7 @@ Create the export module with these functions:
 
 **Depends on:** Task 1, Task 2
 
-### Create: packages/server/src/handlers/importExport.ts
+### Create: apps/server/src/handlers/importExport.ts
 
 Create handler functions that wire up the import/export logic:
 
@@ -175,7 +175,7 @@ export function exportAll(outputDir: string) {
 
 **Depends on:** Task 1, Task 3
 
-### Modify: packages/server/src/index.ts
+### Modify: apps/server/src/index.ts
 
 Add import at the top:
 ```typescript
@@ -200,7 +200,7 @@ Add to `rpcHandlersLayer` (before the closing `});`):
 
 **Depends on:** Task 2, Task 3
 
-### Create: packages/server/test/export.test.ts
+### Create: apps/server/test/export.test.ts
 
 Test the export functions:
 
@@ -208,7 +208,7 @@ Test the export functions:
 2. `csvEscape` - test CSV escaping edge cases
 3. `sanitizeFilename` - test filename sanitization
 
-### Create: packages/server/test/importExport.test.ts
+### Create: apps/server/test/importExport.test.ts
 
 Integration tests (mock SQL):
 
@@ -225,8 +225,8 @@ Integration tests (mock SQL):
 
 After completing all tasks:
 1. `npx tsc --noEmit 2>&1 | grep "src/"` - should show no new errors
-2. `bun test packages/server/test/export.test.ts` - export tests pass
-3. `bun test packages/server/test/importExport.test.ts` - integration tests pass
+2. `bun test apps/server/test/export.test.ts` - export tests pass
+3. `bun test apps/server/test/importExport.test.ts` - integration tests pass
 4. Import a Notion export directory - pages and databases imported
 5. Export a page - markdown file generated with correct formatting
 6. Export a database - CSV file with headers and data rows

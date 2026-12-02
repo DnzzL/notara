@@ -4,12 +4,12 @@ import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 import { ulid } from "ulidx";
-import { BLOCK_COLS } from "../mappers.js";
+import { BLOCK_COLS } from "../db/mappers.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Go up from src/handlers/ to packages/ to repo root
+// Go up from src/handlers/ to apps/ to repo root
 const rootDir = join(__dirname, "../../../..");
 
 const ATTACHMENTS_DIR = (() => {

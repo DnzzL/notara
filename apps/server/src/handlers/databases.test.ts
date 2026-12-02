@@ -11,7 +11,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
-import { makeSqliteLayer } from "../db.js";
+import { makeSqliteLayer } from "../db/db.js";
 import * as Databases from "./databases.js";
 
 const testDbPath = path.join(os.tmpdir(), `test-databases-${Date.now()}.db`);

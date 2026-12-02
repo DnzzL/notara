@@ -1,4 +1,4 @@
-# ADR-011: Effect 4.0.0 LTS Everywhere, `packages/cli` Ported to `effect/cli`
+# ADR-011: Effect 4.0.0 LTS Everywhere, `apps/cli` Ported to `effect/cli`
 
 **Status:** Accepted
 **Date:** 2026-10-01
@@ -7,14 +7,14 @@
 ## Context
 
 ADR-010 moved `shared`, `server` and `app` to `effect@4.0.0-rc.112` and froze
-`packages/cli` on Effect 3, because no v4-compatible `@effect/cli` existed. Effect
+`apps/cli` on Effect 3, because no v4-compatible `@effect/cli` existed. Effect
 4.0 shipped on 2026-09-30 with a long-term support policy — bug fixes until
 September 2029 — so the RC pin lost its reason: the RC's interfaces were "presumed
 final", 4.0.0's are contractually supported. The RC surface also still used the
 `effect/unstable/*` import paths that 4.0.0 dropped without compatibility exports.
 
 Meanwhile the workspace ran two Effect majors and an RC at once: one runtime and
-type graph for `shared`/`server`/`app`, another for `packages/cli`, plus v3-only
+type graph for `shared`/`server`/`app`, another for `apps/cli`, plus v3-only
 packages (`@effect/cli`, `@effect/platform`, `@effect/printer`, `@effect/printer-ansi`)
 that receive no v4 release.
 
@@ -25,13 +25,13 @@ that receive no v4 release.
   the ecosystem releases in lockstep, so a `^` range on one package can drift from
   its siblings between installs.
 - Current pin: `4.2.0` for `effect` and every `@effect/*` runtime package, in every
-  package including `app-effectui`. Effect UI ships inside `effect` from 4.2
+  package including `apps/web`. Effect UI ships inside `effect` from 4.2
   (`effect/ui`, `effect/ui/html`, `effect/ui/kit`, `effect/ui/testing`), so no
   separate UI package or preview pin remains. One copy in the lockfile; no Vite
   alias or `overrides` entry to force it.
 - Import paths: `effect/unstable/*` → `effect/*` (40 source files, mechanical; the
   migration guide's rename maps cover everything else).
-- `packages/cli`: ported to `effect/cli` — the CLI now ships inside the core
+- `apps/cli`: ported to `effect/cli` — the CLI now ships inside the core
   package, which has zero runtime dependencies — plus `@effect/platform-node@4.0.0`.
   Dropped `@effect/cli`, `@effect/platform`, `@effect/printer`, `@effect/printer-ansi`.
   The port is the guide's rename map: `Options` → `Flag`, `Args` → `Argument`,

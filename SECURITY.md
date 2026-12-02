@@ -30,7 +30,7 @@ Credit in the release notes if you want it.
 
 ## Scope
 
-In scope: the server (`packages/server`), the web app (`packages/app-effectui`), the CLI,
+In scope: the server (`apps/server`), the web app (`apps/web`), the CLI,
 the Electron app, the shared RPC schema, and the published Docker image —
 authentication and session handling, workspace/permission checks, data exposure
 across workspaces, injection, and RCE.

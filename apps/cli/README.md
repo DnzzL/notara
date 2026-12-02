@@ -10,7 +10,7 @@ bun install
 
 # 1. Run a key:  Notara → Settings → API keys  (format: ntr_...)
 # 2. Find your workspace id:
-NOTARA_API_KEY=ntr_xxx bun packages/cli/src/main.ts workspaces list
+NOTARA_API_KEY=ntr_xxx bun apps/cli/src/main.ts workspaces list
 
 # 3. Export defaults so you don't repeat them
 export NOTARA_URL=http://localhost:3000      # default

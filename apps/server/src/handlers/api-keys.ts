@@ -1,8 +1,8 @@
 import { ApiKey, ApiKeyCreated } from "@notara/shared";
 import { Effect } from "effect";
 import { ulid } from "ulidx";
-import { generateApiKey } from "../api-v1/auth.js";
-import { PlatformDb } from "../platform-db.js";
+import { PlatformDb } from "../db/platform-db.js";
+import { generateApiKey } from "../rest/auth.js";
 
 type ApiKeyRow = {
 	id: string;

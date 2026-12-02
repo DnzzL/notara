@@ -5,14 +5,14 @@
  * change fails; an additive one passes. After an intentional, additive change,
  * refresh the snapshot:
  *
- *   UPDATE_OPENAPI_SNAPSHOT=1 bun test packages/server/test/openapi-breaking.test.ts
+ *   UPDATE_OPENAPI_SNAPSHOT=1 bun test apps/server/test/openapi-breaking.test.ts
  *
  * Not a general JSON-schema differ: a few rules, each one a way an integrator's
  * script or agent stops working.
  */
 import { describe, expect, test } from "bun:test";
 import { readFileSync, writeFileSync } from "node:fs";
-import { spec } from "../src/api-v1/openapi.js";
+import { spec } from "../src/rest/openapi.js";
 
 const SNAPSHOT = new URL("./fixtures/openapi.snapshot.json", import.meta.url);
 

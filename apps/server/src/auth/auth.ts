@@ -1,10 +1,10 @@
 import { betterAuth } from "better-auth";
 import { anonymous } from "better-auth/plugins/anonymous";
 import { BunSqliteDialect } from "kysely-bun-sqlite";
-import { demoMode } from "./demo.js";
-import { BASE_URL, sendEmail } from "./email.js";
-import { track } from "./observability.js";
-import { platformDb } from "./platform-db.js";
+import { platformDb } from "../db/platform-db.js";
+import { demoMode } from "../platform/demo.js";
+import { BASE_URL, sendEmail } from "../platform/email.js";
+import { track } from "../platform/observability.js";
 
 const button = (label: string, url: string) =>
 	`<p><a href="${url}" style="background:#5B5EF4;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">${label}</a></p>`;

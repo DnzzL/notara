@@ -71,7 +71,7 @@ When editing existing code:
 
 When your changes create orphans, remove imports/variables/functions that **your** changes made unused. Don't remove pre-existing dead code unless asked.
 
-Pre-existing TS errors in `packages/app-effectui` are **not yours** — don't fix them unless asked.
+Pre-existing TS errors in `apps/web` are **not yours** — don't fix them unless asked.
 
 The test: every changed line should trace directly to the user's request.
 
@@ -86,10 +86,10 @@ Transform vague tasks into verifiable goals:
 
 Standard verification on this repo:
 ```
-bun --bun tsc --noEmit -p packages/server   # server type-check
-bun --bun tsc --noEmit -p packages/app-effectui  # front type-check (ignore pre-existing errors)
-bun run --filter @notara/app-effectui test       # front tests (vitest)
-bun test packages/server/test               # 91 tests, ~1.3s
+bun --bun tsc --noEmit -p apps/server   # server type-check
+bun --bun tsc --noEmit -p apps/web  # front type-check (ignore pre-existing errors)
+bun run --filter @notara/web test       # front tests (vitest)
+bun test apps/server/test               # 91 tests, ~1.3s
 ```
 
 If you can't run these, say so explicitly rather than claiming success.
@@ -100,9 +100,9 @@ If you can't run these, say so explicitly rather than claiming success.
 
 - **Commercial posture is settled: open source, free.** Notara is licensed under **AGPL-3.0-or-later** from `v0.1.3` on (releases up to `v0.1.2` shipped under FSL-1.1-ALv2 and keep those terms). No purchase, no subscription, no cloud, no entitlements service. Contributions are inbound = outbound with no CLA. A future Team tier (SSO/multi-workspace) would be a dual-licensing decision, not a licence-text reservation — gate it only at seat-add if it ever lands. See `docs/adr/005-agpl.md` (supersedes 004). (The earlier €29/Polar commercial model is retired; its ADRs 002/003 are kept as private local notes, gitignored — not in the repo.)
 
-- **No scattered tier/plan checks. Ever.** If a future Team tier lands, gating goes in `withAuthedWorkspace` (`packages/server/src/workspace-context.ts`) — and *only* there, at seat-add. Not in `createPage`, `createBlock`, `createDatabase`, or any other handler. If you find yourself reaching for an `entitlements` framework for 2 tiers, stop.
+- **No scattered tier/plan checks. Ever.** If a future Team tier lands, gating goes in `withAuthedWorkspace` (`apps/server/src/workspace-context.ts`) — and *only* there, at seat-add. Not in `createPage`, `createBlock`, `createDatabase`, or any other handler. If you find yourself reaching for an `entitlements` framework for 2 tiers, stop.
 
-- **Mono-instance is intentional.** The rate limiter and presence state are in-process. Don't propose Redis-backed swaps; scale up the VM. Documented in `packages/server/src/middleware.ts`.
+- **Mono-instance is intentional.** The rate limiter and presence state are in-process. Don't propose Redis-backed swaps; scale up the VM. Documented in `apps/server/src/middleware.ts`.
 
 - **No new third-party SDK without updating `/privacy` in the same commit.** Privacy policy must reflect what the code actually does. Same rule for cookie banner: any new non-essential storage flows through `consent.ts`.
 
@@ -111,7 +111,7 @@ If you can't run these, say so explicitly rather than claiming success.
 ## 6. Architectural Map (just enough)
 
 ```
-packages/server/src/
+apps/server/src/
   index.ts                  RPC + REST + auth wiring; layer composition
   auth.ts                   Better Auth: email/Google, verification, welcome email
   observability.ts          PostHog errors + 4 funnel events + JSON logger
@@ -122,7 +122,7 @@ packages/server/src/
     permissions.ts          Zanzibar ACL checks
     workspaces.ts           seats live here; future tier gate would too
 
-packages/app-effectui/src/  THE front (Effect UI), the only one: Docker, CI, Electron. Owns its runtime modules
+apps/web/src/  THE front (Effect UI), the only one: Docker, CI, Electron. Owns its runtime modules
                             (rpc-client, lib/, components/ = TipTap schema + page-ref menu) and styles (base.css)
   analytics.ts              posthog-js wrapper
   consent.ts                GDPR opt-in state (localStorage)

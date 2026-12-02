@@ -44,10 +44,10 @@ Setup, run, build, and test instructions live in the [docs/development.md](./doc
 Before opening a PR, please make sure the standard checks pass:
 
 ```bash
-bun test packages/server/test            # server tests (not bare `bun test`: it picks up the Playwright specs)
-bun run --filter @notara/app-effectui test   # front tests (vitest)
-bun --bun tsc --noEmit -p packages/server
-bun --bun tsc --noEmit -p packages/app-effectui
+bun test apps/server/test            # server tests (not bare `bun test`: it picks up the Playwright specs)
+bun run --filter @notara/web test   # front tests (vitest)
+bun --bun tsc --noEmit -p apps/server
+bun --bun tsc --noEmit -p apps/web
 ```
 
 Keep changes surgical: touch only what the fix/feature needs, and match the surrounding
@@ -129,9 +129,9 @@ Run before merging to catch regressions: `bun run pre-merge`
 
 **Bundle-size** (`bash scripts/check-bundle-size.sh`, `bun run check-bundle-size`)
 
-- Builds packages/app-effectui (Vite) + packages/shared (tsc) and compares output sizes
+- Builds apps/web (Vite) + packages/shared (tsc) and compares output sizes
   against the baseline in `.github/bundle-sizes.json`.
 - Fails if any tracked file grows by more than **10%** (configurable as first arg).
-- Update baseline: `bash scripts/check-bundle-size.sh --update` (keys stay hash-free, e.g. `packages/app-effectui/dist/assets/index.js`).
+- Update baseline: `bash scripts/check-bundle-size.sh --update` (keys stay hash-free, e.g. `apps/web/dist/assets/index.js`).
 
 Be kind; assume good intent. Reviews are about the change, not the person.

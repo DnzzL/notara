@@ -10,7 +10,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { typedOperations } from "../src/api-v1/operations.js";
+import { typedOperations } from "../src/rest/operations.js";
 import { bootServer } from "./boot-server.js";
 
 const DATA_DIR = join(tmpdir(), `notara-mcp-${process.pid}`);

@@ -24,9 +24,9 @@
 import type { ApiError } from "@notara/shared";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
-import { WorkspaceDb } from "../db.js";
-import * as Membership from "../membership.js";
-import type { PlatformDb } from "../platform-db.js";
+import * as Membership from "../auth/membership.js";
+import { WorkspaceDb } from "../db/db.js";
+import type { PlatformDb } from "../db/platform-db.js";
 import { checkPagePermission } from "./permissions.js";
 
 /**

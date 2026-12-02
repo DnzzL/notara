@@ -31,7 +31,7 @@
  */
 import { AuthError } from "@notara/shared";
 import { Context, Effect } from "effect";
-import type { ApiKeyScope } from "./api-v1/scope.js";
+import type { ApiKeyScope } from "../rest/scope.js";
 
 /**
  * The authenticated caller.

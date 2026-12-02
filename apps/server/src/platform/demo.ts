@@ -1,6 +1,6 @@
 import type { Database } from "bun:sqlite";
-import { deleteWorkspaceDb } from "./db.js";
-import { platformDb } from "./platform-db.js";
+import { deleteWorkspaceDb } from "../db/db.js";
+import { platformDb } from "../db/platform-db.js";
 
 /**
  * Hosted-demo mode. Off unless explicitly switched on, because it turns on

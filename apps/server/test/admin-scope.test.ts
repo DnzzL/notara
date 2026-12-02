@@ -11,7 +11,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { SCOPE_REFUSAL } from "../src/api-v1/scope.js";
+import { SCOPE_REFUSAL } from "../src/rest/scope.js";
 import { bootServer } from "./boot-server.js";
 
 const DATA_DIR = join(tmpdir(), `notara-admin-scope-${process.pid}`);

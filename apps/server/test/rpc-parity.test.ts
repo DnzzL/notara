@@ -12,7 +12,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { AppRpc } from "@notara/shared";
-import { typedOperations } from "../src/api-v1/operations.js";
+import { typedOperations } from "../src/rest/operations.js";
 
 /** RPC name -> operationId, where the two names differ. */
 const RENAMED: Record<string, string> = {

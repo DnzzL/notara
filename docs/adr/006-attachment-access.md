@@ -100,7 +100,7 @@ therefore not a key to the workspace's uploads, and the authenticated
 `GET /attachments/:fileName` route is unchanged — a stranger still gets 401 there.
 
 The publisher's own access is re-checked on every read, so locking a page cuts its images
-as surely as it cuts its text. See `packages/server/src/handlers/public-page.ts`.
+as surely as it cuts its text. See `apps/server/src/handlers/public-page.ts`.
 
 ## Related
 

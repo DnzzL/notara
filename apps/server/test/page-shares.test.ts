@@ -13,8 +13,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Effect, Layer } from "effect";
+import { PlatformDb, runPlatformMigrations } from "../src/db/platform-db.js";
 import * as PageShares from "../src/handlers/page-shares.js";
-import { PlatformDb, runPlatformMigrations } from "../src/platform-db.js";
 
 let db: Database;
 let tmpDir: string;

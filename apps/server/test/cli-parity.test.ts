@@ -9,7 +9,7 @@ import { describe, expect, test } from "bun:test";
 import { Context } from "effect";
 import type { Command } from "effect/cli";
 import { OperationId, root } from "../../cli/src/commands.js";
-import { typedOperations } from "../src/api-v1/operations.js";
+import { typedOperations } from "../src/rest/operations.js";
 
 const declaredOperationIds = (cmd: Command.Command.Any): string[] => [
 	...Context.getOption(cmd.annotations, OperationId).pipe((o) =>

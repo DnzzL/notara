@@ -2,10 +2,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { AuthError } from "@notara/shared";
 import { Data, Effect } from "effect";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
-import { auth } from "../auth.js";
-import type { Editor } from "../editor.js";
-import * as Membership from "../membership.js";
-import { PlatformDb } from "../platform-db.js";
+import { auth } from "../auth/auth.js";
+import * as Membership from "../auth/membership.js";
+import { PlatformDb } from "../db/platform-db.js";
+import type { Editor } from "../handlers/editor.js";
 import type { ApiKeyScope } from "./scope.js";
 
 // ── Error type ────────────────────────────────────────────────────────────────

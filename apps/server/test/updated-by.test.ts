@@ -10,7 +10,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sha256 } from "../src/api-v1/auth.js";
+import { sha256 } from "../src/rest/auth.js";
 import { bootServer } from "./boot-server.js";
 
 const DATA_DIR = join(tmpdir(), `notara-updated-by-${process.pid}`);

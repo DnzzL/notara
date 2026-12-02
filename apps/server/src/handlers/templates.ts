@@ -4,7 +4,7 @@ import { fieldTypeSpec, NotFoundError } from "@notara/shared";
 import { Effect } from "effect";
 import { SqlClient, type SqlError } from "effect/sql";
 import { ulid } from "ulidx";
-import { PAGE_COLS, pageFromRow } from "../mappers.js";
+import { PAGE_COLS, pageFromRow } from "../db/mappers.js";
 import type { PageDef, TemplateDef } from "../templates/_kit.js";
 
 /**

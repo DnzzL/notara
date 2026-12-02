@@ -5,8 +5,8 @@ import os from "node:os";
 import path from "node:path";
 import { Effect, Layer } from "effect";
 import type { SqlClient } from "effect/sql";
-import { makeSqliteLayer } from "../db.js";
-import { PlatformDb } from "../platform-db.js";
+import { makeSqliteLayer } from "../db/db.js";
+import { PlatformDb } from "../db/platform-db.js";
 import * as Permissions from "./permissions.js";
 
 // ── Test helpers ──────────────────────────────────────────────────────────────

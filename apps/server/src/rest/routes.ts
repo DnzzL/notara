@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
-import { makeChangeStreamHandler } from "../change-events.js";
-import { WorkspaceDb } from "../db.js";
-import { BASE_URL } from "../email.js";
+import { WorkspaceDb } from "../db/db.js";
+import { BASE_URL } from "../platform/email.js";
+import { makeChangeStreamHandler } from "../realtime/change-events.js";
 import { llmsTxt } from "./llms.js";
 import { spec as openApiSpec, swaggerHtml } from "./openapi.js";
 import { registerTypedOperations, typedOperations } from "./operations.js";
@@ -48,7 +48,7 @@ export const registerV1Routes = Effect.gen(function* () {
 
 	// ── All resource routes: one operation table drives REST registration +
 	// OpenAPI ─────────────────────────────────────────────────────────────────
-	// See api-v1/operations.ts — every route below (workspaces, pages, blocks,
+	// See rest/operations.ts — every route below (workspaces, pages, blocks,
 	// databases, fields, records, search, trash) is declared once there, each running its
 	// permission check and its mutation inside a single workspace-layer
 	// acquisition.

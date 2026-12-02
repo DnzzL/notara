@@ -10,10 +10,10 @@ import { applyMigrations } from "./platform-db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Go up from src/ to packages/ to repo root
+// Go up from src/db/ to apps/ to repo root
 const dbPath = process.env.DATA_DIR
 	? path.join(process.env.DATA_DIR, "notes.db")
-	: path.join(__dirname, "../../../.data", "notes.db");
+	: path.join(__dirname, "../../../../.data", "notes.db");
 
 // Ensure data directory exists
 const dataDir = path.dirname(dbPath);
@@ -33,7 +33,7 @@ export const SqliteLive = makeSqliteLayer();
 
 const workspacesDir = process.env.DATA_DIR
 	? path.join(process.env.DATA_DIR, "workspaces")
-	: path.join(__dirname, "../../../.data", "workspaces");
+	: path.join(__dirname, "../../../../.data", "workspaces");
 
 type WorkspaceLayer = Layer.Layer<SqlClientType.SqlClient, Config.ConfigError>;
 
@@ -72,7 +72,7 @@ export const WorkspaceDbLive = Layer.succeed(WorkspaceDb, {
 		const filename = workspaceDbFile(workspaceId);
 
 		// Run migrations on first open
-		const migrationsDir = path.join(__dirname, "../migrations");
+		const migrationsDir = path.join(__dirname, "../../migrations");
 		const db = new Database(filename);
 		applyMigrations(db, migrationsDir);
 		db.close();
@@ -86,7 +86,7 @@ export const WorkspaceDbLive = Layer.succeed(WorkspaceDb, {
 // Run migrations using a fresh Database connection with exec()
 // exec() handles multi-statement SQL including triggers with BEGIN...END
 export const runMigrations = Effect.gen(function* () {
-	const migrationsDir = path.join(__dirname, "../migrations");
+	const migrationsDir = path.join(__dirname, "../../migrations");
 	const files = fs
 		.readdirSync(migrationsDir)
 		.filter((f) => f.endsWith(".sql"))

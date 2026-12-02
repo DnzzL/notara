@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { Effect } from "effect";
 import type { SqlClient } from "effect/sql";
-import { makeSqliteLayer } from "../src/db.js";
+import { makeSqliteLayer } from "../src/db/db.js";
 import * as Databases from "../src/handlers/databases.js";
 import * as Pages from "../src/handlers/pages.js";
 

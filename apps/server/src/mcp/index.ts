@@ -29,11 +29,11 @@ import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
-import { failureResponse } from "../http-error.js";
-import { PlatformDbLive } from "../platform-db.js";
-import { type ApiKey, resolveApiKey } from "./auth.js";
-import { runOperation, typedOperations } from "./operations.js";
-import { allows } from "./scope.js";
+import { PlatformDbLive } from "../db/platform-db.js";
+import { failureResponse } from "../platform/http-error.js";
+import { type ApiKey, resolveApiKey } from "../rest/auth.js";
+import { runOperation, typedOperations } from "../rest/operations.js";
+import { allows } from "../rest/scope.js";
 
 /** The API key behind the current /mcp request. */
 class McpCaller extends Context.Service<McpCaller, ApiKey>()(

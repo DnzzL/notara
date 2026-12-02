@@ -2,13 +2,13 @@
  * The OpenAPI document and the routes it describes must agree.
  *
  * The document's paths are generated from the operation table in
- * `api-v1/operations.ts`, the same table the REST router registers from
+ * `rest/operations.ts`, the same table the REST router registers from
  * (NOT-169). This file asserts that they still agree, so a route registered
  * outside the table, or a table entry the document leaves out, cannot pass.
  *
  * A published REST API whose document silently drifts is worse than one with no
  * document: consumers build against paths that do not exist, or never learn
- * about paths that do. `packages/cli` is exactly such a consumer.
+ * about paths that do. `apps/cli` is exactly such a consumer.
  *
  * This is also the first test to import `registerV1Routes` at all — that whole
  * surface previously had none.
@@ -20,9 +20,9 @@
 import { describe, expect, test } from "bun:test";
 import { type Context, Effect, Layer } from "effect";
 import * as HttpRouter from "effect/http/HttpRouter";
-import { spec } from "../src/api-v1/openapi.js";
-import { typedOperations } from "../src/api-v1/operations.js";
-import { registerV1Routes } from "../src/api-v1/routes.js";
+import { spec } from "../src/rest/openapi.js";
+import { typedOperations } from "../src/rest/operations.js";
+import { registerV1Routes } from "../src/rest/routes.js";
 
 type Endpoint = { method: string; path: string };
 

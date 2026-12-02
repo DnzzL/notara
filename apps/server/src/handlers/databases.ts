@@ -9,6 +9,7 @@ import {
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 import { ulid } from "ulidx";
+import type { WorkspaceRole } from "../auth/membership.js";
 import {
 	DB_COLS,
 	dbFromRow,
@@ -18,9 +19,8 @@ import {
 	recordFromRow,
 	VIEW_COLS,
 	viewFromRow,
-} from "../mappers.js";
-import type { WorkspaceRole } from "../membership.js";
-import { publishViewConfigChange } from "../view-config-stream.js";
+} from "../db/mappers.js";
+import { publishViewConfigChange } from "../realtime/view-config-stream.js";
 import * as Permissions from "./permissions.js";
 
 /**

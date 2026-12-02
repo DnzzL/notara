@@ -14,7 +14,7 @@ import {
 	fieldFromRow,
 	pageFromRow,
 	recordFromRow,
-} from "../mappers.js";
+} from "../db/mappers.js";
 
 // ── Block to Markdown conversion ─────────────────────────────────────────────
 

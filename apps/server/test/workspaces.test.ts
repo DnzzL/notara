@@ -4,8 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Effect, Layer } from "effect";
+import { PlatformDb, runPlatformMigrations } from "../src/db/platform-db.js";
 import * as Workspaces from "../src/handlers/workspaces.js";
-import { PlatformDb, runPlatformMigrations } from "../src/platform-db.js";
 
 function makeTestPlatformDb() {
 	const tmpDir = fs.mkdtempSync(

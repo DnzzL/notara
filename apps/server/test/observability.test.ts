@@ -10,7 +10,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { Cause } from "effect";
-import { causeToReport } from "../src/observability.js";
+import { causeToReport } from "../src/platform/observability.js";
 
 describe("causeToReport", () => {
 	test("a defect is reported as the thing that was actually thrown", () => {

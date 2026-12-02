@@ -1,9 +1,9 @@
 import { Effect } from "effect";
-import { WorkspaceDb, WorkspaceDbLive } from "./db.js";
-import { auditRetentionDays, purgeAudit } from "./handlers/audit.js";
-import * as Databases from "./handlers/databases.js";
-import { loadSettings } from "./handlers/settings.js";
-import { platformDb } from "./platform-db.js";
+import { WorkspaceDb, WorkspaceDbLive } from "../db/db.js";
+import { platformDb } from "../db/platform-db.js";
+import { auditRetentionDays, purgeAudit } from "../handlers/audit.js";
+import * as Databases from "../handlers/databases.js";
+import { loadSettings } from "../handlers/settings.js";
 
 // Once a day, permanently delete trashed items older than the retention window
 // from every workspace DB. The purge deletes children explicitly — the FK

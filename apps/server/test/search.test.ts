@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Effect } from "effect";
-import { makeSqliteLayer } from "../src/db.js";
+import { makeSqliteLayer } from "../src/db/db.js";
 import * as Blocks from "../src/handlers/blocks.js";
 import * as Pages from "../src/handlers/pages.js";
 import { globalSearch } from "../src/handlers/search.js";

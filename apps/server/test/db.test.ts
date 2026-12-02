@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { SqliteClient } from "@effect/sql-sqlite-bun";
 import { Effect } from "effect";
-import { makeSqliteLayer } from "../src/db.js";
+import { makeSqliteLayer } from "../src/db/db.js";
 
 function makeTestDb() {
 	const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "notara-test-"));

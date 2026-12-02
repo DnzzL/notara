@@ -13,18 +13,21 @@ import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as RpcSerialization from "effect/rpc/RpcSerialization";
 import * as RpcServer from "effect/rpc/RpcServer";
-import { McpLive } from "./api-v1/mcp.js";
-import { registerV1Routes } from "./api-v1/routes.js";
-import { type ApiKeyScope, allows, SCOPE_REFUSAL } from "./api-v1/scope.js";
-import { auth } from "./auth.js";
-import { startBackupScheduler } from "./backup-scheduler.js";
+import { auth } from "./auth/auth.js";
+import * as Policies from "./auth/policies.js";
+import { CurrentUser, forbidden, withPolicy } from "./auth/policy.js";
+import * as Principal from "./auth/principal.js";
+import {
+	getSessionUser,
+	withAuthedWorkspace,
+} from "./auth/workspace-context.js";
 import {
 	runMigrations,
 	SqliteLive,
 	WorkspaceDb,
 	WorkspaceDbLive,
-} from "./db.js";
-import { demoMode, startDemoPurge } from "./demo.js";
+} from "./db/db.js";
+import { PlatformDb, PlatformDbLive, platformDb } from "./db/platform-db.js";
 import * as Attachments from "./handlers/attachments.js";
 import { listBackups, triggerBackup } from "./handlers/backup.js";
 import * as ImportExport from "./handlers/importExport.js";
@@ -32,29 +35,29 @@ import * as PublicPage from "./handlers/public-page.js";
 import { restoreBackup } from "./handlers/restore.js";
 import { loadSettings, saveSettings } from "./handlers/settings.js";
 import * as Upload from "./handlers/upload.js";
-import { healthResponse } from "./health.js";
-import { causeResponse, failureResponse } from "./http-error.js";
+import { startBackupScheduler } from "./jobs/backup-scheduler.js";
+import { startTrashSweep } from "./jobs/trash-sweeper.js";
+import { McpLive } from "./mcp/index.js";
+import { demoMode, startDemoPurge } from "./platform/demo.js";
+import { healthResponse } from "./platform/health.js";
+import { causeResponse, failureResponse } from "./platform/http-error.js";
 import {
 	checkRateLimit,
 	corsHeaders,
 	getIp,
 	NO_INDEX,
 	tooManyRequests,
-} from "./middleware.js";
-import { LoggerLive, reportCause } from "./observability.js";
-import { PlatformDb, PlatformDbLive, platformDb } from "./platform-db.js";
-import * as Policies from "./policies.js";
-import { CurrentUser, forbidden, withPolicy } from "./policy.js";
+} from "./platform/middleware.js";
+import { LoggerLive, reportCause } from "./platform/observability.js";
 import {
 	leaveHandler,
 	makeHeartbeatHandler,
 	makeStreamHandler,
-} from "./presence/routes.js";
-import * as Principal from "./principal.js";
-import { rpcHandlersLayer } from "./rpc-handlers.js";
-import { startTrashSweep } from "./trash-sweeper.js";
-import { makeViewConfigStreamHandler } from "./view-config-stream.js";
-import { getSessionUser, withAuthedWorkspace } from "./workspace-context.js";
+} from "./realtime/presence/routes.js";
+import { makeViewConfigStreamHandler } from "./realtime/view-config-stream.js";
+import { registerV1Routes } from "./rest/routes.js";
+import { type ApiKeyScope, allows, SCOPE_REFUSAL } from "./rest/scope.js";
+import { rpcHandlersLayer } from "./rpc/handlers.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -62,9 +65,9 @@ const rootDir = path.join(__dirname, "../../..");
 
 // Static file paths
 const possibleDistPaths = [
-	path.join(process.cwd(), "packages/app-effectui/dist"),
+	path.join(process.cwd(), "apps/web/dist"),
 	path.join(process.cwd(), "app/dist"),
-	"/app/packages/app-effectui/dist",
+	"/app/apps/web/dist",
 ];
 
 let appDist: string | null = null;

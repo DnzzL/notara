@@ -12,7 +12,7 @@ import {
 	recordKey,
 } from "./ledger.js";
 
-// Resolve the attachments dir the same way packages/server/src/handlers/upload.ts
+// Resolve the attachments dir the same way apps/server/src/handlers/upload.ts
 // does so imported images land in the same place uploads do.
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

@@ -1,9 +1,9 @@
 import { Effect, Layer } from "effect";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
-import { type WorkspaceDb, WorkspaceDbLive } from "../db.js";
-import { causeResponse } from "../http-error.js";
-import { corsHeaders } from "../middleware.js";
-import { type PlatformDb, PlatformDbLive } from "../platform-db.js";
+import { type WorkspaceDb, WorkspaceDbLive } from "../db/db.js";
+import { type PlatformDb, PlatformDbLive } from "../db/platform-db.js";
+import { causeResponse } from "../platform/http-error.js";
+import { corsHeaders } from "../platform/middleware.js";
 import { ApiError } from "./auth.js";
 
 /**

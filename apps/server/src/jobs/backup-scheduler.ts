@@ -1,6 +1,6 @@
-import { BackupNotConfigured } from "./backup/store.js";
-import { pruneBackups, triggerBackup } from "./handlers/backup.js";
-import { loadSettings } from "./handlers/settings.js";
+import { BackupNotConfigured } from "../backup/store.js";
+import { pruneBackups, triggerBackup } from "../handlers/backup.js";
+import { loadSettings } from "../handlers/settings.js";
 
 const SCHEDULE_INTERVALS: Record<string, number | null> = {
 	manual: null,

@@ -37,8 +37,8 @@
 
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
-import { WorkspaceDb } from "../db.js";
-import type { PlatformDb } from "../platform-db.js";
+import { WorkspaceDb } from "../db/db.js";
+import type { PlatformDb } from "../db/platform-db.js";
 import { attachmentIdFromFileName } from "./attachments.js";
 import * as Blocks from "./blocks.js";
 import * as Databases from "./databases.js";

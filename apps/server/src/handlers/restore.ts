@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import AdmZip from "adm-zip";
 import { type BackupStore, resolveBackupStore } from "../backup/store.js";
-import { platformDb } from "../platform-db.js";
+import { platformDb } from "../db/platform-db.js";
 import { triggerBackup } from "./backup.js";
 
 export interface RestoreResult {

@@ -8,9 +8,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const platformDbPath = process.env.DATA_DIR
 	? path.join(process.env.DATA_DIR, "platform.db")
-	: path.join(__dirname, "../../../.data", "platform.db");
+	: path.join(__dirname, "../../../../.data", "platform.db");
 
-const platformMigrationsDir = path.join(__dirname, "../migrations/platform");
+const platformMigrationsDir = path.join(__dirname, "../../migrations/platform");
 
 // Ensure data directory exists before opening
 const dataDir = path.dirname(platformDbPath);

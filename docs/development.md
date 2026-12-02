@@ -15,7 +15,7 @@ bun run setup   # registers git hooks — see CONTRIBUTING.md
 # Terminal 1 — backend
 bun run dev:server
 # Terminal 2 — frontend
-bun run dev:app-effectui
+bun run dev:web
 ```
 
 Open `http://localhost:5173`. Create `.env` in the repo root with at least

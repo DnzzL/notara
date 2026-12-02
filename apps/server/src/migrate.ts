@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { runMigrations } from "./db.js";
+import { runMigrations } from "./db/db.js";
 
 await Effect.runPromise(
 	runMigrations.pipe(

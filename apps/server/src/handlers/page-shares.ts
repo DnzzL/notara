@@ -18,7 +18,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { Effect } from "effect";
-import { PlatformDb } from "../platform-db.js";
+import { PlatformDb } from "../db/platform-db.js";
 
 /** Where a token points. */
 export type Share = {

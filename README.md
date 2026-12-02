@@ -1,5 +1,5 @@
 <div align="center">
-<img src="packages/app-effectui/public/pwa-512x512.png" width="80" height="80" alt="Notara" />
+<img src="apps/web/public/pwa-512x512.png" width="80" height="80" alt="Notara" />
 
 # Notara
 
@@ -192,7 +192,7 @@ fly deploy
 
 Everything lives in `/data` (`platform.db`, `workspaces/*.db`, `attachments/`). A backup is
 one zip of exactly that. These steps are exercised end to end by
-`packages/server/test/upgrade-restore.test.ts`.
+`apps/server/test/upgrade-restore.test.ts`.
 
 **Pick a backup target.** Admin = an email listed in `ADMIN_EMAILS`.
 
@@ -231,8 +231,8 @@ git pull && docker compose -f compose.https.yml up -d --build
 git pull && podman build -t notara . && systemctl --user restart notara
 ```
 
-**Releasing (maintainers).** After tagging a new minor (`v0.N.0`), add its fixture: `mkdir -p packages/server/test/fixtures/<tag> && git archive <tag>
-packages/server/migrations | tar -x -C packages/server/test/fixtures/<tag> --strip-components=2`.
+**Releasing (maintainers).** After tagging a new minor (`v0.N.0`), add its fixture: `mkdir -p apps/server/test/fixtures/<tag> && git archive <tag>
+apps/server/migrations | tar -x -C apps/server/test/fixtures/<tag> --strip-components=2`.
 `upgrade-restore.test.ts` upgrades every `fixtures/v*` directory; released migrations must never change.
 
 **Roll back.** Migrations only move forward, so an older image may not open a migrated

@@ -1,8 +1,8 @@
 import { AuthError } from "@notara/shared";
 import { Effect } from "effect";
 import { HttpServerRequest } from "effect/http";
+import { WorkspaceDb } from "../db/db.js";
 import { auth } from "./auth.js";
-import { WorkspaceDb } from "./db.js";
 import * as Membership from "./membership.js";
 
 export const resolveWorkspaceContext = (workspaceId: string) =>

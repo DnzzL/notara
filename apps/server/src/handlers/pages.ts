@@ -2,8 +2,8 @@ import { ConflictError, NotFoundError, ValidationError } from "@notara/shared";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 import { ulid } from "ulidx";
-import { type Editor, editorColumns } from "../editor.js";
-import { PAGE_COLS, pageFromRow } from "../mappers.js";
+import { PAGE_COLS, pageFromRow } from "../db/mappers.js";
+import { type Editor, editorColumns } from "./editor.js";
 
 export const listPages = Effect.gen(function* () {
 	const sql = yield* SqlClient.SqlClient;

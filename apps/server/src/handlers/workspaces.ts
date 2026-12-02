@@ -7,10 +7,10 @@ import {
 } from "@notara/shared";
 import { Effect } from "effect";
 import { ulid } from "ulidx";
-import { demoMode } from "../demo.js";
-import { BASE_URL, sendEmail } from "../email.js";
-import * as Membership from "../membership.js";
-import { PlatformDb } from "../platform-db.js";
+import * as Membership from "../auth/membership.js";
+import { PlatformDb } from "../db/platform-db.js";
+import { demoMode } from "../platform/demo.js";
+import { BASE_URL, sendEmail } from "../platform/email.js";
 
 type WorkspaceRow = {
 	id: string;

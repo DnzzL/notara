@@ -4,7 +4,7 @@
  * These are the checks that guard every RPC method and REST route. Until the
  * Policy module they could only be exercised through a booted server and a real
  * cookie, so in practice they were exercised end-to-end or not at all — and
- * `api-v1/routes.ts` chose not at all.
+ * `rest/routes.ts` chose not at all.
  */
 import { Database } from "bun:sqlite";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
@@ -13,12 +13,12 @@ import os from "node:os";
 import path from "node:path";
 import type { AuthError } from "@notara/shared";
 import { Cause, Effect, Exit, Layer, Option } from "effect";
-import { makeSqliteLayer } from "../src/db.js";
+import * as Policies from "../src/auth/policies.js";
+import { CurrentUser, withPolicy } from "../src/auth/policy.js";
+import { makeSqliteLayer } from "../src/db/db.js";
+import { PlatformDb, runPlatformMigrations } from "../src/db/platform-db.js";
 import * as Pages from "../src/handlers/pages.js";
 import * as Permissions from "../src/handlers/permissions.js";
-import { PlatformDb, runPlatformMigrations } from "../src/platform-db.js";
-import * as Policies from "../src/policies.js";
-import { CurrentUser, withPolicy } from "../src/policy.js";
 
 let tmpDir: string;
 let platformDb: Database;

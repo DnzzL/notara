@@ -13,11 +13,11 @@
 import type { Context } from "effect";
 import { Effect, Layer } from "effect";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
-import type { WorkspaceDb } from "./db.js";
-import * as Permissions from "./handlers/permissions.js";
-import { PlatformDbLive } from "./platform-db.js";
+import { resolveWorkspaceContext } from "../auth/workspace-context.js";
+import type { WorkspaceDb } from "../db/db.js";
+import { PlatformDbLive } from "../db/platform-db.js";
+import * as Permissions from "../handlers/permissions.js";
 import { refuse, sseChannel } from "./sse-channel.js";
-import { resolveWorkspaceContext } from "./workspace-context.js";
 
 type WorkspaceDbService = Context.Service.Shape<typeof WorkspaceDb>;
 

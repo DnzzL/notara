@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-01
-**Scope:** `packages/app-effectui/src/ui/`, `classesHaveCss.test.ts` (NO-37).
+**Scope:** `apps/web/src/ui/`, `classesHaveCss.test.ts` (NO-37).
 
 ## Decision
 

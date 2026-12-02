@@ -2,8 +2,8 @@ import { Backlink, NotFoundError, ValidationError } from "@notara/shared";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 import { ulid } from "ulidx";
-import { type Editor, editorColumns } from "../editor.js";
-import { BLOCK_COLS, blockFromRow } from "../mappers.js";
+import { BLOCK_COLS, blockFromRow } from "../db/mappers.js";
+import { type Editor, editorColumns } from "./editor.js";
 
 /**
  * THE BLOCK CONTENT CONTRACT — one shape, both API surfaces.

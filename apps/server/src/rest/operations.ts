@@ -37,13 +37,14 @@ import {
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import { type SqlClient, SqlError } from "effect/sql";
-import { inSubtree, KeyRoot } from "../acl.js";
-import { type ChangeSpec, trackChange } from "../change-events.js";
-import { WorkspaceDb } from "../db.js";
-import type { Editor } from "../editor.js";
+import { inSubtree, KeyRoot } from "../auth/acl.js";
+import type { WorkspaceRole } from "../auth/membership.js";
+import { WorkspaceDb } from "../db/db.js";
+import type { PlatformDb } from "../db/platform-db.js";
 import { recordAudit } from "../handlers/audit.js";
 import * as Blocks from "../handlers/blocks.js";
 import * as Databases from "../handlers/databases.js";
+import type { Editor } from "../handlers/editor.js";
 import * as ImportExport from "../handlers/importExport.js";
 import * as PageShares from "../handlers/page-shares.js";
 import * as Pages from "../handlers/pages.js";
@@ -51,9 +52,8 @@ import * as Permissions from "../handlers/permissions.js";
 import * as Search from "../handlers/search.js";
 import * as Templates from "../handlers/templates.js";
 import * as Workspaces from "../handlers/workspaces.js";
-import type { WorkspaceRole } from "../membership.js";
-import type { PlatformDb } from "../platform-db.js";
-import { presence } from "../presence/index.js";
+import { type ChangeSpec, trackChange } from "../realtime/change-events.js";
+import { presence } from "../realtime/presence/index.js";
 import {
 	ApiError,
 	editorOf,

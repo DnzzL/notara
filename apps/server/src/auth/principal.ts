@@ -4,7 +4,7 @@
  * Two credentials reach this server and, until now, took two different paths
  * with two different error types: the session cookie through
  * `getSessionUser` (failing with the shared `AuthError`) and the API key
- * through `api-v1/auth.ts` (failing with a second, local `ApiError` class).
+ * through `rest/auth.ts` (failing with a second, local `ApiError` class).
  * Callers therefore had to know which door a request came through in order to
  * know what a failure looked like.
  *
@@ -21,9 +21,9 @@
 import { AuthError } from "@notara/shared";
 import { type Context, Effect, Layer } from "effect";
 import { HttpServerRequest } from "effect/http";
-import { resolveApiKey } from "./api-v1/auth.js";
+import { PlatformDb } from "../db/platform-db.js";
+import { resolveApiKey } from "../rest/auth.js";
 import { auth } from "./auth.js";
-import { PlatformDb } from "./platform-db.js";
 import { CurrentUser } from "./policy.js";
 
 export type Principal = Context.Service.Shape<typeof CurrentUser>;

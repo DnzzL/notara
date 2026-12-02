@@ -4,7 +4,7 @@
  * This is the only place in the server that asks. Before it, the same
  * membership query appeared character-identical in five modules
  * (`workspace-context.ts` three times, `handlers/permissions.ts` twice,
- * `api-v1/auth.ts` once), which is how NOT-102 happened: a handler that simply
+ * `rest/auth.ts` once), which is how NOT-102 happened: a handler that simply
  * never wrote the sixth copy.
  *
  * Membership is expressed as a **relation** — `owner` implies `member` — so the
@@ -23,7 +23,7 @@
  * revisit, not a date.
  */
 import { Effect } from "effect";
-import { PlatformDb } from "./platform-db.js";
+import { PlatformDb } from "../db/platform-db.js";
 
 /**
  * A caller's standing in a workspace. `owner` implies `member`; ask with

@@ -16,10 +16,10 @@
  * the transport differs, so it is not re-tested against a live bucket.
  *
  * Release fixtures: test/fixtures/<tag>/migrations is a copy of
- * packages/server/migrations at a release tag. Every v*\/ directory is
+ * apps/server/migrations at a release tag. Every v*\/ directory is
  * upgraded to the current migrations below. Add one per new minor, after
- * tagging: `mkdir -p packages/server/test/fixtures/<tag> && git archive <tag>
- * packages/server/migrations | tar -x -C packages/server/test/fixtures/<tag>
+ * tagging: `mkdir -p apps/server/test/fixtures/<tag> && git archive <tag>
+ * apps/server/migrations | tar -x -C apps/server/test/fixtures/<tag>
  * --strip-components=2`. No test edit needed.
  */
 import { Database } from "bun:sqlite";
@@ -27,7 +27,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { applyMigrations } from "../src/platform-db.js";
+import { applyMigrations } from "../src/db/platform-db.js";
 import { bootServer, freePort } from "./boot-server.js";
 
 const CURRENT = path.join(import.meta.dir, "..", "migrations");

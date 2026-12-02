@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-12-02
-**Scope:** `packages/app-effectui/src/WorkspaceContext.ts`, `testWorkspace.ts` (NO-39).
+**Scope:** `apps/web/src/WorkspaceContext.ts`, `testWorkspace.ts` (NO-39).
 
 ## Decision
 

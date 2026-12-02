@@ -23,14 +23,14 @@ longer**. Only then may a removal ship, and only in a new major API version.
 
 ## Enforcement
 
-`packages/server/test/openapi-breaking.test.ts` compares the live OpenAPI document with the
-committed snapshot `packages/server/test/fixtures/openapi.snapshot.json` and fails on any
+`apps/server/test/openapi-breaking.test.ts` compares the live OpenAPI document with the
+committed snapshot `apps/server/test/fixtures/openapi.snapshot.json` and fails on any
 breaking change.
 
 After an intentional **additive** change, refresh the snapshot and commit it:
 
 ```bash
-UPDATE_OPENAPI_SNAPSHOT=1 bun test packages/server/test/openapi-breaking.test.ts
+UPDATE_OPENAPI_SNAPSHOT=1 bun test apps/server/test/openapi-breaking.test.ts
 ```
 
 Never refresh it to silence a failure: a red test means a break, not a stale snapshot.

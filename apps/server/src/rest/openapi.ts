@@ -124,11 +124,11 @@ blank. If you have blocks created that way, rewrite them as HTML.
 	},
 	paths: {
 		// ── Workspaces, Pages, Blocks, Databases, Search, Trash ──────────────────
-		// Derived from the operation table in api-v1/operations.ts — the REST
+		// Derived from the operation table in rest/operations.ts — the REST
 		// router is registered from the same list, so route and document cannot
 		// drift apart. Generated from the operations' Schemas (NOT-169).
 		...typed.paths,
-		// Not an operation (it stays open): declared here, served from api-v1/routes.ts.
+		// Not an operation (it stays open): declared here, served from rest/routes.ts.
 		"/workspaces/{workspaceId}/events": {
 			get: {
 				operationId: "streamEvents",

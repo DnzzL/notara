@@ -2,7 +2,7 @@
  * Change events: what an agent subscribes to instead of polling (NOT-183, ADR-015).
  *
  * Which operations emit, and how to read the id they touched, is declared once
- * on the operation table (`change` in api-v1/operations.ts). `trackChange`
+ * on the operation table (`change` in rest/operations.ts). `trackChange`
  * is the single place that turns a finished operation into an event: REST and
  * MCP reach it through `runOperation`, the UI's RPC door through the wrapper in
  * rpc-handlers.ts, which reads the same table. No handler emits anything.
@@ -15,12 +15,12 @@
 import type { Context } from "effect";
 import { Effect, Layer } from "effect";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
-import { KeyRoot } from "./acl.js";
-import { requireWorkspaceMember, resolveApiUser } from "./api-v1/auth.js";
-import type { WorkspaceDb } from "./db.js";
-import * as Blocks from "./handlers/blocks.js";
-import * as Permissions from "./handlers/permissions.js";
-import { PlatformDb, PlatformDbLive } from "./platform-db.js";
+import { KeyRoot } from "../auth/acl.js";
+import type { WorkspaceDb } from "../db/db.js";
+import { PlatformDb, PlatformDbLive } from "../db/platform-db.js";
+import * as Blocks from "../handlers/blocks.js";
+import * as Permissions from "../handlers/permissions.js";
+import { requireWorkspaceMember, resolveApiUser } from "../rest/auth.js";
 import { refuse, sseChannel } from "./sse-channel.js";
 
 type WorkspaceDbService = Context.Service.Shape<typeof WorkspaceDb>;

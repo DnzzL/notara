@@ -7,11 +7,8 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { llmsTxt } from "../src/api-v1/llms.js";
-import {
-	type AnyOperation,
-	typedOperations,
-} from "../src/api-v1/operations.js";
+import { llmsTxt } from "../src/rest/llms.js";
+import { type AnyOperation, typedOperations } from "../src/rest/operations.js";
 import { bootServer } from "./boot-server.js";
 
 const DATA_DIR = join(tmpdir(), `notara-llms-${process.pid}`);

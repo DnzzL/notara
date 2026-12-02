@@ -2,10 +2,10 @@ import type { Context } from "effect";
 import { Effect, Layer } from "effect";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
-import { auth } from "../auth.js";
-import type { WorkspaceDb } from "../db.js";
-import * as Permissions from "../handlers/permissions.js";
-import { PlatformDbLive } from "../platform-db.js";
+import { auth } from "../../auth/auth.js";
+import type { WorkspaceDb } from "../../db/db.js";
+import { PlatformDbLive } from "../../db/platform-db.js";
+import * as Permissions from "../../handlers/permissions.js";
 import { refuse, sseChannel } from "../sse-channel.js";
 import { presence } from "./index.js";
 

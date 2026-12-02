@@ -2,7 +2,7 @@ import { AuditEntry } from "@notara/shared";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 import { ulid } from "ulidx";
-import type { Editor } from "../editor.js";
+import type { Editor } from "./editor.js";
 
 /** Days an entry is kept (ADR-015). `AUDIT_LOG_RETENTION_DAYS`, default 90. */
 export const auditRetentionDays = () => {

@@ -3,7 +3,7 @@
  *
  * Before the Policy module there was no way to assert anything about
  * authorization without booting a server on a port and minting a real cookie —
- * which is why `api-v1/routes.ts` had no tests at all and why NOT-102 shipped.
+ * which is why `rest/routes.ts` had no tests at all and why NOT-102 shipped.
  * Here a principal is provided as a layer and the decision is a value.
  */
 import { describe, expect, test } from "bun:test";
@@ -17,7 +17,7 @@ import {
 	fromCheck,
 	policy,
 	withPolicy,
-} from "../src/policy.js";
+} from "../src/auth/policy.js";
 
 const asUser = (userId = "u1", email = "u1@example.test") =>
 	Effect.provide(Layer.succeed(CurrentUser, { userId, email }));
