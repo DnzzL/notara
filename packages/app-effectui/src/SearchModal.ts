@@ -110,9 +110,9 @@ export const SearchModalNoDeps = Html.component({
 					`flex items-center gap-2.5 px-2.5 py-2 cursor-pointer rounded transition-[background] duration-[var(--t)] ease-[var(--ease)] hover:bg-surface-3${index === model.selected ? " bg-accent-dim" : ""}`,
 				)
 				.attr("role", "option")
-				.attr("aria-selected", String(index === model.selected))
+				.attr("aria-selected", index === model.selected ? "true" : "false")
 				.on("click", SearchMessage.ClickedHit({ pageId }))
-				.on("mouseenter", SearchMessage.HoveredHit({ index }))
+				.on("pointerenter", SearchMessage.HoveredHit({ index }))
 				.children(
 					h.span
 						.class("text-[15px] shrink-0 w-[22px] text-center")

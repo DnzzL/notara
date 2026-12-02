@@ -529,7 +529,10 @@ export const SidebarNoDeps = Html.component({
 					opacity: model.dragging === page.id ? "0.3" : "1",
 				})
 				.attr("role", "treeitem")
-				.attr("aria-expanded", children.length > 0 ? String(open) : undefined)
+				.attr(
+					"aria-expanded",
+					children.length > 0 ? (open ? "true" : "false") : undefined,
+				)
 				.children(
 					h.div
 						.class(
@@ -617,7 +620,10 @@ export const SidebarNoDeps = Html.component({
 								.button(h, { look: "sidebarMore", on: model.menu === page.id })
 								.attr("title", "More actions")
 								.attr("aria-haspopup", "menu")
-								.attr("aria-expanded", String(model.menu === page.id))
+								.attr(
+									"aria-expanded",
+									model.menu === page.id ? "true" : "false",
+								)
 								.on("click", SidebarMessage.ClickedMenu({ pageId: page.id }))
 								.children("⋯"),
 							model.menu === page.id && menu(page),

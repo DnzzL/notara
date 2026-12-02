@@ -4,6 +4,7 @@ import { TestClock } from "effect/testing";
 import { Router } from "effect/ui";
 import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing";
 import { Locator, TestHost } from "effect/ui/testing";
+import { vi } from "vitest";
 import { App } from "./App.ts";
 import { DbApi } from "./DbApi.ts";
 import { FakeAdminApi, FakeAuthApi } from "./fakes.ts";
@@ -11,6 +12,20 @@ import { NotaraApi, NotaraApiError } from "./NotaraApi.ts";
 import { AppRoute } from "./routes.ts";
 import { ShareApi } from "./ShareApi.ts";
 import { ShellApi, ShellApiError, type TrashItem } from "./ShellApi.ts";
+
+// effect 4.2's TestHost reports a failing Subscription (ChildFailed). Node has
+// no EventSource/window, which PagePeople's presence stream reaches for.
+vi.stubGlobal(
+	"EventSource",
+	class {
+		addEventListener() {}
+		close() {}
+	},
+);
+vi.stubGlobal("window", {
+	addEventListener() {},
+	removeEventListener() {},
+});
 
 const workspace = { id: "w1", name: "Spike WS", slug: "spike" };
 const details = {

@@ -29,9 +29,9 @@ export const testWorkspace = (
 export const workspaceScene = ((component: never, props: never) =>
 	HtmlScene.make(component, props).pipe(
 		Effect.map((s) => s.shared(WorkspaceContext, testWorkspace())),
-	)) as typeof HtmlScene.make;
+	)) as unknown as typeof HtmlScene.make;
 
 export const workspaceStory = ((component: never, props: never) =>
 	Story.make(component, props).pipe(
 		Effect.map((s) => s.shared(WorkspaceContext, testWorkspace())),
-	)) as typeof Story.make;
+	)) as unknown as typeof Story.make;

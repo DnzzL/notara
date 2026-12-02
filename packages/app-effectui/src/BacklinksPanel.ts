@@ -62,7 +62,7 @@ export const BacklinksPanelNoDeps = Html.component({
 		return h.div.class("mt-6 pt-2 border-t border-border").children(
 			kit
 				.button(h, { look: "backlinkToggle" })
-				.attr("aria-expanded", String(model.expanded))
+				.attr("aria-expanded", model.expanded ? "true" : "false")
 				.style({
 					display: "flex",
 					alignItems: "center",

@@ -80,7 +80,7 @@ export const TemplatePickerNoDeps = Html.component({
 				.key(templateId ?? "blank")
 				.attr("data-active", index === model.active ? "" : undefined)
 				.on("click", TemplatePickerMessage.ClickedItem({ templateId }))
-				.on("mouseenter", TemplatePickerMessage.HoveredItem({ index }))
+				.on("pointerenter", TemplatePickerMessage.HoveredItem({ index }))
 				.children(
 					h.span.class("text-[22px] shrink-0 w-8 text-center").children(icon),
 					h.div

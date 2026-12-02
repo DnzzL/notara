@@ -1226,13 +1226,12 @@ describe("ViewSwitcher", () => {
 	// jsdom draws no CSS: check what reveals a row's ★/✏/🗑 strip. An unnamed
 	// group-focus-within also matches the editor block's .group, so typing in
 	// Save as view lit every row (NOT-222).
-	const classed = (re: RegExp): Locator.Locator => ({
-		description: `class ~ ${re}`,
-		all: (root) =>
+	const classed = (re: RegExp): Locator.Locator =>
+		Locator.make(`class ~ ${re}`, (root) =>
 			Locator.all(root, Locator.attr("class")).filter((n) =>
 				re.test(n.attrs?.class ?? ""),
 			),
-	});
+		);
 	it.effect("a row's actions show on its own hover or focus only", () =>
 		Effect.gen(function* () {
 			(yield* workspaceScene(ViewSwitcherNoDeps, props))

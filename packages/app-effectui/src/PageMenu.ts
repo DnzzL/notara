@@ -139,7 +139,7 @@ export const PageMenuNoDeps = Html.component({
 					.button(h, { look: "pageMenuTrigger" })
 					.attr("title", "More actions")
 					.attr("aria-haspopup", "menu")
-					.attr("aria-expanded", String(model.open))
+					.attr("aria-expanded", model.open ? "true" : "false")
 					.on("click", PageMenuMessage.ClickedTrigger())
 					.children("⋯"),
 				model.open &&
@@ -154,7 +154,7 @@ export const PageMenuNoDeps = Html.component({
 								.key(item.id)
 								.attr("role", "menuitem")
 								.attr("data-active", i === model.active ? "" : undefined)
-								.on("mouseenter", PageMenuMessage.HoveredItem({ index: i }))
+								.on("pointerenter", PageMenuMessage.HoveredItem({ index: i }))
 								.on("click", PageMenuMessage.ClickedItem({ item: item.id }))
 								.children(item.label),
 						),

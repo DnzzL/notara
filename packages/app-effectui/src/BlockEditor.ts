@@ -1364,11 +1364,11 @@ const SlashMenu = (
 					.menuItem(h, { look: "slashCommand", on: index === slash.active })
 					.key(cmd.id)
 					.attr("role", "option")
-					.attr("aria-selected", String(index === slash.active))
+					.attr("aria-selected", index === slash.active ? "true" : "false")
 					.attr("tabindex", "-1")
 					// Keeps the caret in the block: a click must not blur its editor.
 					.on("mousedown", () => undefined, { preventDefault: true })
-					.on("mouseenter", BlockEditorMessage.HoveredSlashCommand({ index }))
+					.on("pointerenter", BlockEditorMessage.HoveredSlashCommand({ index }))
 					.on(
 						"click",
 						BlockEditorMessage.ClickedSlashCommand({
@@ -1444,7 +1444,7 @@ const ContextMenu = (h: Html.H<Message>, model: Model) => {
 							.attr("disabled", disabled ? "" : undefined)
 							.attr("data-active", i === menu.active ? "" : undefined)
 							.on(
-								"mouseenter",
+								"pointerenter",
 								BlockEditorMessage.HoveredMenuItem({ index: i }),
 							)
 							.on(
