@@ -161,12 +161,18 @@ describe("checkForeignKeys", () => {
 		expect(db.query("SELECT id FROM blocks").all()).toEqual([{ id: "ok" }]);
 	});
 
-	test("stops and rolls back when an orphan is not a cascade child", () => {
+	test("stops and rolls back when an orphan is not a cascade child nor repairable", () => {
 		const db = legacyDb();
 		db.run("INSERT INTO blocks (id, page_id, type) VALUES ('o1','gone','p')");
-		db.run("INSERT INTO pages (id, parent_id) VALUES ('x','missing')");
+		db.run("INSERT INTO pages (id) VALUES ('live')");
+		db.run("INSERT INTO databases (id, page_id, name) VALUES ('d','live','D')");
+		db.run(
+			"INSERT INTO database_views (id, database_id, name, group_by_field_id) VALUES ('v','d','V','nofield')",
+		);
 		const log = spyOn(console, "log").mockImplementation(() => {});
-		expect(() => checkForeignKeys(db)).toThrow(/pages\.parent_id -> pages/);
+		expect(() => checkForeignKeys(db)).toThrow(
+			/database_views\.group_by_field_id -> database_fields.*:1/,
+		);
 		log.mockRestore();
 		expect(db.query("SELECT count(*) AS n FROM blocks").get()).toEqual({
 			n: 1,
@@ -189,5 +195,85 @@ describe("checkForeignKeys", () => {
 		expect(
 			db.query("SELECT id FROM databases WHERE id='d'").get(),
 		).toBeTruthy();
+	});
+});
+
+describe("checkForeignKeys repairs (ADR-013 amendment)", () => {
+	const lines = (spy: ReturnType<typeof spyOn>) =>
+		spy.mock.calls.map((c: any[]) => String(c[0]));
+	const prodLike = () => {
+		const db = legacyDb();
+		db.run("INSERT INTO pages (id) VALUES ('root')");
+		db.run("INSERT INTO pages (id, parent_id) VALUES ('ok','root')");
+		for (let i = 0; i < 91; i++)
+			db.run("INSERT INTO pages (id, parent_id) VALUES (?, 'deleted')", [
+				`orph${i}`,
+			]);
+		db.run("INSERT INTO databases (id, page_id, name) VALUES ('d','root','D')");
+		for (const r of ["r1", "r2"]) {
+			db.run(
+				"INSERT INTO database_records (id, database_id, title, page_id) VALUES (?, 'd', 'T', 'purged')",
+				[r],
+			);
+		}
+		db.run(
+			"INSERT INTO database_fields (id, database_id, name, type) VALUES ('f','d','F','text')",
+		);
+		db.run(
+			"INSERT INTO record_field_values (id, record_id, field_id, value) VALUES ('v','r1','f','keep')",
+		);
+		return db;
+	};
+
+	test("orphan pages go to root, orphan records are unlinked, nothing is deleted", () => {
+		const db = prodLike();
+		const log = spyOn(console, "log").mockImplementation(() => {});
+		checkForeignKeys(db);
+		const repair = lines(log).find((l) => l.includes('"foreignKeyRepair"'))!;
+		log.mockRestore();
+		const j = JSON.parse(repair);
+		expect(j.repaired["pages.parent_id -> pages"].count).toBe(91);
+		expect(j.repaired["pages.parent_id -> pages"].ids.length).toBeLessThan(91);
+		expect(j.repaired["database_records.page_id -> pages"].count).toBe(2);
+		expect(
+			db.query("SELECT count(*) n FROM pages WHERE parent_id IS NULL").get(),
+		).toEqual({ n: 92 });
+		expect(db.query("SELECT count(*) n FROM pages").get()).toEqual({ n: 93 });
+		expect(
+			db
+				.query("SELECT count(*) n FROM database_records WHERE page_id IS NULL")
+				.get(),
+		).toEqual({ n: 2 });
+		expect(
+			db.query("SELECT count(*) n FROM record_field_values").get(),
+		).toEqual({ n: 1 });
+	});
+
+	test("second boot of a repaired DB logs no repair", () => {
+		const db = prodLike();
+		const log = spyOn(console, "log").mockImplementation(() => {});
+		checkForeignKeys(db);
+		log.mockClear();
+		checkForeignKeys(db);
+		expect(log.mock.calls).toEqual([]);
+		log.mockRestore();
+	});
+
+	test("a failure in a later repair rolls the earlier ones back", () => {
+		const db = prodLike();
+		db.run(
+			"INSERT INTO databases (id, page_id, name) VALUES ('d2','root','D2')",
+		);
+		db.run(
+			"INSERT INTO database_views (id, database_id, name, group_by_field_id) VALUES ('v','d2','V','nofield')",
+		);
+		const log = spyOn(console, "log").mockImplementation(() => {});
+		expect(() => checkForeignKeys(db)).toThrow(/group_by_field_id/);
+		log.mockRestore();
+		expect(
+			db
+				.query("SELECT count(*) n FROM pages WHERE parent_id = 'deleted'")
+				.get(),
+		).toEqual({ n: 91 });
 	});
 });
