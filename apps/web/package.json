@@ -1,5 +1,5 @@
 {
-	"name": "@notara/app-effectui",
+	"name": "@notara/web",
 	"private": true,
 	"type": "module",
 	"description": "Notara front on Effect UI. The front shipped by the Docker image, CI and Electron.",

@@ -3,4 +3,4 @@
 thresholds:
   "@notara/server": 40
   "@notara/shared": 35
-  "@notara/electron": 80
+  "@notara/desktop": 80

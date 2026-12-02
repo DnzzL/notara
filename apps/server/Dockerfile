@@ -3,12 +3,12 @@ WORKDIR /app
 
 COPY package.json tsconfig.base.json ./
 COPY packages/shared/package.json ./packages/shared/
-COPY packages/server/package.json ./packages/server/
-COPY packages/app-effectui/package.json ./packages/app-effectui/
-COPY packages/electron/package.json ./packages/electron/
+COPY apps/server/package.json ./apps/server/
+COPY apps/web/package.json ./apps/web/
+COPY apps/desktop/package.json ./apps/desktop/
 # The lockfile covers every workspace, so --frozen-lockfile needs all of their
 # manifests present — even the ones this image doesn't build.
-COPY packages/cli/package.json ./packages/cli/
+COPY apps/cli/package.json ./apps/cli/
 COPY bun.lock ./
 
 # Install deps
@@ -25,10 +25,10 @@ COPY packages/shared/tsconfig.json ./packages/shared/
 COPY packages/shared/src/ ./packages/shared/src/
 RUN cd packages/shared && bun run build
 
-COPY packages/server/tsconfig.json ./packages/server/
-COPY packages/server/src/ ./packages/server/src/
-COPY packages/server/migrations/ ./packages/server/migrations/
-RUN cd packages/server && bun run build
+COPY apps/server/tsconfig.json ./apps/server/
+COPY apps/server/src/ ./apps/server/src/
+COPY apps/server/migrations/ ./apps/server/migrations/
+RUN cd apps/server && bun run build
 
 FROM oven/bun:1-slim
 WORKDIR /app
@@ -36,23 +36,23 @@ WORKDIR /app
 # Copy package manifests
 COPY package.json tsconfig.base.json ./
 COPY packages/shared/package.json ./packages/shared/
-COPY packages/server/package.json ./packages/server/
+COPY apps/server/package.json ./apps/server/
 
 # Copy built artifacts
 COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
-COPY --from=builder /app/packages/server/dist ./packages/server/dist
-COPY --from=builder /app/packages/server/migrations ./packages/server/migrations
+COPY --from=builder /app/apps/server/dist ./apps/server/dist
+COPY --from=builder /app/apps/server/migrations ./apps/server/migrations
 
 # Copy node_modules with all symlinks preserved
 COPY --from=builder --link /app/node_modules ./node_modules
 COPY --from=builder --link /app/packages/shared/node_modules ./packages/shared/node_modules
-COPY --from=builder --link /app/packages/server/node_modules ./packages/server/node_modules
+COPY --from=builder --link /app/apps/server/node_modules ./apps/server/node_modules
 
 # Remove electron
-RUN rm -rf node_modules/electron node_modules/.bun/electron* packages/*/node_modules/electron 2>/dev/null || true
+RUN rm -rf node_modules/electron node_modules/.bun/electron* apps/*/node_modules/electron packages/*/node_modules/electron 2>/dev/null || true
 
 ENV DATA_DIR=/data
 RUN mkdir -p /data
 
 EXPOSE 3000
-CMD ["bun", "packages/server/dist/index.js"]
+CMD ["bun", "apps/server/dist/index.js"]

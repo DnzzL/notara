@@ -7,7 +7,7 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["packages/**/*.ts", "packages/**/*.tsx", "e2e/**/*.ts"]
+		"includes": ["apps/**/*.ts", "apps/**/*.tsx", "packages/**/*.ts", "packages/**/*.tsx", "e2e/**/*.ts"]
 	},
 	"formatter": {
 		"enabled": true,

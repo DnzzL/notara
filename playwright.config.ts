@@ -57,7 +57,7 @@ export default defineConfig({
     // supplies the environment directly — so sourcing it must not be able to
     // stop the server from starting.
     command:
-      "set -a && [ -f .env ] && . ./.env; set +a; cd packages/server && bun src/index.ts & cd packages/app-effectui && bunx vite",
+      "set -a && [ -f .env ] && . ./.env; set +a; cd apps/server && bun src/index.ts & cd apps/web && bunx vite",
     url: "http://localhost:5173",
     reuseExistingServer: true,
     timeout: 120 * 1000,

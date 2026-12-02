@@ -2,7 +2,7 @@ services:
   server:
     build:
       context: .
-      dockerfile: packages/server/Dockerfile
+      dockerfile: apps/server/Dockerfile
     volumes:
       - notara-data:/data
     restart: unless-stopped
@@ -38,7 +38,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: packages/app-effectui/Dockerfile
+      dockerfile: apps/web/Dockerfile
     restart: unless-stopped
     depends_on:
       - server

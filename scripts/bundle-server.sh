@@ -2,9 +2,9 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-ELECTRON_DIR="$ROOT_DIR/packages/electron"
+ELECTRON_DIR="$ROOT_DIR/apps/desktop"
 RESOURCES_DIR="$ELECTRON_DIR/resources"
-SERVER_SRC="$ROOT_DIR/packages/server/src/index.ts"
+SERVER_SRC="$ROOT_DIR/apps/server/src/index.ts"
 
 # Output to resources/dist/ so that path.join(__dirname, "../migrations")
 # resolves to resources/migrations/ (matching the pre-bundle layout).
@@ -19,7 +19,7 @@ echo "Server bundled to $RESOURCES_DIR/dist/index.js"
 # Templates are discovered at runtime (readdir + import), so bun build cannot
 # inline them: ship the folder next to the bundle (resources/templates/).
 rm -rf "$RESOURCES_DIR/templates"
-cp -r "$ROOT_DIR/packages/server/src/templates" "$RESOURCES_DIR/templates"
+cp -r "$ROOT_DIR/apps/server/src/templates" "$RESOURCES_DIR/templates"
 
 # Copy externalized packages so they're resolvable at runtime
 for pkg in kysely better-auth '@better-auth/kysely-adapter'; do

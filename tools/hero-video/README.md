@@ -1,8 +1,8 @@
 # Hero video
 
-Authoring tool for the landing-page hero (`packages/app-effectui/public/notara-hero.mp4`)
+Authoring tool for the landing-page hero (`apps/web/public/notara-hero.mp4`)
 and the README GIF. **Not part of the app build** — it lives outside
-`packages/*` on purpose, so it is not a workspace, not in the dependency graph,
+`apps/*` and `packages/*` on purpose, so it is not a workspace, not in the dependency graph,
 and not in the bundle-size budget.
 
 ## Why it exists
@@ -162,10 +162,10 @@ Then encode the three deliverables:
 
 ```
 ffmpeg -y -i out/hero.mp4 -c:v libx264 -profile:v high -pix_fmt yuv420p \
-  -crf 26 -movflags +faststart -an ../../packages/app-effectui/public/notara-hero.mp4
+  -crf 26 -movflags +faststart -an ../../apps/web/public/notara-hero.mp4
 
 ffmpeg -y -ss 0.2 -i out/hero.mp4 -frames:v 1 -q:v 3 \
-  ../../packages/app-effectui/public/notara-hero-poster.jpg
+  ../../apps/web/public/notara-hero-poster.jpg
 
 ffmpeg -y -i out/hero.mp4 -vf "fps=7,scale=700:-2:flags=lanczos,palettegen=max_colors=48:stats_mode=diff" /tmp/pal.png
 ffmpeg -y -i out/hero.mp4 -i /tmp/pal.png \

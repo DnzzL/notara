@@ -1,13 +1,13 @@
 // Dev-only visual-diff loop. usage: node shoot.mjs [routeFilter]
 // Run (repo root, 3 terminals, then the loop):
-//   1. server:      PORT=3100 DATA_DIR=/tmp/vd BETTER_AUTH_SECRET=<any 32+ chars> bun run --cwd packages/server dev
+//   1. server:      PORT=3100 DATA_DIR=/tmp/vd BETTER_AUTH_SECRET=<any 32+ chars> bun run --cwd apps/server dev
 //                   (build shared first; TRUSTED_ORIGINS must include http://localhost:5173, the seed's origin)
-//   2. baseline:    bunx vite --config vite.dev.config.ts --port 5173 (cwd packages/app-effectui of a checkout of the baseline, e.g. a worktree at main)
-//   3. candidate:   bunx vite --config vite.dev.config.ts --port 5190 (cwd packages/app-effectui of the change)
+//   2. baseline:    bunx vite --config vite.dev.config.ts --port 5173 (cwd apps/web of a checkout of the baseline, e.g. a worktree at main)
+//   3. candidate:   bunx vite --config vite.dev.config.ts --port 5190 (cwd apps/web of the change)
 //   4. node tools/visual-diff/seed.mjs http://127.0.0.1:3100 && node tools/visual-diff/shoot.mjs
 // Hover rows need a hover-capable pointer, which headless Chrome lacks (Tailwind wraps hover: in @media (hover: hover)):
 //   AGENT_BROWSER_ARGS=--blink-settings=primaryHoverType=2 (set it before the session starts).
-// Both sides are builds of app-effectui, so both take the `newPath` routes (the baseline is called "old" in file names, the candidate "new").
+// Both sides are builds of web, so both take the `newPath` routes (the baseline is called "old" in file names, the candidate "new").
 // Ports override: VD_OLD (baseline), VD_NEW (candidate) (default http://localhost:5173 / :5190); VD_SESSION names the browser.
 // Shoots every route in both builds at desktop+mobile, diffs with pixelmatch,
 // writes out/<route>.<vp>.{old,new,diff}.png and out/report.md.
@@ -25,7 +25,7 @@ const VIEWPORTS = { desktop: [1440, 900], mobile: [390, 844] };
 const ab = (...a) =>
 	execFileSync("agent-browser", ["--session", process.env.VD_SESSION ?? "vd", ...a], { encoding: "utf8" });
 
-// Same page in both apps: the old front's `?page=` route, app-effectui's `/w/:slug/p/:id`.
+// Same page in both apps: the old front's `?page=` route, web's `/w/:slug/p/:id`.
 const on = (id) => ({ path: `/${seed.slug}?page=${id}`, newPath: `/w/${seed.slug}/p/${id}`, auth: true });
 const settingsRows = () => {
 	const at = (slug, extra) => ({ path: `/settings/${slug}`, auth: true, ...extra });

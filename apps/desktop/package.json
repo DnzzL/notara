@@ -1,5 +1,5 @@
 {
-	"name": "@notara/electron",
+	"name": "@notara/desktop",
 	"version": "0.4.1",
 	"description": "Notara — Electron desktop app",
 	"author": "Notara",
@@ -30,7 +30,7 @@
 				"to": "node_modules"
 			},
 			{
-				"from": "../app-effectui/dist",
+				"from": "../web/dist",
 				"to": "app/dist"
 			},
 			{

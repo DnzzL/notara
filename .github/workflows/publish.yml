@@ -3,7 +3,7 @@ name: publish CLI to JSR
 on:
   push:
     branches: [main]
-    paths: ["packages/cli/**"]
+    paths: ["apps/cli/**"]
 
 jobs:
   publish:
@@ -13,7 +13,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - name: type-check
-        run: bun --bun tsc --noEmit -p packages/cli/tsconfig.json
+        run: bun --bun tsc --noEmit -p apps/cli/tsconfig.json
       - name: publish
-        working-directory: packages/cli
+        working-directory: apps/cli
         run: npx jsr publish --token ${{ secrets.JSR_TOKEN }}

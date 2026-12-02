@@ -1,13 +1,13 @@
 {
-	"packages/app-effectui/dist/assets/index.css": {
+	"apps/web/dist/assets/index.css": {
 		"size": 100352,
 		"gzip": 17879
 	},
-	"packages/app-effectui/dist/assets/index.js": {
+	"apps/web/dist/assets/index.js": {
 		"size": 2280051,
 		"gzip": 567901
 	},
-	"packages/app-effectui/dist/index.html": {
+	"apps/web/dist/index.html": {
 		"size": 2448,
 		"gzip": 798
 	},

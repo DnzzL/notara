@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ELECTRON_DIR="$(cd "$(dirname "$0")/../packages/electron" && pwd)"
+ELECTRON_DIR="$(cd "$(dirname "$0")/../apps/desktop" && pwd)"
 RESOURCES_DIR="$ELECTRON_DIR/resources"
 
 rm -rf "$RESOURCES_DIR"

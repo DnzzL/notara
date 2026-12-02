@@ -21,11 +21,11 @@ jobs:
       # trustedDependencies, so no dependency runs code at install time.
       - run: bun install --frozen-lockfile --ignore-scripts
 
-      # @notara/shared is consumed as built output by app-effectui and server.
+      # @notara/shared is consumed as built output by web and server.
       - run: bun run --filter @notara/shared build
 
       # Vite build otherwise only runs in the release Docker build.
-      # Builds app-effectui and shared and compares sizes.
+      # Builds web and shared and compares sizes.
       # Replaces the plain build steps: the script is the build.
       - name: build + bundle size
         run: bash scripts/check-bundle-size.sh

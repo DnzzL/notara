@@ -9,7 +9,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-staged_files=$(git diff --cached --name-only --diff-filter=ACMR -- packages/ e2e/)
+staged_files=$(git diff --cached --name-only --diff-filter=ACMR -- apps/ packages/ e2e/)
 
 if [ -z "$staged_files" ]; then
     exit 0

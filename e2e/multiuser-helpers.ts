@@ -51,7 +51,7 @@ export type TestUser = Omit<UserSession, "dispose"> & {
 let rpcSeq = 1;
 
 /**
- * Speaks the same wire protocol as packages/app-effectui/src/rpc-client.ts: a single
+ * Speaks the same wire protocol as apps/web/src/rpc-client.ts: a single
  * `Request` envelope in, an array of `Exit`/`Defect` results out.
  */
 async function rpcCall<T>(

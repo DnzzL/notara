@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ── Bundle-size check ────────────────────────────────────────────────────────
-# Builds the front (app-effectui) + shared packages, measures output sizes, and compares them
+# Builds the front (web) + shared packages, measures output sizes, and compares them
 # against the stored baseline in .github/bundle-sizes.json. Fails if any tracked
 # file grows by more than the threshold (default 10%).
 #
@@ -34,7 +34,7 @@ echo "→ Building packages…"
 # Build output goes to the log: a broken build must show its error in CI, not
 # die silently under set -e.
 (cd "$ROOT/packages/shared" && bun run build)
-(cd "$ROOT/packages/app-effectui" && bun run build)
+(cd "$ROOT/apps/web" && bun run build)
 
 gzip_size() {
   gzip -c "$1" | wc -c | tr -d ' '
