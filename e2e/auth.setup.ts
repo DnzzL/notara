@@ -100,8 +100,8 @@ setup("authenticate as test user", async ({ page }) => {
 			// Fill both name and slug. Slugs are globally unique, so use a
 			// timestamp to avoid collisions across runs.
 			const testSlug = `e2e-${Date.now()}`;
-			await page.locator('input[name="workspace-name"]').fill("E2E Workspace");
-			await page.locator('input[name="workspace-slug"]').fill(testSlug);
+			await page.getByPlaceholder("Workspace name").fill("E2E Workspace");
+			await page.getByPlaceholder("slug (url-friendly)").fill(testSlug);
 			await page.getByRole("button", { name: "Create" }).click();
 			// Wait until we leave the /workspaces page (entered a workspace page)
 			await page.waitForURL((u) => !u.pathname.startsWith("/workspaces"), {

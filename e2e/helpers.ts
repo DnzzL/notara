@@ -105,7 +105,7 @@ export async function openSlashMenu(
 /** Pick a command from the slash menu by its exact visible name. */
 export async function runSlashCommand(page: Page, name: string) {
 	const menu = slashMenu(page);
-	await menu.getByRole("button").filter({ hasText: name }).first().click();
+	await menu.getByRole("option").filter({ hasText: name }).first().click();
 	await expect(menu).toBeHidden({ timeout: 5000 });
 }
 
@@ -167,9 +167,14 @@ export async function insertDatabase(page: Page, editor?: Locator) {
 	await expect(page.locator("table.w-full")).toBeVisible({ timeout: 10000 });
 }
 
-/** Wait for the app shell (sidebar) to be ready. */
+/**
+ * Enter the auth setup's workspace and wait for the app shell (sidebar).
+ *
+ * "/" lands on the workspace list, so the workspace is entered by its link.
+ */
 export async function gotoApp(page: Page) {
 	await page.goto("/");
+	await page.locator('a[href^="/w/"]').first().click();
 	await page
 		.locator("[data-sidebar]")
 		.waitFor({ state: "visible", timeout: 15000 });

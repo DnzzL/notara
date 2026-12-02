@@ -51,10 +51,10 @@ test.describe("Block Types via Slash Menu", () => {
 		await createPage(page, "Menu List");
 		const menu = await openSlashMenu(page);
 
-		await expect(menu.getByRole("button")).toHaveCount(COMMANDS.length);
+		await expect(menu.getByRole("option")).toHaveCount(COMMANDS.length);
 		for (const name of COMMANDS) {
 			await expect(
-				menu.getByRole("button").filter({ hasText: name }),
+				menu.getByRole("option").filter({ hasText: name }),
 			).toBeVisible();
 		}
 	});
@@ -66,8 +66,8 @@ test.describe("Block Types via Slash Menu", () => {
 		await editor.pressSequentially("tog");
 
 		// "tog" matches Toggle only.
-		await expect(menu.getByRole("button")).toHaveCount(1);
-		await expect(menu.getByRole("button").first()).toContainText("Toggle");
+		await expect(menu.getByRole("option")).toHaveCount(1);
+		await expect(menu.getByRole("option").first()).toContainText("Toggle");
 	});
 
 	test("filtering to nothing closes the menu", async ({ page }) => {

@@ -2,8 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
-  // Serial unless a project says otherwise: the one project left brings its
-  // own users and workspace per test, and turns parallelism back on.
+  // Serial unless a project says otherwise: "chromium" shares one auth session
+  // and workspace; "multiuser" brings its own per test and runs in parallel.
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -19,6 +19,24 @@ export default defineConfig({
     reducedMotion: "reduce",
   },
   projects: [
+    {
+      name: "setup",
+      testMatch: "auth.setup.ts",
+      // Same browser and viewport as the project that depends on it.
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Load authenticated state from auth setup
+        storageState: "playwright/.auth/user.json",
+      },
+      dependencies: ["setup"],
+      // Only the specs ported to the Effect UI DOM; the rest drives the retired
+      // front's selectors and waits for NOT-244.
+      testMatch: /(basic|block-types)\.spec\.ts/,
+    },
     {
       // Specs that sign up their own users and get a fresh workspace per test,
       // so they need neither a shared auth session nor serial execution. The
