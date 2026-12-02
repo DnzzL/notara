@@ -1,5 +1,5 @@
-import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
-import { Locator, Story } from "@effect/ui/testing";
+import { HtmlLocator } from "@effect/ui/html/testing";
+import { Locator } from "@effect/ui/testing";
 import { assert, describe, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import {
@@ -19,6 +19,7 @@ import {
 import { slashQuery } from "./BlockHost.ts";
 import { DbApi } from "./DbApi.ts";
 import { NotaraApi } from "./NotaraApi.ts";
+import { workspaceScene, workspaceStory } from "./testWorkspace.ts";
 
 const block = (
 	id: string,
@@ -29,8 +30,6 @@ const block = (
 ) => ({ id, type, content, parentId, index });
 
 const props = (blocks: ReadonlyArray<ReturnType<typeof block>>) => ({
-	workspaceId: "w1",
-	slug: "ws",
 	pageId: "p1",
 	blocks,
 });
@@ -58,7 +57,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 		() =>
 			Effect.gen(function* () {
 				const title = block("b1", "heading1", "<h1>Title</h1>", 0);
-				(yield* HtmlScene.make(
+				(yield* workspaceScene(
 					BlockEditorNoDeps,
 					props([block("b2", "divider", "", 1), title]),
 				))
@@ -76,7 +75,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 				block("c", "paragraph", "<p>c</p>", 2),
 				block("d", "numberedList", "<ol><li><p>d</p></li></ol>", 3),
 			];
-			const scene = yield* HtmlScene.make(BlockEditorNoDeps, props(blocks));
+			const scene = yield* workspaceScene(BlockEditorNoDeps, props(blocks));
 			blocks.forEach((b, i) =>
 				scene.expectMount(
 					host(b, { hasPrev: i > 0, hasNext: i < blocks.length - 1 }),
@@ -92,7 +91,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 
 	it.effect("a nested block is indented 24px per level, as in the app", () =>
 		Effect.gen(function* () {
-			(yield* HtmlScene.make(
+			(yield* workspaceScene(
 				BlockEditorNoDeps,
 				props([
 					block("a", "divider", "", 0),
@@ -110,7 +109,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 	it.effect("the New block row and the mobile button both create a block", () =>
 		Effect.gen(function* () {
 			for (const name of ["New block", "Add block"])
-				(yield* HtmlScene.make(
+				(yield* workspaceScene(
 					BlockEditorNoDeps,
 					props([block("b1", "divider", "", 0)]),
 				))
@@ -130,7 +129,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 		"an empty page offers one button that creates its first block",
 		() =>
 			Effect.gen(function* () {
-				(yield* HtmlScene.make(BlockEditorNoDeps, props([])))
+				(yield* workspaceScene(BlockEditorNoDeps, props([])))
 					.expect(HtmlLocator.role("button"))
 					.toHaveCount(1)
 					.click(HtmlLocator.role("button", { name: /This page is empty/ }))
@@ -147,7 +146,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 	it.effect("typing / opens the app's block menu; a pick adds that block", () =>
 		Effect.gen(function* () {
 			const b1 = block("b1", "paragraph", "<p>/</p>", 0);
-			(yield* HtmlScene.make(BlockEditorNoDeps, props([b1])))
+			(yield* workspaceScene(BlockEditorNoDeps, props([b1])))
 				.expectMount(host(b1, alone))
 				.mounted(host(b1, alone), {
 					_tag: "SlashTyped",
@@ -172,7 +171,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 
 	it.effect("the handle opens the block menu; Delete deletes the block", () =>
 		Effect.gen(function* () {
-			(yield* HtmlScene.make(
+			(yield* workspaceScene(
 				BlockEditorNoDeps,
 				props([block("b1", "divider", "", 0), block("b2", "divider", "", 1)]),
 			))
@@ -196,7 +195,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 	// packages/app hides the box when the page holds a database.
 	it.effect("a page holding only a database is not called empty", () =>
 		Effect.gen(function* () {
-			(yield* HtmlScene.make(BlockEditorNoDeps, {
+			(yield* workspaceScene(BlockEditorNoDeps, {
 				...props([]),
 				databases: [{ id: "d1", name: "Tasks" }],
 			}))
@@ -209,7 +208,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 describe("BlockEditor: what the Model does with the host's facts", () => {
 	it.effect("an edit is kept and saved; a changed type is saved with it", () =>
 		Effect.gen(function* () {
-			const story = yield* Story.make(
+			const story = yield* workspaceStory(
 				BlockEditorNoDeps,
 				props([block("b1", "paragraph", "<p>a</p>", 0)]),
 			);
@@ -246,7 +245,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 		"Enter splits: before stays, after becomes a new block with the caret",
 		() =>
 			Effect.gen(function* () {
-				const story = yield* Story.make(
+				const story = yield* workspaceStory(
 					BlockEditorNoDeps,
 					props([
 						block("b1", "heading1", "<h1>Hello world</h1>", 0),
@@ -298,7 +297,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 				];
 				assert.strictEqual(parentForInsertAfter(blocks, "a"), "a");
 				assert.strictEqual(parentForInsertAfter(blocks, "b"), "a");
-				const story = yield* Story.make(BlockEditorNoDeps, props(blocks));
+				const story = yield* workspaceStory(BlockEditorNoDeps, props(blocks));
 				story
 					.send(
 						BlockEditorMessage.RequestedBlockBelow({ id: "a", newId: "n1" }),
@@ -317,7 +316,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 		"Backspace at the start merges into the block above, with the caret at the seam",
 		() =>
 			Effect.gen(function* () {
-				const story = yield* Story.make(
+				const story = yield* workspaceStory(
 					BlockEditorNoDeps,
 					props([
 						block("a", "paragraph", "<p>one</p>", 0),
@@ -345,7 +344,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 
 	it.effect("no merge away a block with children, or into a divider", () =>
 		Effect.gen(function* () {
-			const story = yield* Story.make(
+			const story = yield* workspaceStory(
 				BlockEditorNoDeps,
 				props([
 					block("a", "divider", "", 0),
@@ -377,7 +376,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 		"Tab nests under the previous sibling at once; the server's order wins after",
 		() =>
 			Effect.gen(function* () {
-				const story = yield* Story.make(
+				const story = yield* workspaceStory(
 					BlockEditorNoDeps,
 					props([
 						block("a", "paragraph", "<p>a</p>", 0),
@@ -410,7 +409,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 
 	it.effect("Cmd+Shift+↓ moves past the next sibling; Cmd+D copies below", () =>
 		Effect.gen(function* () {
-			const story = yield* Story.make(
+			const story = yield* workspaceStory(
 				BlockEditorNoDeps,
 				props([
 					block("a", "paragraph", "<p>a</p>", 0),
@@ -460,7 +459,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 				assert.strictEqual(dropPosition(blocks, "a", "c"), "after");
 				assert.strictEqual(dropPosition(blocks, "c", "a"), "before");
 				assert.strictEqual(dropPosition(blocks, "b", "b"), null);
-				const story = yield* Story.make(BlockEditorNoDeps, props(blocks));
+				const story = yield* workspaceStory(BlockEditorNoDeps, props(blocks));
 				story
 					.send(BlockEditorMessage.StartedBlockDrag({ id: "c" }))
 					.send(BlockEditorMessage.DraggedOverBlock({ id: "a" }))
@@ -475,7 +474,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 
 	it.effect("Duplicate puts the copy after the block's children", () =>
 		Effect.gen(function* () {
-			const story = yield* Story.make(
+			const story = yield* workspaceStory(
 				BlockEditorNoDeps,
 				props([
 					block("a", "paragraph", "<p>a</p>", 0),
@@ -512,7 +511,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 
 	it.effect("a block whose create is in flight survives a move's answer", () =>
 		Effect.gen(function* () {
-			const story = yield* Story.make(
+			const story = yield* workspaceStory(
 				BlockEditorNoDeps,
 				props([
 					block("a", "paragraph", "<p>a</p>", 0),
@@ -551,7 +550,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 		"slash menu keys: arrows move, Enter on Callout fills the block in place",
 		() =>
 			Effect.gen(function* () {
-				const story = yield* Story.make(
+				const story = yield* workspaceStory(
 					BlockEditorNoDeps,
 					props([block("b1", "paragraph", "<p>/c</p>", 0)]),
 				);
@@ -588,7 +587,7 @@ describe("BlockEditor: what the Model does with the host's facts", () => {
 
 	it.effect("a refused save surfaces in the Model, not silently", () =>
 		Effect.gen(function* () {
-			const story = yield* Story.make(
+			const story = yield* workspaceStory(
 				BlockEditorNoDeps,
 				props([block("b1", "paragraph", "<p>a</p>", 0)]),
 			);
@@ -629,7 +628,7 @@ describe("BlockEditor: the database menu", () => {
 
 	it.effect("a database's handle menu holds only Delete database", () =>
 		Effect.gen(function* () {
-			(yield* HtmlScene.make(BlockEditorNoDeps, withDb))
+			(yield* workspaceScene(BlockEditorNoDeps, withDb))
 				.click(
 					Locator.inside(
 						Locator.attr("data-block-id", "b2"),
@@ -653,7 +652,7 @@ describe("BlockEditor: the database menu", () => {
 
 	it.effect("a database with no block gets a row and the same menu", () =>
 		Effect.gen(function* () {
-			const story = yield* Story.make(BlockEditorNoDeps, withDb);
+			const story = yield* workspaceStory(BlockEditorNoDeps, withDb);
 			story
 				.send(BlockEditorMessage.ClickedBlockHandle({ id: "db-d2" }))
 				.send(
@@ -680,7 +679,7 @@ describe("BlockEditor: the database menu", () => {
 
 	it.effect("deleting an inline database drops its block", () =>
 		Effect.gen(function* () {
-			const story = yield* Story.make(BlockEditorNoDeps, withDb);
+			const story = yield* workspaceStory(BlockEditorNoDeps, withDb);
 			story
 				.send(BlockEditorMessage.ClickedBlockHandle({ id: "b2" }))
 				.send(BlockEditorMessage.PressedMenuKey({ key: "Enter", newId: "n" }))
@@ -772,7 +771,7 @@ describe("BlockEditor: right-click", () => {
 		"opens the block menu at the pointer, a floating panel kept in the viewport",
 		() =>
 			Effect.gen(function* () {
-				(yield* HtmlScene.make(
+				(yield* workspaceScene(
 					BlockEditorNoDeps,
 					props([block("b1", "divider", "", 0)]),
 				))
@@ -788,7 +787,7 @@ describe("BlockEditor: right-click", () => {
 
 	it.effect("a database ignores it away from its name", () =>
 		Effect.gen(function* () {
-			(yield* HtmlScene.make(BlockEditorNoDeps, {
+			(yield* workspaceScene(BlockEditorNoDeps, {
 				...props([block("b2", "database", "d1", 0)]),
 				databases: [{ id: "d1", name: "Tasks" }],
 			}))

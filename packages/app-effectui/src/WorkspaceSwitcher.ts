@@ -6,6 +6,7 @@ import { AuthApi } from "./AuthApi.ts";
 import { MyWorkspaceDetails } from "./adminQueries.ts";
 import { AppRoute } from "./routes.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 export const SwitcherMessage = UiSchema.TaggedEnum({
 	ToggledMenu: {},
@@ -50,8 +51,8 @@ const SECTION_LABEL =
 
 export const WorkspaceSwitcherNoDeps = Html.component({
 	name: "WorkspaceSwitcher",
-	// The slug of the workspace being viewed.
-	props: Schema.Struct({ slug: Schema.String }),
+	// The workspace being viewed; none on a dead-end page.
+	reads: { ws: { owner: WorkspaceContext, optional: true } },
 	model: Schema.Struct({
 		open: Schema.Boolean,
 		error: Schema.NullOr(Schema.String),
@@ -92,7 +93,7 @@ export const WorkspaceSwitcherNoDeps = Html.component({
 		const workspaces = AsyncResult.isSuccess(h.queries.workspaces)
 			? h.queries.workspaces.value
 			: [];
-		const current = workspaces.find((w) => w.slug === h.props.slug);
+		const current = workspaces.find((w) => w.slug === h.reads.ws?.slug);
 		const avatar = (name: string) =>
 			h.span
 				.class(AVATAR)

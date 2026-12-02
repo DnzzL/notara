@@ -1,9 +1,8 @@
-import { Component, UiSchema } from "@effect/ui";
+import { UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
-import { AsyncResult } from "effect/reactivity";
-import { MyWorkspaceDetails } from "./adminQueries.ts";
 import { ImportModal } from "./ImportModal.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 import { WorkspaceSettingsModal } from "./WorkspaceSettingsModal.ts";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher.ts";
 
@@ -24,9 +23,9 @@ export const BarEvents = UiSchema.TaggedEnum({
 // which dialog is up; each dialog is mounted only while open, so it starts
 // fresh every time. The sidebar mounts it and shows Trash itself, outside its
 // drawer (Import and Members are native modal dialogs, in the top layer).
-export const WorkspaceBarNoDeps = Html.component({
+export const WorkspaceBar = Html.component({
 	name: "WorkspaceBar",
-	props: Schema.Struct({ slug: Schema.String, origin: Schema.String }),
+	reads: { ws: { owner: WorkspaceContext, optional: true } },
 	model: Schema.Struct({
 		dialog: Schema.NullOr(Schema.Literals(["import", "members"])),
 	}),
@@ -34,7 +33,6 @@ export const WorkspaceBarNoDeps = Html.component({
 	events: BarEvents,
 	// Passed on to the switcher: the sidebar's collapse button.
 	slots: ["trailing"],
-	queries: { workspaces: { query: MyWorkspaceDetails, args: () => ({}) } },
 	restore: false,
 }).make({
 	init: () => ({ dialog: null }),
@@ -46,12 +44,8 @@ export const WorkspaceBarNoDeps = Html.component({
 		SignedOut: ($) => $.emit(BarEvents.SignedOut()),
 	},
 	view: (h, model) => {
-		const current = AsyncResult.isSuccess(h.queries.workspaces)
-			? h.queries.workspaces.value.find((w) => w.slug === h.props.slug)
-			: undefined;
 		return h.div.children(
 			WorkspaceSwitcher(h, {
-				props: { slug: h.props.slug },
 				slots: { trailing: h.slots.trailing },
 				onEmit: {
 					OpenedImport: () => BarMessage.OpenedImport(),
@@ -60,22 +54,16 @@ export const WorkspaceBarNoDeps = Html.component({
 					SignedOut: () => BarMessage.SignedOut(),
 				},
 			}),
-			current !== undefined &&
+			h.reads.ws !== undefined &&
 				model.dialog === "import" &&
 				ImportModal(h, {
-					props: { workspaceId: current.id },
 					onEmit: { Closed: () => BarMessage.ClosedDialog() },
 				}),
-			current !== undefined &&
+			h.reads.ws !== undefined &&
 				model.dialog === "members" &&
 				WorkspaceSettingsModal(h, {
-					props: { workspace: current, origin: h.props.origin },
 					onEmit: { Closed: () => BarMessage.ClosedDialog() },
 				}),
 		);
 	},
 });
-
-export const WorkspaceBar = WorkspaceBarNoDeps.pipe(
-	Component.provide(MyWorkspaceDetails.layer),
-);

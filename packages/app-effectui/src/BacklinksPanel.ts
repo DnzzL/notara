@@ -6,6 +6,7 @@ import { AppRoute } from "./routes.ts";
 import type { Backlink } from "./ShellApi.ts";
 import { PageBacklinks } from "./shellQueries.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 export const BacklinksMessage = UiSchema.TaggedEnum({
 	ClickedToggle: {},
@@ -28,10 +29,10 @@ export const BacklinksPanelNoDeps = Html.component({
 	props: Schema.Struct({
 		workspaceId: Schema.String,
 		pageId: Schema.String,
-		slug: Schema.String,
 	}),
 	model: Schema.Struct({ expanded: Schema.Boolean }),
 	message: BacklinksMessage,
+	reads: { ws: WorkspaceContext },
 	queries: {
 		links: {
 			query: PageBacklinks,
@@ -49,7 +50,7 @@ export const BacklinksPanelNoDeps = Html.component({
 			$.run(
 				Router.push(
 					AppRoute,
-					AppRoute.Page({ params: { slug: $.props.slug, pageId } }),
+					AppRoute.Page({ params: { slug: $.reads.ws.slug, pageId } }),
 				).pipe(Command.asNoop),
 			),
 	},

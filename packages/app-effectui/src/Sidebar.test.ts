@@ -23,7 +23,9 @@ import {
 	TemplatePickerNoDeps,
 } from "./TemplatePicker.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import { testWorkspace } from "./testWorkspace.ts";
 import { BarEvents, WorkspaceBar } from "./WorkspaceBar.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 const page = (
 	id: string,
@@ -55,13 +57,8 @@ const pages = [
 	page("gone", "Trashed", null, 3, { isDeleted: true }),
 ];
 
-const workspace = { id: "w1", name: "Studio", slug: "studio" };
-const props = {
-	workspace,
-	pageId: "a1",
-	drawerOpen: false,
-	origin: "http://localhost",
-};
+const studio = testWorkspace({ name: "Studio", slug: "studio" });
+const props = { workspaceId: "w1", pageId: "a1", drawerOpen: false };
 
 describe("placement", () => {
 	it("a drop inside a page puts the dragged page last among its children", () => {
@@ -102,7 +99,12 @@ describe("placement", () => {
 describe("Sidebar (Scene)", () => {
 	const loaded = () =>
 		HtmlScene.make(SidebarNoDeps, props).pipe(
-			Effect.map((s) => s.loaded("pages", pages).loaded("locked", ["c"])),
+			Effect.map((s) =>
+				s
+					.shared(WorkspaceContext, studio)
+					.loaded("pages", pages)
+					.loaded("locked", ["c"]),
+			),
 		);
 
 	it.effect("shows the tree, the current page selected, favorites first", () =>
@@ -125,6 +127,7 @@ describe("Sidebar (Scene)", () => {
 		Effect.gen(function* () {
 			const scene = yield* HtmlScene.make(SidebarNoDeps, props);
 			scene
+				.shared(WorkspaceContext, studio)
 				.loaded("locked", [])
 				.loadFailed("pages", "listPages: Missing X-Workspace-Id header")
 				.expect(HtmlLocator.role("alert"))
@@ -195,11 +198,13 @@ describe("Sidebar (Scene)", () => {
 				.expect(Locator.attr("data-state", "closed"))
 				.toHaveCount(1);
 			const s = (yield* Story.make(SidebarNoDeps, props))
+				.shared(WorkspaceContext, studio)
 				.loaded("pages", pages)
 				.loaded("locked", [])
 				.send(SidebarMessage.ToggledBranch({ pageId: "a" }));
 			assert.deepStrictEqual(s.model.folded, ["a"]);
 			(yield* HtmlScene.make(SidebarNoDeps, props))
+				.shared(WorkspaceContext, studio)
 				.given(s.model, { pages, locked: [] })
 				.expect(HtmlLocator.role("treeitem"))
 				.toHaveCount(3);
@@ -239,7 +244,12 @@ describe("Sidebar (Scene)", () => {
 describe("Sidebar (Story)", () => {
 	const story = () =>
 		Story.make(SidebarNoDeps, props).pipe(
-			Effect.map((s) => s.loaded("pages", pages).loaded("locked", [])),
+			Effect.map((s) =>
+				s
+					.shared(WorkspaceContext, studio)
+					.loaded("pages", pages)
+					.loaded("locked", []),
+			),
 		);
 
 	it.effect("a template pick creates the page, then opens it", () =>
@@ -325,6 +335,7 @@ describe("Sidebar (Story)", () => {
 	it.effect("sign out from the switcher goes up to the app", () =>
 		Effect.gen(function* () {
 			(yield* HtmlScene.make(SidebarNoDeps, props))
+				.shared(WorkspaceContext, studio)
 				.loaded("pages", pages)
 				.loaded("locked", [])
 				.childEmit(WorkspaceBar, BarEvents.SignedOut())

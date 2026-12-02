@@ -6,6 +6,7 @@ import { WorkspacePages } from "./queries.ts";
 import { AppRoute } from "./routes.ts";
 import { WorkspaceMembers } from "./shellQueries.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 // packages/app's blocks/*-block.tsx, one for one: same markup, same classes.
 
@@ -159,13 +160,13 @@ export const PageLinkBlockNoDeps = Html.component({
 	name: "PageLinkBlock",
 	props: Schema.Struct({
 		workspaceId: Schema.String,
-		slug: Schema.String,
 		content: Schema.String,
 	}),
 	model: Schema.Struct({ picking: Schema.Boolean, query: Schema.String }),
 	message: PageLinkMessage,
 	events: PickerEvents,
 	restore: false,
+	reads: { ws: WorkspaceContext },
 	queries: {
 		pages: {
 			query: WorkspacePages,
@@ -259,7 +260,7 @@ export const PageLinkBlockNoDeps = Html.component({
 			.attr(
 				"href",
 				AppRoute.print(
-					AppRoute.Page({ params: { slug: h.props.slug, pageId } }),
+					AppRoute.Page({ params: { slug: h.reads.ws.slug, pageId } }),
 				),
 			)
 			.children(

@@ -5,6 +5,7 @@ import { SharePageModal } from "./SharePageModal.ts";
 import { ShellApi } from "./ShellApi.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 const Item = Schema.Literals(["share", "export-md", "export-full-md"]);
 type Item = typeof Item.Type;
@@ -69,7 +70,7 @@ export class ExportPage extends Command.Service<ExportPage>()(
 /** The page's ⋯ menu: share, and Markdown exports. */
 export const PageMenuNoDeps = Html.component({
 	name: "PageMenu",
-	props: Schema.Struct({ workspaceId: Schema.String, pageId: Schema.String }),
+	props: Schema.Struct({ pageId: Schema.String }),
 	model: Schema.Struct({
 		open: Schema.Boolean,
 		active: Schema.Number,
@@ -77,7 +78,10 @@ export const PageMenuNoDeps = Html.component({
 	}),
 	message: PageMenuMessage,
 	restore: false,
-	reads: { toasts: { owner: ToastProvider, optional: true } },
+	reads: {
+		toasts: { owner: ToastProvider, optional: true },
+		ws: WorkspaceContext,
+	},
 }).make({
 	init: () => ({ open: false, active: 0, sharing: false }),
 	update: ($, message) => {
@@ -86,7 +90,7 @@ export const PageMenuNoDeps = Html.component({
 				? $.evolve({ open: false, sharing: true })
 				: $.evolve({ open: false }).run(
 						ExportPage.make({
-							workspaceId: $.props.workspaceId,
+							workspaceId: $.reads.ws.workspace.id,
 							pageId: $.props.pageId,
 							includeDatabases: item === "export-full-md",
 						}),
@@ -158,7 +162,10 @@ export const PageMenuNoDeps = Html.component({
 			),
 			model.sharing &&
 				SharePageModal(h, {
-					props: { workspaceId: h.props.workspaceId, pageId: h.props.pageId },
+					props: {
+						workspaceId: h.reads.ws.workspace.id,
+						pageId: h.props.pageId,
+					},
 					onEmit: { RequestedClose: () => PageMenuMessage.ClosedShare() },
 				}),
 		),

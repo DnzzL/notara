@@ -2,7 +2,9 @@ import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
 import { Locator } from "@effect/ui/testing";
 import { describe, it } from "@effect/vitest";
 import { Effect } from "effect";
+import { testWorkspace } from "./testWorkspace.ts";
 import { WorkspaceRoute, WorkspaceShell } from "./Workspace.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 const page = {
 	id: "p1",
@@ -13,17 +15,18 @@ const page = {
 	isDeleted: false,
 	isFavorite: false,
 };
-const workspace = { id: "w1", name: "Spike WS", slug: "spike" };
+const ctx = testWorkspace({ name: "Spike WS", slug: "spike" });
+const workspace = ctx.workspace;
 
 describe("WorkspaceShell", () => {
 	it.effect("an unknown page id says so", () =>
 		Effect.gen(function* () {
 			const scene = yield* HtmlScene.make(WorkspaceShell, {
-				workspace,
+				workspaceId: workspace.id,
 				pageId: "nope",
-				origin: "http://x",
 			});
 			scene
+				.shared(WorkspaceContext, ctx)
 				.loaded("pages", [page])
 				.expect(Locator.text("Page not found"))
 				.toExist();

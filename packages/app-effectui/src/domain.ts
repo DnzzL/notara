@@ -1,4 +1,5 @@
 import { Schema } from "effect";
+import { Role } from "./adminDomain.ts";
 
 // Only the fields the slice reads. Own schemas (Effect 4.1.6) instead of
 // @notara/shared's (Effect 4.0.0): the two Schema runtimes must not meet.
@@ -6,6 +7,9 @@ export const Workspace = Schema.Struct({
 	id: Schema.String,
 	name: Schema.String,
 	slug: Schema.String,
+	role: Role,
+	// The invite link's token; only an owner is sent one.
+	inviteToken: Schema.NullOr(Schema.String),
 	isDemo: Schema.optional(Schema.Boolean),
 });
 export type Workspace = typeof Workspace.Type;

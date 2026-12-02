@@ -499,10 +499,7 @@ export const DatabaseToolbar = Html.component({
 				h.props.database.titleHidden &&
 					ShowTitle(h, {
 						key: "show-title",
-						props: {
-							workspaceId: h.props.workspaceId,
-							database: h.props.database,
-						},
+						props: { database: h.props.database },
 					}),
 			),
 			h.span

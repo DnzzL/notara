@@ -10,6 +10,7 @@ import { failureLabel } from "./failure.ts";
 import { MembersPanel } from "./MembersPanel.ts";
 import { AppRoute } from "./routes.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 const Tab = Schema.Literals(["members", "apiKeys", "backups", "about"]);
 const TABS = [
@@ -130,8 +131,10 @@ export const SettingsPageNoDeps = Html.component({
 								),
 							),
 						model.tab === "members"
-							? MembersPanel(h, {
+							? WorkspaceContext(h, {
 									props: { workspace, origin: h.props.origin },
+									view: () =>
+										MembersPanel(h, { props: { workspaceId: workspace.id } }),
 								})
 							: model.tab === "apiKeys"
 								? ApiKeysPanel(h, { props: { workspaceId: workspace.id } })

@@ -11,15 +11,10 @@ import {
 	RemoveMember,
 } from "./MembersPanel.ts";
 import { SessionProvider } from "./SessionProvider.ts";
+import { testWorkspace } from "./testWorkspace.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
-const owner = {
-	id: "w1",
-	name: "Acme",
-	slug: "acme",
-	role: "owner" as const,
-	inviteToken: "tok1",
-};
-const props = { workspace: owner, origin: "https://notara.test" };
+const props = { workspaceId: "w1" };
 const members = [
 	{ userId: "u1", name: "Ada", email: "ada@x.io", role: "owner" as const },
 	{ userId: "u2", name: "Grace", email: "grace@x.io", role: "member" as const },
@@ -30,6 +25,7 @@ describe("MembersPanel", () => {
 		Effect.gen(function* () {
 			const scene = yield* HtmlScene.make(MembersPanelNoDeps, props);
 			scene
+				.shared(WorkspaceContext, testWorkspace())
 				.shared(SessionProvider, { userId: "u1" })
 				.loaded("members", members)
 				.expect(HtmlLocator.role("button", { name: "Remove Ada" }))
@@ -42,11 +38,9 @@ describe("MembersPanel", () => {
 
 	it.effect("a plain member sees the list, not the invite tools", () =>
 		Effect.gen(function* () {
-			const scene = yield* HtmlScene.make(MembersPanelNoDeps, {
-				...props,
-				workspace: { ...owner, role: "member" as const },
-			});
+			const scene = yield* HtmlScene.make(MembersPanelNoDeps, props);
 			scene
+				.shared(WorkspaceContext, testWorkspace({ role: "member" }))
 				.shared(SessionProvider, { userId: "u2" })
 				.loaded("members", members)
 				.expect(Locator.text("Grace"))
@@ -62,6 +56,7 @@ describe("MembersPanel", () => {
 		Effect.gen(function* () {
 			const scene = yield* HtmlScene.make(MembersPanelNoDeps, props);
 			scene
+				.shared(WorkspaceContext, testWorkspace())
 				.shared(SessionProvider, { userId: "u1" })
 				.loaded("members", members)
 				.type(HtmlLocator.label("Email to invite"), "new@x.io")
@@ -81,6 +76,7 @@ describe("MembersPanel", () => {
 			Effect.gen(function* () {
 				const scene = yield* HtmlScene.make(MembersPanelNoDeps, props);
 				scene
+					.shared(WorkspaceContext, testWorkspace())
 					.shared(SessionProvider, { userId: "u1" })
 					.loaded("members", members)
 					.expect(HtmlLocator.label("Invite link"))

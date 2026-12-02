@@ -387,11 +387,7 @@ export const SharePageModalNoDeps = Html.component({
 					),
 				manage &&
 					ShareToWebSection(h, {
-						props: {
-							workspaceId,
-							pageId,
-							origin: globalThis.location?.origin ?? "",
-						},
+						props: { workspaceId, pageId },
 					}),
 				h.section.class("mb-5").children(
 					h.h3.class(`${H3} mb-2.5`).children("Workspace access"),

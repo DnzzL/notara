@@ -38,6 +38,7 @@ import { NotaraApi } from "./NotaraApi.ts";
 import { AppRoute } from "./routes.ts";
 import * as kit from "./ui/index.ts";
 import { ViewReferenceBlock } from "./ViewReferenceBlock.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 export { AttachBlockEditor } from "./BlockHost.ts";
 
@@ -471,8 +472,6 @@ const BlockMenu = Schema.Struct({
 const Focus = Schema.Struct({ blockId: Schema.String, request: FocusRequest });
 
 const BlockEditorProps = Schema.Struct({
-	workspaceId: Schema.String,
-	slug: Schema.String,
 	pageId: Schema.String,
 	blocks: Schema.Array(BlockSummary),
 	/** The page's databases: those no block points at follow the blocks, as in packages/app. */
@@ -499,7 +498,10 @@ type Step = Component.Update<
 	Model,
 	Message,
 	never,
-	typeof BlockEditorProps.Type
+	typeof BlockEditorProps.Type,
+	Record<never, never>,
+	Message,
+	{ ws: typeof WorkspaceContext }
 >;
 
 export const BlockEditorNoDeps = Html.component({
@@ -507,6 +509,7 @@ export const BlockEditorNoDeps = Html.component({
 	props: BlockEditorProps,
 	model: BlockEditorModel,
 	message: BlockEditorMessage,
+	reads: { ws: WorkspaceContext },
 	restore: false,
 }).make({
 	init: ($) =>
@@ -679,7 +682,7 @@ export const BlockEditorNoDeps = Html.component({
 				? $.model
 				: $.evolve({ error: null }).run(
 						UploadFiles.make({
-							workspaceId: $.props.workspaceId,
+							workspaceId: $.reads.ws.workspace.id,
 							pageId: $.props.pageId,
 							files,
 						}),
@@ -689,7 +692,7 @@ export const BlockEditorNoDeps = Html.component({
 			$.run(
 				Router.push(
 					AppRoute,
-					AppRoute.Page({ params: { slug: $.props.slug, pageId } }),
+					AppRoute.Page({ params: { slug: $.reads.ws.slug, pageId } }),
 				).pipe(Command.asNoop),
 			),
 
@@ -897,7 +900,7 @@ export const BlockEditorNoDeps = Html.component({
 						DatabaseView(h, {
 							key: block.id,
 							props: {
-								workspaceId: h.props.workspaceId,
+								workspaceId: h.reads.ws.workspace.id,
 								pageId: h.props.pageId,
 								databaseId: block.content,
 							},
@@ -909,8 +912,7 @@ export const BlockEditorNoDeps = Html.component({
 						PageLinkBlock(h, {
 							key: block.id,
 							props: {
-								workspaceId: h.props.workspaceId,
-								slug: h.props.slug,
+								workspaceId: h.reads.ws.workspace.id,
 								content: block.content,
 							},
 							onEmit: {
@@ -925,7 +927,7 @@ export const BlockEditorNoDeps = Html.component({
 						PeopleBlock(h, {
 							key: block.id,
 							props: {
-								workspaceId: h.props.workspaceId,
+								workspaceId: h.reads.ws.workspace.id,
 								content: block.content,
 							},
 							onEmit: {
@@ -954,7 +956,7 @@ export const BlockEditorNoDeps = Html.component({
 						ViewReferenceBlock(h, {
 							key: block.id,
 							props: {
-								workspaceId: h.props.workspaceId,
+								workspaceId: h.reads.ws.workspace.id,
 								content: block.content,
 							},
 							onEmit: {
@@ -1147,7 +1149,7 @@ const runMenu = ($: Step, blockId: string, item: string, newId: string) => {
 			const databaseId = inline?.content ?? blockId.slice("db-".length);
 			return $.evolve({ menu: null }).run(
 				DeleteDatabase.make({
-					workspaceId: $.props.workspaceId,
+					workspaceId: $.reads.ws.workspace.id,
 					databaseId,
 					name:
 						($.props.databases ?? []).find((d) => d.id === databaseId)?.name ||
@@ -1186,7 +1188,7 @@ const runSlash = ($: Step, command: string, newId: string) => {
 			return kept.run(
 				save,
 				CreateDatabase.make({
-					workspaceId: $.props.workspaceId,
+					workspaceId: $.reads.ws.workspace.id,
 					pageId: $.props.pageId,
 				}),
 			);

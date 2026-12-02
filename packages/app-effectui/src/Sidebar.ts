@@ -2,7 +2,7 @@ import { Command, Component, Router, UiSchema } from "@effect/ui";
 import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html";
 import { Effect, Option, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { childrenOf, type PageSummary, Workspace } from "./domain.ts";
+import { childrenOf, type PageSummary } from "./domain.ts";
 import { EmojiPicker } from "./EmojiPicker.ts";
 import { failureLabel } from "./failure.ts";
 import { PagesTag, WorkspacePages } from "./queries.ts";
@@ -16,6 +16,7 @@ import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import { TrashModal } from "./TrashModal.ts";
 import * as kit from "./ui/index.ts";
 import { WorkspaceBar } from "./WorkspaceBar.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 /** Where a dragged page lands relative to the row it is over. */
 export const DropZone = Schema.Literals(["before", "after", "nest"]);
@@ -276,11 +277,10 @@ export const visiblePages = (
 export const SidebarNoDeps = Html.component({
 	name: "Sidebar",
 	props: Schema.Struct({
-		workspace: Workspace,
+		workspaceId: Schema.String,
 		pageId: Schema.NullOr(Schema.String),
 		/** The mobile drawer is open (the shell owns it). */
 		drawerOpen: Schema.Boolean,
-		origin: Schema.String,
 	}),
 	model: Schema.Struct({
 		filter: Schema.String,
@@ -306,15 +306,18 @@ export const SidebarNoDeps = Html.component({
 	message: SidebarMessage,
 	events: SidebarEvents,
 	restore: false,
-	reads: { toasts: { owner: ToastProvider, optional: true } },
+	reads: {
+		toasts: { owner: ToastProvider, optional: true },
+		ws: WorkspaceContext,
+	},
 	queries: {
 		pages: {
 			query: WorkspacePages,
-			args: ({ props }) => ({ workspaceId: props.workspace.id }),
+			args: ({ props }) => ({ workspaceId: props.workspaceId }),
 		},
 		locked: {
 			query: LockedPageIds,
-			args: ({ props }) => ({ workspaceId: props.workspace.id }),
+			args: ({ props }) => ({ workspaceId: props.workspaceId }),
 		},
 	},
 }).make({
@@ -342,7 +345,7 @@ export const SidebarNoDeps = Html.component({
 		ClickedFavorite: ($, { pageId, isFavorite }) =>
 			$.evolve({ menu: null }).run(
 				UpdatePage.make({
-					workspaceId: $.props.workspace.id,
+					workspaceId: $.props.workspaceId,
 					pageId,
 					patch: { isFavorite },
 				}),
@@ -367,7 +370,7 @@ export const SidebarNoDeps = Html.component({
 				? $.model
 				: $.evolve({ iconPicker: null }).run(
 						UpdatePage.make({
-							workspaceId: $.props.workspace.id,
+							workspaceId: $.props.workspaceId,
 							pageId: $.model.iconPicker.pageId,
 							patch: { icon },
 						}),
@@ -375,12 +378,12 @@ export const SidebarNoDeps = Html.component({
 		RequestedCloseIconPicker: ($) => $.evolve({ iconPicker: null }),
 		ClickedDelete: ($, { pageId }) =>
 			$.evolve({ menu: null }).run(
-				DeletePage.make({ workspaceId: $.props.workspace.id, pageId }),
+				DeletePage.make({ workspaceId: $.props.workspaceId, pageId }),
 			),
 		ClickedNewPage: ($) => $.evolve({ choosingTemplate: true }),
 		PickedTemplate: ($, { templateId }) =>
 			$.evolve({ choosingTemplate: false }).run(
-				CreatePage.make({ workspaceId: $.props.workspace.id, templateId }),
+				CreatePage.make({ workspaceId: $.props.workspaceId, templateId }),
 			),
 		RequestedCloseTemplatePicker: ($) => $.evolve({ choosingTemplate: false }),
 		StartedDrag: ($, { pageId }) => $.evolve({ dragging: pageId, menu: null }),
@@ -397,7 +400,7 @@ export const SidebarNoDeps = Html.component({
 				: null;
 			return move === null
 				? done
-				: done.run(PlacePage.make({ workspaceId: $.props.workspace.id, move }));
+				: done.run(PlacePage.make({ workspaceId: $.props.workspaceId, move }));
 		},
 		EndedDrag: ($) => $.evolve({ dragging: null, over: null }),
 		ClickedHelp: ($) => $.emit(SidebarEvents.RequestedTour()),
@@ -411,7 +414,7 @@ export const SidebarNoDeps = Html.component({
 			$.run(
 				Router.push(
 					AppRoute,
-					AppRoute.Page({ params: { slug: $.props.workspace.slug, pageId } }),
+					AppRoute.Page({ params: { slug: $.reads.ws.slug, pageId } }),
 				).pipe(Command.asNoop),
 			),
 		// The page the user was on is in the trash now: leave it.
@@ -421,7 +424,7 @@ export const SidebarNoDeps = Html.component({
 				: $.run(
 						Router.push(
 							AppRoute,
-							AppRoute.Workspace({ params: { slug: $.props.workspace.slug } }),
+							AppRoute.Workspace({ params: { slug: $.reads.ws.slug } }),
 						).pipe(Command.asNoop),
 					),
 		SucceededPageOp: ($) => $.model,
@@ -449,8 +452,8 @@ export const SidebarNoDeps = Html.component({
 		]),
 	],
 	view: (h, model) => {
-		const { workspace, pageId: currentId } = h.props;
-		const slug = workspace.slug;
+		const { workspaceId, pageId: currentId } = h.props;
+		const { slug } = h.reads.ws;
 		if (model.collapsed)
 			return h.aside
 				.class(
@@ -643,7 +646,6 @@ export const SidebarNoDeps = Html.component({
 				.children(
 					h.div.class("order-0").children(
 						WorkspaceBar(h, {
-							props: { slug, origin: h.props.origin },
 							onEmit: {
 								SignedOut: () => SidebarMessage.SignedOutWorkspaceBar(),
 								OpenedTrash: () =>
@@ -783,17 +785,17 @@ export const SidebarNoDeps = Html.component({
 			model.overlay === "search" &&
 				SearchModal(h, {
 					key: "search",
-					props: { workspaceId: workspace.id, slug },
+					props: { workspaceId },
 					onEmit: { Closed: () => SidebarMessage.ClosedOverlay() },
 				}),
 			model.overlay === "trash" &&
 				TrashModal(h, {
-					props: { workspaceId: workspace.id },
+					props: { workspaceId },
 					onEmit: { Closed: () => SidebarMessage.ClosedOverlay() },
 				}),
 			model.choosingTemplate &&
 				TemplatePicker(h, {
-					props: { workspaceId: workspace.id },
+					props: { workspaceId },
 					onEmit: {
 						Picked: ({ templateId }) =>
 							SidebarMessage.PickedTemplate({ templateId }),

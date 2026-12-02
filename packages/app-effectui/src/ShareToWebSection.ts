@@ -7,6 +7,7 @@ import { ShareApi } from "./ShareApi.ts";
 import { PageShareToken, ShareTag } from "./shellQueries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 // The switch that puts a page on the open web. It sits inside the share modal
 // (one place answers "who can see this"), and is hidden from anyone who cannot
@@ -83,12 +84,14 @@ export const ShareToWebSectionNoDeps = Html.component({
 	props: Schema.Struct({
 		workspaceId: Schema.String,
 		pageId: Schema.String,
-		origin: Schema.String,
 	}),
 	model: Schema.Struct({ busy: Schema.Boolean, copied: Schema.Boolean }),
 	message: ShareToWebMessage,
 	restore: false,
-	reads: { toasts: { owner: ToastProvider, optional: true } },
+	reads: {
+		toasts: { owner: ToastProvider, optional: true },
+		ws: WorkspaceContext,
+	},
 	queries: {
 		token: {
 			query: PageShareToken,
@@ -131,7 +134,7 @@ export const ShareToWebSectionNoDeps = Html.component({
 		const token = AsyncResult.isSuccess(h.queries.token)
 			? h.queries.token.value
 			: null;
-		const url = token === null ? null : publicUrl(h.props.origin, token);
+		const url = token === null ? null : publicUrl(h.reads.ws.origin, token);
 		return h.section.class("mb-5").children(
 			h.h3
 				.class(

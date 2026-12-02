@@ -1,7 +1,9 @@
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
 import { describe, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { BarEvents, WorkspaceBarNoDeps } from "./WorkspaceBar.ts";
+import { testWorkspace } from "./testWorkspace.ts";
+import { BarEvents, WorkspaceBar } from "./WorkspaceBar.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 import {
 	SignOut,
 	SwitcherEvents,
@@ -24,10 +26,9 @@ describe("WorkspaceSwitcher", () => {
 		"shows the current workspace; the menu lists all and links to settings",
 		() =>
 			Effect.gen(function* () {
-				const scene = yield* HtmlScene.make(WorkspaceSwitcherNoDeps, {
-					slug: "acme",
-				});
+				const scene = yield* HtmlScene.make(WorkspaceSwitcherNoDeps, {});
 				scene
+					.shared(WorkspaceContext, testWorkspace())
 					.loaded("workspaces", [
 						ws("w1", "Acme", "acme"),
 						ws("w2", "Beta", "beta"),
@@ -51,10 +52,9 @@ describe("WorkspaceSwitcher", () => {
 		"Import, Members and Trash close the menu and tell the parent",
 		() =>
 			Effect.gen(function* () {
-				const scene = yield* HtmlScene.make(WorkspaceSwitcherNoDeps, {
-					slug: "acme",
-				});
+				const scene = yield* HtmlScene.make(WorkspaceSwitcherNoDeps, {});
 				scene
+					.shared(WorkspaceContext, testWorkspace())
 					.loaded("workspaces", [ws("w1", "Acme", "acme")])
 					.click(toggle)
 					.click(HtmlLocator.role("menuitem", { name: "Import" }))
@@ -74,10 +74,9 @@ describe("WorkspaceSwitcher", () => {
 
 	it.effect("signing out calls the server first, then tells the parent", () =>
 		Effect.gen(function* () {
-			const scene = yield* HtmlScene.make(WorkspaceSwitcherNoDeps, {
-				slug: "acme",
-			});
+			const scene = yield* HtmlScene.make(WorkspaceSwitcherNoDeps, {});
 			scene
+				.shared(WorkspaceContext, testWorkspace())
 				.loaded("workspaces", [ws("w1", "Acme", "acme")])
 				.click(toggle)
 				.click(HtmlLocator.role("menuitem", { name: "Sign out" }))
@@ -92,11 +91,8 @@ describe("WorkspaceBar", () => {
 	// The sidebar shows Trash, outside its mobile drawer.
 	it.effect("the switcher's Trash asks the sidebar for the trash dialog", () =>
 		Effect.gen(function* () {
-			(yield* HtmlScene.make(WorkspaceBarNoDeps, {
-				slug: "acme",
-				origin: "http://x",
-			}))
-				.loaded("workspaces", [ws("w1", "Acme", "acme")])
+			(yield* HtmlScene.make(WorkspaceBar, {}))
+				.shared(WorkspaceContext, testWorkspace())
 				.childEmit(WorkspaceSwitcher, SwitcherEvents.OpenedTrash())
 				.emitted(BarEvents.OpenedTrash());
 		}),

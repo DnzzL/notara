@@ -192,7 +192,7 @@ export const PageHeaderNoDeps = Html.component({
 				key: page.id,
 				props: { workspaceId, pageId: page.id },
 			}),
-			PageMenu(h, { key: page.id, props: { workspaceId, pageId: page.id } }),
+			PageMenu(h, { key: page.id, props: { pageId: page.id } }),
 			model.iconPicker !== null &&
 				EmojiPicker(h, {
 					props: model.iconPicker,

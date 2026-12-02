@@ -2,10 +2,11 @@ import { Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
-import { AuditEntry, WorkspaceDetails } from "./adminDomain.ts";
+import { AuditEntry } from "./adminDomain.ts";
 import { ApiAuditLog } from "./adminQueries.ts";
 import { MembersPanel } from "./MembersPanel.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 // ── Owner-only: what API keys wrote ──────────────────────────────────────────
 
@@ -112,7 +113,7 @@ export const WorkspaceSettingsEvents = UiSchema.TaggedEnum({ Closed: {} });
 
 export const WorkspaceSettingsModal = Html.component({
 	name: "WorkspaceSettingsModal",
-	props: Schema.Struct({ workspace: WorkspaceDetails, origin: Schema.String }),
+	reads: { ws: WorkspaceContext },
 	model: Schema.Null,
 	message: WorkspaceSettingsMessage,
 	events: WorkspaceSettingsEvents,
@@ -126,13 +127,11 @@ export const WorkspaceSettingsModal = Html.component({
 		kit.modal(
 			h,
 			{
-				title: `Workspace settings — ${h.props.workspace.name}`,
+				title: `Workspace settings — ${h.reads.ws.workspace.name}`,
 				onClose: WorkspaceSettingsMessage.ClickedClose(),
 			},
-			MembersPanel(h, {
-				props: { workspace: h.props.workspace, origin: h.props.origin },
-			}),
-			h.props.workspace.role === "owner" &&
-				ApiActivity(h, { props: { workspaceId: h.props.workspace.id } }),
+			MembersPanel(h, { props: { workspaceId: h.reads.ws.workspace.id } }),
+			h.reads.ws.role === "owner" &&
+				ApiActivity(h, { props: { workspaceId: h.reads.ws.workspace.id } }),
 		),
 });

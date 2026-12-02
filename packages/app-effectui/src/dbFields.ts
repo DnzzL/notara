@@ -26,6 +26,7 @@ import { INHERIT_FONT, popoverBox, ui } from "./dbUi.ts";
 import { WorkspacePages } from "./queries.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 // The table header's property controls: packages/app's ColumnHeader menu
 // (FieldComponents.tsx) and its "+" AddFieldPopover. Each property is a
@@ -233,7 +234,6 @@ const focusFormula = HtmlCommand.focus(FormulaInput, silent);
 export const ColumnHeaderNoDeps = Html.component({
 	name: "ColumnHeader",
 	props: Schema.Struct({
-		workspaceId: Schema.String,
 		database: DatabaseSummary,
 		field: Field,
 		/** Every field id of the database, in order: what a drop reorders. */
@@ -250,6 +250,7 @@ export const ColumnHeaderNoDeps = Html.component({
 	reads: {
 		provider: DatabaseProvider,
 		toasts: { owner: ToastProvider, optional: true },
+		ws: WorkspaceContext,
 	},
 	restore: false,
 }).make({
@@ -261,7 +262,8 @@ export const ColumnHeaderNoDeps = Html.component({
 		formula: "",
 	}),
 	update: ($, message) => {
-		const { workspaceId, database, field } = $.props;
+		const { database, field } = $.props;
+		const workspaceId = $.reads.ws.workspace.id;
 		const closed = $.evolve({ mode: "closed" });
 		const setOptions = (options: ReadonlyArray<string>) =>
 			UpdateField.make({
@@ -913,21 +915,22 @@ const Ttl = TitleMessage;
 
 export const TitleHeaderNoDeps = Html.component({
 	name: "TitleHeader",
-	props: Schema.Struct({
-		workspaceId: Schema.String,
-		database: DatabaseSummary,
-	}),
+	props: Schema.Struct({ database: DatabaseSummary }),
 	model: Schema.Struct({
 		mode: Schema.Literals(["closed", "menu", "rename"]),
 		name: Schema.String,
 	}),
 	message: TitleMessage,
-	reads: { toasts: { owner: ToastProvider, optional: true } },
+	reads: {
+		toasts: { owner: ToastProvider, optional: true },
+		ws: WorkspaceContext,
+	},
 	restore: false,
 }).make({
 	init: () => ({ mode: "closed" as const, name: "" }),
 	update: ($, message) => {
-		const { workspaceId, database } = $.props;
+		const { database } = $.props;
+		const workspaceId = $.reads.ws.workspace.id;
 		const closed = $.evolve({ mode: "closed" });
 		const write = (patch: typeof TitlePatch.Type) =>
 			updateTitle<typeof Ttl.Type>(
@@ -1059,13 +1062,13 @@ const Show = ShowTitleMessage;
 /** The toolbar's button that brings a hidden title column back. */
 export const ShowTitleNoDeps = Html.component({
 	name: "ShowTitle",
-	props: Schema.Struct({
-		workspaceId: Schema.String,
-		database: DatabaseSummary,
-	}),
+	props: Schema.Struct({ database: DatabaseSummary }),
 	model: Schema.Null,
 	message: ShowTitleMessage,
-	reads: { toasts: { owner: ToastProvider, optional: true } },
+	reads: {
+		toasts: { owner: ToastProvider, optional: true },
+		ws: WorkspaceContext,
+	},
 	restore: false,
 }).make({
 	init: () => null,
@@ -1075,7 +1078,7 @@ export const ShowTitleNoDeps = Html.component({
 				$.run(
 					updateTitle<typeof Show.Type>(
 						{
-							workspaceId: $.props.workspaceId,
+							workspaceId: $.reads.ws.workspace.id,
 							databaseId: $.props.database.id,
 							patch: { titleHidden: false },
 						},

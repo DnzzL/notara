@@ -64,7 +64,7 @@ const FakeApi = (initiallySignedIn: boolean) =>
 						: Effect.fail(
 								new NotaraApiError({ message: "Invalid email or password" }),
 							),
-				workspaces: Effect.succeed([workspace]),
+				workspaces: Effect.succeed([details]),
 				pages: () => Effect.succeed([page]),
 				updateBlock: () => Effect.void,
 				createBlock: () => Effect.void,

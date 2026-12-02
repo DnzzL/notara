@@ -5,6 +5,7 @@ import { AdminApi } from "./AdminApi.ts";
 import { ImportSummary } from "./adminDomain.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 export const ImportMessage = UiSchema.TaggedEnum({
 	ChoseFiles: { files: Schema.Array(Schema.instanceOf(File)) },
@@ -74,7 +75,6 @@ const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 // because nothing here restores from history or hydrates (`restore: false`).
 export const ImportModalNoDeps = Html.component({
 	name: "ImportModal",
-	props: Schema.Struct({ workspaceId: Schema.String }),
 	model: Schema.Struct({
 		file: Schema.NullOr(Schema.instanceOf(File)),
 		status: Schema.Literals(["idle", "uploading", "success"]),
@@ -82,7 +82,10 @@ export const ImportModalNoDeps = Html.component({
 	}),
 	message: ImportMessage,
 	events: ImportEvents,
-	reads: { toasts: { owner: ToastProvider, optional: true } },
+	reads: {
+		toasts: { owner: ToastProvider, optional: true },
+		ws: WorkspaceContext,
+	},
 	restore: false,
 }).make({
 	init: () => ({ file: null, status: "idle", message: "" }),
@@ -101,7 +104,7 @@ export const ImportModalNoDeps = Html.component({
 						message: "Uploading and importing…",
 					}).run(
 						ImportNotion.make({
-							workspaceId: $.props.workspaceId,
+							workspaceId: $.reads.ws.workspace.id,
 							file: $.model.file,
 						}),
 					),

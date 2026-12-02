@@ -3,12 +3,13 @@ import { Html } from "@effect/ui/html";
 import { Effect, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import { AdminApi } from "./AdminApi.ts";
-import { MembersTag, WorkspaceDetails } from "./adminDomain.ts";
+import { MembersTag } from "./adminDomain.ts";
 import { WorkspaceMembers } from "./adminQueries.ts";
 import { failureLabel } from "./failure.ts";
 import type { NotaraApiError } from "./NotaraApi.ts";
 import { SessionProvider } from "./SessionProvider.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 export const MembersMessage = UiSchema.TaggedEnum({
 	ChangedEmail: { value: Schema.String },
@@ -134,9 +135,8 @@ export class RemoveMember extends Command.Service<RemoveMember>()(
 export const MembersPanelNoDeps = Html.component({
 	name: "MembersPanel",
 	props: Schema.Struct({
-		workspace: WorkspaceDetails,
+		workspaceId: Schema.String,
 		// Where invite links point: window.location.origin in the app.
-		origin: Schema.String,
 	}),
 	model: Schema.Struct({
 		email: Schema.String,
@@ -147,11 +147,11 @@ export const MembersPanelNoDeps = Html.component({
 		error: Schema.NullOr(Schema.String),
 	}),
 	message: MembersMessage,
-	reads: { session: SessionProvider },
+	reads: { session: SessionProvider, ws: WorkspaceContext },
 	queries: {
 		members: {
 			query: WorkspaceMembers,
-			args: ({ props }) => ({ workspaceId: props.workspace.id }),
+			args: ({ props }) => ({ workspaceId: props.workspaceId }),
 		},
 	},
 	restore: false,
@@ -170,7 +170,7 @@ export const MembersPanelNoDeps = Html.component({
 				? $.model
 				: $.evolve({ invite: "sending", error: null }).run(
 						InviteByEmail.make({
-							workspaceId: $.props.workspace.id,
+							workspaceId: $.props.workspaceId,
 							email: $.model.email,
 						}),
 					),
@@ -180,24 +180,24 @@ export const MembersPanelNoDeps = Html.component({
 			$.run(
 				CopyInviteLink.make({
 					url: inviteUrl(
-						$.props.origin,
-						$.model.token ?? $.props.workspace.inviteToken,
+						$.reads.ws.origin,
+						$.model.token ?? $.reads.ws.workspace.inviteToken,
 					),
 				}),
 			),
 		SucceededCopy: ($) => $.evolve({ copied: true }).run(ExpireCopied.make()),
 		ExpiredCopied: ($) => $.evolve({ copied: false }),
 		ClickedRegenerate: ($) =>
-			$.run(RegenerateInviteLink.make({ workspaceId: $.props.workspace.id })),
+			$.run(RegenerateInviteLink.make({ workspaceId: $.props.workspaceId })),
 		SucceededRegenerate: ($, { token }) => $.evolve({ token, copied: false }),
 		ClickedRemove: ($, { userId }) =>
-			$.run(RemoveMember.make({ workspaceId: $.props.workspace.id, userId })),
+			$.run(RemoveMember.make({ workspaceId: $.props.workspaceId, userId })),
 		SucceededRemove: ($) => $.model,
 		FailedAction: ($, { error }) => $.evolve({ error }),
 	},
 	view: (h, model) => {
-		const { workspace, origin } = h.props;
-		const isOwner = workspace.role === "owner";
+		const { workspace, origin, role } = h.reads.ws;
+		const isOwner = role === "owner";
 		const link = inviteUrl(origin, model.token ?? workspace.inviteToken);
 		return h.div.children(
 			model.error !== null &&

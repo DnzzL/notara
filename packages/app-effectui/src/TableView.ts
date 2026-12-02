@@ -649,13 +649,12 @@ export const TableViewNoDeps = Html.component({
 								showTitle &&
 									TitleHeader(h, {
 										key: TITLE,
-										props: { workspaceId: h.props.workspaceId, database },
+										props: { database },
 									}),
 								...fields.map((field) =>
 									ColumnHeader(h, {
 										key: field.id,
 										props: {
-											workspaceId: h.props.workspaceId,
 											database,
 											field,
 											order: fields.map((f) => f.id),

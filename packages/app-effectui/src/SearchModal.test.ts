@@ -1,7 +1,7 @@
 import { Router } from "@effect/ui";
 import { HtmlCommand } from "@effect/ui/html";
-import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
-import { Locator, Story } from "@effect/ui/testing";
+import { HtmlLocator } from "@effect/ui/html/testing";
+import { Locator } from "@effect/ui/testing";
 import { assert, describe, it } from "@effect/vitest";
 import { Effect } from "effect";
 import { AppRoute } from "./routes.ts";
@@ -11,6 +11,7 @@ import {
 	SearchMessage,
 	SearchModalNoDeps,
 } from "./SearchModal.ts";
+import { workspaceScene, workspaceStory } from "./testWorkspace.ts";
 
 const props = { workspaceId: "w1", slug: "acme" };
 const hit = (
@@ -52,7 +53,7 @@ describe("orderHits", () => {
 describe("SearchModal (Scene)", () => {
 	it.effect("asks for a query when nothing was opened recently", () =>
 		Effect.gen(function* () {
-			const scene = (yield* HtmlScene.make(SearchModalNoDeps, props))
+			const scene = (yield* workspaceScene(SearchModalNoDeps, props))
 				.loaded("recentIds", [])
 				.loaded("pages", pages)
 				.resolve(HtmlCommand.Focus, { found: true });
@@ -62,7 +63,7 @@ describe("SearchModal (Scene)", () => {
 
 	it.effect("lists recent pages of this workspace before any typing", () =>
 		Effect.gen(function* () {
-			const scene = (yield* HtmlScene.make(SearchModalNoDeps, props))
+			const scene = (yield* workspaceScene(SearchModalNoDeps, props))
 				.loaded("recentIds", ["p2", "gone", "p1"])
 				.loaded("pages", pages)
 				.resolve(HtmlCommand.Focus, { found: true });
@@ -76,7 +77,7 @@ describe("SearchModal (Scene)", () => {
 
 	it.effect("shows hits pages first, the first one selected", () =>
 		Effect.gen(function* () {
-			const scene = (yield* HtmlScene.make(SearchModalNoDeps, props))
+			const scene = (yield* workspaceScene(SearchModalNoDeps, props))
 				.loaded("recentIds", [])
 				.loaded("pages", pages)
 				.resolve(HtmlCommand.Focus, { found: true });
@@ -90,7 +91,7 @@ describe("SearchModal (Scene)", () => {
 
 	it.effect("says so when nothing matches", () =>
 		Effect.gen(function* () {
-			const scene = (yield* HtmlScene.make(SearchModalNoDeps, props))
+			const scene = (yield* workspaceScene(SearchModalNoDeps, props))
 				.loaded("recentIds", [])
 				.loaded("pages", pages)
 				.resolve(HtmlCommand.Focus, { found: true });
@@ -106,7 +107,7 @@ describe("SearchModal (Scene)", () => {
 describe("SearchModal (Story)", () => {
 	it.effect("opening focuses the input and sends no search", () =>
 		Effect.gen(function* () {
-			(yield* Story.make(SearchModalNoDeps, props))
+			(yield* workspaceStory(SearchModalNoDeps, props))
 				.loaded("recentIds", [])
 				.loaded("pages", pages)
 				.expectExact(HtmlCommand.Focus)
@@ -116,7 +117,7 @@ describe("SearchModal (Story)", () => {
 
 	it.effect("arrows move the selection, bounded by the hits", () =>
 		Effect.gen(function* () {
-			const story = (yield* Story.make(SearchModalNoDeps, props))
+			const story = (yield* workspaceStory(SearchModalNoDeps, props))
 				.loaded("recentIds", [])
 				.loaded("pages", pages)
 				.resolve(HtmlCommand.Focus, { found: true })
@@ -133,7 +134,7 @@ describe("SearchModal (Story)", () => {
 
 	it.effect("Escape closes", () =>
 		Effect.gen(function* () {
-			(yield* Story.make(SearchModalNoDeps, props))
+			(yield* workspaceStory(SearchModalNoDeps, props))
 				.loaded("recentIds", [])
 				.loaded("pages", pages)
 				.resolve(HtmlCommand.Focus, { found: true })
@@ -144,7 +145,7 @@ describe("SearchModal (Story)", () => {
 
 	it.effect("Enter on an empty query opens the latest recent page", () =>
 		Effect.gen(function* () {
-			(yield* Story.make(SearchModalNoDeps, props))
+			(yield* workspaceStory(SearchModalNoDeps, props))
 				.loaded("recentIds", ["p2"])
 				.loaded("pages", pages)
 				.resolve(HtmlCommand.Focus, { found: true })
@@ -161,7 +162,7 @@ describe("SearchModal (Story)", () => {
 
 	it.effect("Enter opens the selected hit's page and closes", () =>
 		Effect.gen(function* () {
-			(yield* Story.make(SearchModalNoDeps, props))
+			(yield* workspaceStory(SearchModalNoDeps, props))
 				.loaded("recentIds", [])
 				.loaded("pages", pages)
 				.resolve(HtmlCommand.Focus, { found: true })

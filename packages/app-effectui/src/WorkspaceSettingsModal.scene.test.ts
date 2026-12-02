@@ -1,7 +1,8 @@
-import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
+import { HtmlLocator } from "@effect/ui/html/testing";
 import { Locator } from "@effect/ui/testing";
 import { describe, it } from "@effect/vitest";
 import { Effect } from "effect";
+import { workspaceScene } from "./testWorkspace.ts";
 import {
 	ApiActivityNoDeps,
 	WorkspaceSettingsEvents,
@@ -22,7 +23,7 @@ describe("ApiActivity", () => {
 		"lists API writes, and keeps every key in the picker once filtered",
 		() =>
 			Effect.gen(function* () {
-				const scene = yield* HtmlScene.make(ApiActivityNoDeps, {
+				const scene = yield* workspaceScene(ApiActivityNoDeps, {
 					workspaceId: "w1",
 				});
 				scene
@@ -38,7 +39,7 @@ describe("ApiActivity", () => {
 
 	it.effect("says so when no key has written anything", () =>
 		Effect.gen(function* () {
-			const scene = yield* HtmlScene.make(ApiActivityNoDeps, {
+			const scene = yield* workspaceScene(ApiActivityNoDeps, {
 				workspaceId: "w1",
 			});
 			scene
@@ -52,7 +53,7 @@ describe("ApiActivity", () => {
 describe("WorkspaceSettingsModal", () => {
 	it.effect("is titled with the workspace and emits Closed", () =>
 		Effect.gen(function* () {
-			const scene = yield* HtmlScene.make(WorkspaceSettingsModal, {
+			const scene = yield* workspaceScene(WorkspaceSettingsModal, {
 				workspace: {
 					id: "w1",
 					name: "Acme",

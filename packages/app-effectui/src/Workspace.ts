@@ -6,7 +6,7 @@ import { BacklinksPanel } from "./BacklinksPanel.ts";
 import { BlockEditor } from "./BlockEditor.ts";
 import { DemoBanner } from "./DemoBanner.ts";
 import { PageDatabases } from "./dbQueries.ts";
-import { childrenOf, PageSummary, Workspace } from "./domain.ts";
+import { childrenOf, PageSummary } from "./domain.ts";
 import { failureLabel } from "./failure.ts";
 import { OnboardingTour } from "./OnboardingTour.ts";
 import { PageHeader } from "./PageHeader.ts";
@@ -17,6 +17,7 @@ import { rememberRecentPage } from "./shellQueries.ts";
 import { Toaster, ToastProvider } from "./Toaster.ts";
 import * as kit from "./ui/index.ts";
 import { WorkspaceBar } from "./WorkspaceBar.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 /** Feeds the search palette's Recent list, as opening a page does in the app. */
 export class RememberPage extends Command.Service<RememberPage>()(
@@ -34,7 +35,6 @@ export const PageView = Html.component({
 	name: "PageView",
 	props: Schema.Struct({
 		workspaceId: Schema.String,
-		slug: Schema.String,
 		page: PageSummary,
 	}),
 	model: Schema.Null,
@@ -78,7 +78,7 @@ export const PageView = Html.component({
 							.children("Could not load this page");
 					},
 					onSuccess: ({ value }) => {
-						const { workspaceId, page } = h.props;
+						const { page } = h.props;
 						const databases = AsyncResult.isSuccess(h.queries.databases)
 							? h.queries.databases.value
 							: [];
@@ -86,8 +86,6 @@ export const PageView = Html.component({
 						return h.div.class("editor").children(
 							BlockEditor(h, {
 								props: {
-									workspaceId,
-									slug: h.props.slug,
 									pageId: page.id,
 									blocks: value,
 									databases: databases.map((d) => ({ id: d.id, name: d.name })),
@@ -100,7 +98,6 @@ export const PageView = Html.component({
 					props: {
 						workspaceId: h.props.workspaceId,
 						pageId: h.props.page.id,
-						slug: h.props.slug,
 					},
 				}),
 			),
@@ -171,10 +168,10 @@ export const WorkspaceEvents = UiSchema.TaggedEnum({ SignedOut: {} });
 export const WorkspaceShell = Html.component({
 	name: "WorkspaceShell",
 	props: Schema.Struct({
-		workspace: Workspace,
+		workspaceId: Schema.String,
 		pageId: Schema.NullOr(Schema.String),
-		origin: Schema.String,
 	}),
+	reads: { ws: WorkspaceContext },
 	// The drawer is open for the page it was opened on: navigating closes it.
 	model: Schema.Struct({
 		sidebarOpen: Schema.Boolean,
@@ -186,7 +183,7 @@ export const WorkspaceShell = Html.component({
 	queries: {
 		pages: {
 			query: WorkspacePages,
-			args: ({ props }) => ({ workspaceId: props.workspace.id }),
+			args: ({ props }) => ({ workspaceId: props.workspaceId }),
 		},
 	},
 })
@@ -219,7 +216,8 @@ export const WorkspaceShell = Html.component({
 					]
 				: [],
 		view: (h, model) => {
-			const { workspace, pageId } = h.props;
+			const { pageId } = h.props;
+			const { workspace } = h.reads.ws;
 			const sidebarOpen = model.sidebarOpen && model.openedOn === pageId;
 			const currentPage = AsyncResult.isSuccess(h.queries.pages)
 				? h.queries.pages.value.find((p) => p.id === pageId && !p.isDeleted)
@@ -239,10 +237,9 @@ export const WorkspaceShell = Html.component({
 							.on("click", WorkspaceMessage.ClosedSidebar()),
 						Sidebar(h, {
 							props: {
-								workspace,
+								workspaceId: workspace.id,
 								pageId,
 								drawerOpen: sidebarOpen,
-								origin: h.props.origin,
 							},
 							onEmit: {
 								RequestedTour: () => WorkspaceMessage.RequestedTourSidebar(),
@@ -307,7 +304,6 @@ export const WorkspaceShell = Html.component({
 													key: page.id,
 													props: {
 														workspaceId: workspace.id,
-														slug: workspace.slug,
 														page,
 													},
 												});
@@ -355,7 +351,6 @@ export const WorkspaceRoute = Html.component({
 				h.div.children(
 					WorkspaceBar(h, {
 						key: "bar",
-						props: { slug: h.props.slug, origin: h.props.origin },
 						onEmit: {
 							SignedOut: () => RouteMessage.SignedOut(),
 							// No workspace here, so no trash to show.
@@ -388,13 +383,16 @@ export const WorkspaceRoute = Html.component({
 					const workspace = value.find((w) => w.slug === h.props.slug);
 					return workspace === undefined
 						? deadEnd("Workspace not found")
-						: WorkspaceShell(h, {
-								props: {
-									workspace,
-									pageId: h.props.pageId,
-									origin: h.props.origin,
-								},
-								onEmit: { SignedOut: () => RouteMessage.SignedOut() },
+						: WorkspaceContext(h, {
+								props: { workspace, origin: h.props.origin },
+								view: () =>
+									WorkspaceShell(h, {
+										props: {
+											workspaceId: workspace.id,
+											pageId: h.props.pageId,
+										},
+										onEmit: { SignedOut: () => RouteMessage.SignedOut() },
+									}),
 							});
 				},
 			});

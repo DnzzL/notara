@@ -1,5 +1,5 @@
 import { Component } from "@effect/ui";
-import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing";
+import { HtmlLocator } from "@effect/ui/html/testing";
 import { Locator } from "@effect/ui/testing";
 import { describe, it } from "@effect/vitest";
 import { Effect } from "effect";
@@ -11,6 +11,7 @@ import {
 	ReloadPage,
 } from "./ImportModal.ts";
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
+import { workspaceScene } from "./testWorkspace.ts";
 
 const zip = new File(["x"], "export.zip", { type: "application/zip" });
 const props = { workspaceId: "w1" };
@@ -22,7 +23,7 @@ describe("ImportModal", () => {
 		"Import is disabled until a .zip is chosen; other files are ignored",
 		() =>
 			Effect.gen(function* () {
-				const scene = yield* HtmlScene.make(ImportModalNoDeps, props);
+				const scene = yield* workspaceScene(ImportModalNoDeps, props);
 				scene
 					.expect(importButton)
 					.toBeDisabled()
@@ -41,7 +42,7 @@ describe("ImportModal", () => {
 
 	it.effect("uploads, locks the dialog, shows the summary, then reloads", () =>
 		Effect.gen(function* () {
-			const scene = yield* HtmlScene.make(ImportModalNoDeps, props);
+			const scene = yield* workspaceScene(ImportModalNoDeps, props);
 			scene
 				.change(picker, { files: [zip] })
 				.click(importButton)
@@ -74,7 +75,7 @@ describe("ImportModal", () => {
 		"a failed import goes back to the file and says why in a toast; close emits",
 		() =>
 			Effect.gen(function* () {
-				const scene = yield* HtmlScene.make(ImportModalNoDeps, props);
+				const scene = yield* workspaceScene(ImportModalNoDeps, props);
 				scene
 					.shared(ToastProvider, { toasts: [] })
 					.change(picker, { files: [zip] })

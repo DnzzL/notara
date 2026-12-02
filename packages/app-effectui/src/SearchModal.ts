@@ -9,6 +9,7 @@ import { AppRoute } from "./routes.ts";
 import type { SearchHit } from "./ShellApi.ts";
 import { RecentPageIds, SearchPages } from "./shellQueries.ts";
 import * as kit from "./ui/index.ts";
+import { WorkspaceContext } from "./WorkspaceContext.ts";
 
 export const SearchMessage = UiSchema.TaggedEnum({
 	ChangedQuery: { value: Schema.String },
@@ -37,11 +38,12 @@ const SearchInput = Html.ref("SearchModal.input", "input");
 
 export const SearchModalNoDeps = Html.component({
 	name: "SearchModal",
-	props: Schema.Struct({ workspaceId: Schema.String, slug: Schema.String }),
+	props: Schema.Struct({ workspaceId: Schema.String }),
 	model: Schema.Struct({ query: Schema.String, selected: Schema.Number }),
 	message: SearchMessage,
 	events: SearchEvents,
 	restore: false,
+	reads: { ws: WorkspaceContext },
 	queries: {
 		// No query, no request: the empty palette lists recent pages instead.
 		hits: {
@@ -82,11 +84,13 @@ export const SearchModalNoDeps = Html.component({
 				return $.evolve({ selected: Math.max(hits.length - 1, 0) });
 			const hit = hits[$.model.selected];
 			return key === "Enter" && hit !== undefined
-				? $.emit(SearchEvents.Closed()).run(openPage($.props.slug, hit.pageId))
+				? $.emit(SearchEvents.Closed()).run(
+						openPage($.reads.ws.slug, hit.pageId),
+					)
 				: $.model;
 		},
 		ClickedHit: ($, { pageId }) =>
-			$.emit(SearchEvents.Closed()).run(openPage($.props.slug, pageId)),
+			$.emit(SearchEvents.Closed()).run(openPage($.reads.ws.slug, pageId)),
 		HoveredHit: ($, { index }) => $.evolve({ selected: index }),
 		ClickedClose: ($) => $.emit(SearchEvents.Closed()),
 	},
