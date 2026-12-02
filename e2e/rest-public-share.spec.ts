@@ -493,7 +493,9 @@ test("the share modal publishes the page and hands back a working URL", async ({
 	alice,
 	soloWs,
 }) => {
-	// Drives the old React front's share modal, which Effect UI does not have.
+	// Written against the old React front's DOM. Effect UI has the modal
+	// (SharePageModal.ts, "Share…" in PageMenu) but opens it from a menuitem,
+	// not a button: the selectors below need porting (NOT-244).
 	test.fixme(true, "needs porting to the Effect UI DOM (NOT-244)");
 	// The toggle lives in the share modal rather than beside it in the page
 	// menu: "who can see this" is one question, and answering it in two places

@@ -52,11 +52,11 @@ that receive no v4 release.
 - The wire format ADR-010 called out (flattened `Cause`, `Fail`-array envelope) is
   unchanged by leaving the RC: the app's decoder round-trips against a live server
   (`AuthError` encoded as `[{_tag:"Fail", error}]` over `POST /api`).
-- `scripts/patch-msgpackr.sh`, `fix-msgpackr.sh` and
-  `patches/@effect+platform+0.96.0.patch` patch `@effect/platform`, which is no
-  longer a dependency of anything. On a fresh install they find nothing to patch.
-  Left in place — retiring them with the `apply-patches` step and the CI/Docker
-  lines that call it is a separate change.
+- `scripts/patch-msgpackr.sh` patches `@effect/platform`, which is no longer a
+  dependency of anything. On a fresh install it finds nothing to patch.
+  Left in place — retiring it with the `apply-patches` step and the CI/Docker
+  lines that call it is a separate change. (`fix-msgpackr.sh` and
+  `patches/@effect+platform+0.96.0.patch` were dead and have been removed.)
 - Verified: `bun run typecheck`, `typecheck:tests`, `test` (all four packages),
   `lint:effect`, `check-bundle-size.sh`, `biome ci`.
   App bundle 2.416 MB raw / 604.9 kB gzip against a stored baseline of

@@ -37,7 +37,6 @@ playwright-report/
 
 # devenv shell state (caches, logs). devenv.lock IS committed.
 .devenv/
-tools/visual-diff/out/
 
 # visual-diff evidence screenshots — never commit
 tools/visual-diff/out/

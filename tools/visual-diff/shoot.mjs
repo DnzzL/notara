@@ -48,7 +48,7 @@ const settingsRows = () => {
 		// API keys belong to the person, not the workspace: the member has none.
 		{ name: "settings-keys-empty", ...at(seed.slug, { auth: "member", act: tab("API keys") }) },
 		{ name: "settings-keys-form", ...at(seed.slug, { auth: "member", act: tab("API keys", focus('input[name="api-key-name"]')), steps: [["wait", "700"], ["keyboard", "type", "Deploy bot"]] }) },
-		// The raw key is random: both shots differ by .
+		// The raw key is random: both shots differ by exactly those glyphs.
 		{ name: "settings-keys-created", ...at(seed.slug, { auth: "member", cleanup: "Deploy bot", act: tab("API keys", focus('input[name="api-key-name"]')), steps: [["wait", "700"], ["keyboard", "type", "Deploy bot"], ["press", "Enter"], ["wait", "1200"]] }) },
 		{ name: "settings-invite-submit", ...at(seed.quietSlug, { act: focus("input[name=invite-email]"), steps: [["keyboard", "type", "colleague@example.com"], ["press", "Enter"], ["wait", "1200"]] }) },
 		{ name: "settings-tab-focus", ...at(seed.slug, { act: focus("[role=tab]") }) },
