@@ -105,8 +105,8 @@ const transport =
  * The typed client for a workspace. The id travels as X-Workspace-Id on each
  * request of this client; without one it is the last workspace given.
  *
- * It is also mirrored into the old front's own global: the editor and the
- * uploader reused from there read it and cannot be given the id otherwise.
+ * It is also mirrored into `./rpc-client.ts`'s own global: the editor and the
+ * uploader read it and cannot be given the id otherwise.
  */
 export const rpc = (workspaceId?: string): TypedApiClient => {
 	if (workspaceId !== undefined) {

@@ -8,7 +8,7 @@ import { WorkspaceMembers } from "./shellQueries.ts";
 import * as kit from "./ui/index.ts";
 import { WorkspaceContext } from "./WorkspaceContext.ts";
 
-// the old front's blocks/*-block.tsx, one for one: same markup, same classes.
+// The old front's blocks/*-block.tsx, one for one: same markup, same classes.
 
 /** JSON content, bare or wrapped in tags by TipTap: renderer-registry's rule. */
 export const parseBlockJson = <T>(content: string): T | null => {

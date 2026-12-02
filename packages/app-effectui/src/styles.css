@@ -11,7 +11,7 @@ a.workspace-card {
   text-decoration: none;
 }
 
-/* the old front relabels todo rows `bulletList` client side, so its list
+/* The old front relabels todo rows `bulletList` client side, so its list
    continuity rule also joins a bullet row and a todo row. Same spacing here,
    without the relabel. */
 [data-block-type="bulletList"] + [data-block-type="todo"] .group,

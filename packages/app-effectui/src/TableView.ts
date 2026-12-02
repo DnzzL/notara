@@ -46,7 +46,7 @@ export const TITLE = "__title__";
 
 /** Field types edited in place with a text input. */
 const TYPED = new Set(["text", "number", "date"]);
-/** the old front's MobileRuler glyphs (not the registry's: the strip has its own). */
+/** The old front's MobileRuler glyphs (not the registry's: the strip has its own). */
 const RULER_GLYPH: Readonly<Record<string, string>> = {
 	text: "Aa",
 	number: "#",
@@ -791,7 +791,7 @@ export const TableViewNoDeps = Html.component({
 		);
 
 		/**
-		 * the old front's MobileRuler: the record list stays put, the strip picks
+		 * The old front's MobileRuler: the record list stays put, the strip picks
 		 * the one field it shows. A tap edits in a bottom sheet.
 		 */
 		function ruler() {

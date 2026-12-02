@@ -391,7 +391,7 @@ export const BlockEditorNoDeps = Html.component({
 			),
 	],
 	view: (h, model) => {
-		// the old front's list counter: each numbered item shows its run index.
+		// The old front's list counter: each numbered item shows its run index.
 		const runs = computeNumberedRunIndices(model.blocks);
 		const depths = blockDepths(model.blocks);
 		const matches = model.slash === null ? [] : slashMatches(model.slash.query);
@@ -409,7 +409,7 @@ export const BlockEditorNoDeps = Html.component({
 				index: model.blocks.length + n,
 			}));
 		const rowFor = (block: Block, i: number) => {
-			// the old front's SortableBlock: hover gutter (+ and handle), then the block.
+			// The old front's SortableBlock: hover gutter (+ and handle), then the block.
 			const row = (content: View.Content<Message, any>, framed = true) =>
 				h.div
 					.key(block.id)

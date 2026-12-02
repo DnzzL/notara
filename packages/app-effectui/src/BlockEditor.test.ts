@@ -192,7 +192,7 @@ describe("BlockEditor: what the view asks of the host", () => {
 		}),
 	);
 
-	// the old front hides the box when the page holds a database.
+	// The old front hides the box when the page holds a database.
 	it.effect("a page holding only a database is not called empty", () =>
 		Effect.gen(function* () {
 			(yield* workspaceScene(BlockEditorNoDeps, {
@@ -639,7 +639,7 @@ describe("BlockEditor: the database menu", () => {
 				.toHaveCount(1)
 				.expect(HtmlLocator.role("menuitem", { name: /Delete database/ }))
 				.toExist()
-				// the old front's separator only sits between ordinary entries and a danger one.
+				// The old front's separator only sits between ordinary entries and a danger one.
 				.expect(
 					Locator.inside(
 						HtmlLocator.role("menu"),

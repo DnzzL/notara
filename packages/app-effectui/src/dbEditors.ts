@@ -191,7 +191,7 @@ const PLACEHOLDER: Readonly<Record<string, string>> = {
 /**
  * A popover (top layer, so the table's scroll box can't clip it) placed under
  * the element whose `anchorName` is `anchor`, flipped when there's no room:
- * the old front's calcPopoverPosition, in CSS. On a phone, its bottom sheet.
+ * The old front's calcPopoverPosition, in CSS. On a phone, its bottom sheet.
  */
 // `border-0` drops the popover's UA border; the sheet's top border, unlayered
 // CSS, still wins over it.

@@ -3,7 +3,7 @@ import type { ViewType } from "./dbDomain.ts";
 import { ui } from "./dbUi.ts";
 import * as kit from "./ui/index.ts";
 
-/** the old front's db/viewTypes: the three ways to render the same records. */
+/** The old front's db/viewTypes: the three ways to render the same records. */
 export const VIEW_TYPES = [
 	{ value: "table", label: "Table" },
 	{ value: "board", label: "Board" },

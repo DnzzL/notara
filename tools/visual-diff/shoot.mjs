@@ -48,7 +48,7 @@ const settingsRows = () => {
 		// API keys belong to the person, not the workspace: the member has none.
 		{ name: "settings-keys-empty", ...at(seed.slug, { auth: "member", act: tab("API keys") }) },
 		{ name: "settings-keys-form", ...at(seed.slug, { auth: "member", act: tab("API keys", focus('input[name="api-key-name"]')), steps: [["wait", "700"], ["keyboard", "type", "Deploy bot"]] }) },
-		// The raw key is random: both shots differ by exactly those glyphs.
+		// The raw key is random: both shots differ by .
 		{ name: "settings-keys-created", ...at(seed.slug, { auth: "member", cleanup: "Deploy bot", act: tab("API keys", focus('input[name="api-key-name"]')), steps: [["wait", "700"], ["keyboard", "type", "Deploy bot"], ["press", "Enter"], ["wait", "1200"]] }) },
 		{ name: "settings-invite-submit", ...at(seed.quietSlug, { act: focus("input[name=invite-email]"), steps: [["keyboard", "type", "colleague@example.com"], ["press", "Enter"], ["wait", "1200"]] }) },
 		{ name: "settings-tab-focus", ...at(seed.slug, { act: focus("[role=tab]") }) },
@@ -150,7 +150,7 @@ const ROUTES = [
 	{ name: "block-menu-first", ...on(seed.menuLabId), vps: ["desktop"], act: "press(document.querySelector('[data-block-type=paragraph] [title^=\"Click for options\"]'))" },
 	{ name: "block-menu-last", ...on(seed.menuLabId), vps: ["desktop"], act: "press([...document.querySelectorAll('[data-block-type=paragraph] [title^=\"Click for options\"]')].at(-1))" },
 	{ name: "block-menu-right", ...on(seed.galleryId), vps: ["desktop"], act: "rclick(document.querySelector('[data-block-type=heading2]'))" },
-	// NO-41: the menu stays inside the frame at every edge, both viewports. the old front clips at the bottom (NOT-237): these rows differ on purpose.
+	// NO-41: the menu stays inside the frame at every edge, both viewports. The old front clips at the bottom (NOT-237): these rows differ on purpose.
 	{ name: "block-menu-right-edge", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth - 20, innerHeight - 20)" },
 	{ name: "block-menu-bottom-edge", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth / 2, innerHeight - 20)" },
 	{ name: "block-menu-right-mid", ...on(seed.galleryId), act: "rclick(document.querySelector('[data-block-type=heading2]'), innerWidth - 20, innerHeight / 2)" },
@@ -200,7 +200,7 @@ var rclick = (el, x, y) => { if (!el) return false; const r = el.getBoundingClie
 var cell = (i) => document.querySelectorAll('table tbody tr:first-child td')[i]?.querySelector('div');
 // Caret at the end of the page's first editor paragraph, as a click there would leave it.
 var caret = () => { const p = document.querySelector('[contenteditable=true] p'); if (!p) return false; p.closest('[contenteditable]').focus(); const r = document.createRange(); r.selectNodeContents(p); r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r); return true; };
-// the old front selects a cell on the first click and edits on the second; the port edits on the first.
+// The old front selects a cell on the first click and edits on the second; the port edits on the first.
 // A user clicks a cell they can see: bring it into view first, as far as the app would.
 var edit = (i) => (cell(i)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }), press(cell(i))) && later(() => document.activeElement?.tagName === 'INPUT' || press(cell(i)));
 var scrollEnd = () => { const s = [...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 10 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)).sort((a, b) => b.clientHeight - a.clientHeight)[0]; (s ?? document.scrollingElement).scrollTop = 1e6; return true; };
@@ -277,7 +277,7 @@ const shoot = async (origin, route, vp, file, path = route.path) => {
 	if (route.restore) await restoreDb(route.restore);
 	// Popovers sit on CSS anchor positioning: compare where the open one is, not only its pixels.
 	if (route.act || route.steps)
-		// the old front's menus don't all carry a role: take the last floating box with a shadow.
+		// The old front's menus don't all carry a role: take the last floating box with a shadow.
 		return ab("eval", "var p = [...document.querySelectorAll('body *')].filter((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return /fixed|absolute/.test(c.position) && c.boxShadow !== 'none' && r.width * r.height > 5000 && r.width * r.height < innerWidth * innerHeight * 0.6 && !e.closest('.consent-banner'); }).at(-1); p ? (({ x, y, width, height }) => [x, y, width, height].map(Math.round).join(','))(p.getBoundingClientRect()) : '-'").trim().replaceAll('"', "");
 	return "";
 };

@@ -33,7 +33,7 @@ export class AuthRefused extends Error {
 	}
 }
 
-// By tag, not instanceof: uploadFile throws the old front's own RestError class.
+// By tag, not instanceof: uploadFile throws `RestError` (./lib/restClient.ts).
 const isRestError = (
 	e: unknown,
 ): e is Error & { readonly _tag: "RestError"; readonly status: number } =>

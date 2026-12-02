@@ -56,7 +56,7 @@ export const CalendarMessage = UiSchema.TaggedEnum({
 const Msg = CalendarMessage;
 
 /**
- * A new record, titled, with its date when it is added to a day. the old front
+ * A new record, titled, with its date when it is added to a day. The old front
  * creates it, then sets the date; the title goes in last.
  */
 export class AddDayRecord extends Command.Service<AddDayRecord>()(

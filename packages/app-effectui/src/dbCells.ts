@@ -5,7 +5,7 @@ import { tryEvaluate } from "./lib/formula.ts";
 import { splitMultiSelect } from "./lib/multiSelect.ts";
 
 // Read-only cell rendering, shared by the table and the board. A port of
-// the old front's CellDisplay, one branch per field type.
+// The old front's CellDisplay, one branch per field type.
 
 const SELECT_DOTS = [
 	"var(--text-3)",
@@ -173,7 +173,7 @@ export const CellDisplay = <M>(
 		case "page": {
 			const ids = listValue(value);
 			if (ids.length === 0) return Empty(h);
-			// the old front's PageChip.
+			// The old front's PageChip.
 			const hint = navigator.platform.includes("Mac") ? "⌘" : "Ctrl";
 			return h.div.style(CHIPS).children(
 				ids.map((id) => {
@@ -198,7 +198,7 @@ export const CellDisplay = <M>(
 		case "people": {
 			const ids = listValue(value);
 			if (ids.length === 0) return Empty(h);
-			// the old front's PeopleChip.
+			// The old front's PeopleChip.
 			return h.div
 				.style({ ...CHIPS, gap: "6px", alignItems: "center" })
 				.children(

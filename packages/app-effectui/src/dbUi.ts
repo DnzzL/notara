@@ -67,7 +67,7 @@ export const ui = {
  */
 export const INHERIT_FONT = { fontFamily: "inherit" } as const;
 
-/** the old front's db Popover box (CellComponents' Popover). */
+/** The old front's db Popover box (CellComponents' Popover). */
 export const popoverBox = {
 	background: "var(--surface)",
 	border: "1px solid var(--border)",
@@ -78,7 +78,7 @@ export const popoverBox = {
 	overflow: "auto",
 } as const;
 
-/** the old front's inline cell editors (InlineCellEditor). */
+/** The old front's inline cell editors (InlineCellEditor). */
 export const cellEditorStyle = {
 	width: "100%",
 	border: "1px solid var(--accent)",

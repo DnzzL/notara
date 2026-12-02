@@ -29,7 +29,7 @@ export const insertAt = (blocks: ReadonlyArray<Block>, created: Block) =>
 /**
  * Whom a block inserted right after `id` belongs to: its first child slot
  * when it has children (so they stay under it), else its sibling slot.
- * the old front's parentForInsertAfter.
+ * The old front's parentForInsertAfter.
  */
 export const parentForInsertAfter = (
 	blocks: ReadonlyArray<Block>,

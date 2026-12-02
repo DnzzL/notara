@@ -340,7 +340,7 @@ export const BoardViewNoDeps = Html.component({
 		if (!model.compact)
 			return h.div.class(ui.board).children(columns.map(column));
 
-		// the old front's MobileBoard: the strip picks the group, its cards get
+		// The old front's MobileBoard: the strip picks the group, its cards get
 		// the full width; a card opens its record.
 		const index = Math.min(model.group, columns.length - 1);
 		const current = columns[index];

@@ -9,7 +9,7 @@ import {
 import * as kit from "./ui/index.ts";
 
 // The opt-in rule itself (nothing analytical before an explicit Accept) stays
-// in the old front's consent.ts, reached through "./consent.ts". This component only
+// in "./consent.ts". This component only
 // asks for the choice.
 const Decision = Schema.Literals(["accepted", "rejected"]);
 

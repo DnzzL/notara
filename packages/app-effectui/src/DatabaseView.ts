@@ -325,7 +325,7 @@ export const DatabaseToolbar = Html.component({
 						),
 				);
 
-		// the old front's board Fields picker: which properties a card shows.
+		// The old front's board Fields picker: which properties a card shows.
 		const grouped = groupField(fields, state.groupByFieldId);
 		const cardFields = fields.filter((f) => f.id !== grouped?.id);
 		const hiddenCount = fields.filter((f) =>

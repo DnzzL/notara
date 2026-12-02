@@ -42,7 +42,7 @@ export const menuItemsFor = (
 		: MENU_ITEMS;
 
 /**
- * the old front's shouldOpenBlockMenu: a database's wrapper spans its whole table, so
+ * The old front's shouldOpenBlockMenu: a database's wrapper spans its whole table, so
  * only a right-click on its name opens the menu. The event payload has no target,
  * hence the hit test.
  */
@@ -52,7 +52,7 @@ export const onDatabaseName = (x: number, y: number) =>
 
 // ── View pieces ──────────────────────────────────────────────────────────────
 
-/** the old front's hover gutter: "+" adds a block below, the handle drags or opens the menu. */
+/** The old front's hover gutter: "+" adds a block below, the handle drags or opens the menu. */
 export const Gutter = (h: Html.H<Message>, block: Block) =>
 	h.div
 		.class(
@@ -81,7 +81,7 @@ export const Gutter = (h: Html.H<Message>, block: Block) =>
 				.on("dragend", BlockEditorMessage.EndedBlockDrag())
 				.on("click", BlockEditorMessage.ClickedBlockHandle({ id: block.id }))
 				.children(
-					// the old front's DragHandle icon.
+					// The old front's DragHandle icon.
 					h.svg
 						.attrs({
 							width: "16",
@@ -105,7 +105,7 @@ export const Gutter = (h: Html.H<Message>, block: Block) =>
 				),
 		);
 
-/** the old front's SlashMenu, at the caret. */
+/** The old front's SlashMenu, at the caret. */
 export const SlashMenu = (
 	h: Html.H<Message>,
 	slash: typeof Slash.Type,
@@ -170,7 +170,7 @@ export const SlashMenu = (
 			),
 		);
 
-/** the old front's BlockContextMenu, opened by the handle: 4px right of it, level with it. */
+/** The old front's BlockContextMenu, opened by the handle: 4px right of it, level with it. */
 export const ContextMenu = (h: Html.H<Message>, model: Model) => {
 	const menu = model.menu;
 	if (menu === null) return null;
@@ -243,7 +243,7 @@ export const ContextMenu = (h: Html.H<Message>, model: Model) => {
 };
 
 /**
- * the old front's empty-page box and add-block bar (with the mobile button), as
+ * The old front's empty-page box and add-block bar (with the mobile button), as
  * the two children they are in the editor.
  */
 export const addBlockControls = (
@@ -252,7 +252,7 @@ export const addBlockControls = (
 	onNew: () => Message,
 ) =>
 	[
-		// the old front's empty-page box: the only way into a blank page.
+		// The old front's empty-page box: the only way into a blank page.
 		blocks === 0 &&
 			loose === 0 &&
 			kit
@@ -267,7 +267,7 @@ export const addBlockControls = (
 						.buttonFace(h, { variant: "secondary", size: "sm" })
 						.children("+ New block"),
 				),
-		// the old front's add-block bar and mobile floating button: both append.
+		// The old front's add-block bar and mobile floating button: both append.
 		blocks > 0 && [
 			kit
 				.button(h, { look: "newBlockBar" })

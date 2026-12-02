@@ -24,7 +24,7 @@ import {
 import { ToastMessage, ToastProvider } from "./Toaster.ts";
 import * as kit from "./ui/index.ts";
 
-// the old front's db/ViewSwitcher: pick a saved view, save the working state
+// The old front's db/ViewSwitcher: pick a saved view, save the working state
 // into it or as a new one, reset it, rename, delete, make it the default.
 
 export const ViewSwitcherMessage = UiSchema.TaggedEnum({

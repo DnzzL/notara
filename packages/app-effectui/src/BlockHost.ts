@@ -20,13 +20,13 @@ import { fitInViewport, watchFit } from "./ui/place.ts";
 // the whole boundary: args in (what the Model says), facts out (what the user
 // did). The Model never sees an Editor, a ProseMirror node or a DOM event.
 //
-// The keys are the old front's own BlockNavigationExtension, page references
-// its PageReferenceExtension and menu: this file only turns their callbacks
+// The keys are ./components/BlockNavigationExtension.ts, page references
+// ./components/PageReferenceExtension.ts and PageReferenceMenu.tsx: this file only turns their callbacks
 // into facts.
 
 const SAVE_DEBOUNCE_MS = 500;
 
-/** Where the caret lands: the old front's FocusTarget. */
+/** Where the caret lands: `FocusTarget` (./components/blockEditing.ts). */
 export const FocusTarget = Schema.Union([
 	Schema.Struct({ kind: Schema.Literal("start") }),
 	Schema.Struct({ kind: Schema.Literal("end") }),
@@ -46,7 +46,7 @@ export type FocusTarget = typeof FocusTarget.Type;
  * document first, as an in-place slash command needs: the focused editor is
  * the one place the Model's content never reaches otherwise. `merge` is the
  * HTML of a block merged into this one: the host joins it to its own live
- * document with the old front's mergeBlocks (it needs a DOM), puts the caret
+ * document with `mergeBlocks` (./lib/blockDocument.ts) (it needs a DOM), puts the caret
  * at the seam and reports the result as an edit.
  */
 export const FocusRequest = Schema.Struct({
@@ -95,7 +95,7 @@ export type HostEvent =
 	| { readonly _tag: "SlashKey"; readonly key: string; readonly newId: string }
 	| { readonly _tag: "ClickedPageRef"; readonly pageId: string };
 
-/** The `/query` the caret sits right after, or null. the old front's rule. */
+/** The `/query` the caret sits right after, or null. The old front's rule. */
 export const slashQuery = (textBeforeCaret: string): string | null =>
 	textBeforeCaret.match(/(?:^|\s)\/([\w-]*)$/)?.[1] ?? null;
 
@@ -103,7 +103,7 @@ export const slashQuery = (textBeforeCaret: string): string | null =>
 const SLASH_KEYS = new Set(["ArrowUp", "ArrowDown", "Enter", "Tab", "Escape"]);
 
 /**
- * the old front's page-reference popup, kept inside the viewport: it appends
+ * The page-reference popup (./components/PageReferenceMenu.tsx), kept inside the viewport: it appends
  * its own node to <body> (the last child right after onStart), which is the
  * panel placed here, as every other floating panel.
  */
@@ -259,7 +259,7 @@ export const AttachBlockEditor = Mount.makeStream(
 										},
 									}),
 									PageReferenceExtension.configure({
-										// The menu runs its own search (the old front's PageReferenceMenu).
+										// The menu runs its own search (./components/PageReferenceMenu.tsx).
 										items: () => [],
 										render: fittedPageReferenceRender,
 									}),

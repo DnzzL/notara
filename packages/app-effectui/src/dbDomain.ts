@@ -148,7 +148,7 @@ export const SortSchema = Schema.Struct({
 	direction: Schema.Literals(["asc", "desc"]),
 });
 
-/** The rows a view shows: the shared filter and sort engine of the old front. */
+/** The rows a view shows: the filter and sort engine (./lib/filterEngine.ts). */
 export const visibleRows = (
 	contents: DatabaseContents,
 	filters: ReadonlyArray<Filter>,

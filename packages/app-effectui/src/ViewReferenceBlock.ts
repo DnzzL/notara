@@ -8,7 +8,7 @@ import { AllDatabases, DatabaseRows } from "./dbQueries.ts";
 import { parseViewConfig } from "./lib/viewConfig.ts";
 import * as kit from "./ui/index.ts";
 
-// the old front's blocks/view-reference-block.tsx: a saved view of a database
+// The old front's blocks/view-reference-block.tsx: a saved view of a database
 // from another page, read-only, or the picker that chooses it.
 
 type Target = { databaseId: string; viewId: string };

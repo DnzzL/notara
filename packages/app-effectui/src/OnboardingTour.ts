@@ -28,7 +28,7 @@ const NEXT_PREV: ReadonlyArray<Action> = [
 	{ label: "Next", action: "next" },
 ];
 
-// the old front's OnboardingTour steps, word for word.
+// The old front's OnboardingTour steps, word for word.
 export const STEPS: ReadonlyArray<Step> = [
 	{
 		id: "welcome",

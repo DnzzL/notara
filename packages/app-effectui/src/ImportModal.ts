@@ -147,7 +147,7 @@ export const ImportModalNoDeps = Html.component({
 						.children(mark),
 					...(rest as never[]),
 				);
-		// the old front's ImportModal: an Ark dialog, so its own shell and paddings.
+		// The old front's ImportModal: an Ark dialog, so its own shell and paddings.
 		return kit.modal(
 			h,
 			{
