@@ -336,27 +336,27 @@ More in [docs/development.md](docs/development.md).
 
 ## Architecture
 
-Dependencies go one way. `packages/shared` is the bottom; apps sit above it and never import each other
-(see [ADR-019](docs/adr/019-monorepo-layout.md)).
+Source imports go one way: `web` and `server` import `packages/shared`; `cli` only calls the REST API;
+no app imports another app's source ([ADR-019](docs/adr/019-monorepo-layout.md)). The only app-to-app links are
+build/runtime artifacts, drawn dashed below.
 
 ```
-        apps/web          apps/cli          apps/desktop
-        (browser)       (REST client)      (Electron shell)
-            │                 │                   │ spawns
-            │ RPC             │ REST + MCP        ▼
-            ▼                 ▼             apps/server (bundled)
-        ┌───────────────────────────────────────────┐
-        │ apps/server — one process                 │
-        │   rpc/  rest/  mcp/  →  handlers/ (use-cases)
-        │   auth/  db/  realtime/  platform/  jobs/ │
-        └───────────────────────────────────────────┘
-                   ▲ imports (types, schemas, errors)
-                   │
-              packages/shared
+ apps/web            apps/cli              apps/desktop
+ (browser)         (REST client)          (Electron shell)
+    │ RPC             │ REST / MCP             ┆ runs + bundles
+    ▼                 ▼                        ▼
+ ┌──────────────────────────────────────────────────┐
+ │ apps/server — one process                        │
+ │   rpc/  rest/  mcp/   →   handlers/ (use-cases)  │
+ │   auth/  db/  realtime/  platform/  jobs/        │
+ └──────────────────────────────────────────────────┘
+    ▲ imports                  ┆ serves apps/web/dist
+    │
+ packages/shared  ◄── imported by apps/web too
 ```
 
-`apps/web` and `apps/server` both import `@notara/shared`; `apps/cli` and `apps/desktop` import nothing from
-the other apps. The server is deliberately a single instance (in-process rate limiter and presence).
+`apps/desktop` also ships `apps/web/dist` and `apps/server/migrations`. The server is deliberately a single instance
+(in-process rate limiter and presence).
 
 ## Project tree
 

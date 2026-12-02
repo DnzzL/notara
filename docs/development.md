@@ -60,4 +60,4 @@ docker run --rm -v "$PWD":/w -v /w/node_modules -w /w mcr.microsoft.com/playwrig
   the CLI parity test read it), the use-case in `apps/server/src/handlers/`, and the RPC method if the web needs it
   (`packages/shared/src/api.ts` + `apps/server/src/rpc/handlers.ts`).
 - A new screen: `apps/web/src`, built through the kit in `apps/web/src/ui/`.
-- Dependencies point down only: `apps/*` → `packages/shared`; an app never imports another app.
+- Dependencies: `web` and `server` import `packages/shared`; `cli` only calls the server over HTTP. No app imports another app's source (build/runtime artifact edges: see ADR-019).

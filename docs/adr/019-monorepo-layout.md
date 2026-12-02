@@ -16,8 +16,11 @@ packages/shared @notara/shared  wire schemas, RPC contract, typed errors
 
 - **`apps/` = something that runs or ships; `packages/` = code imported by apps.** Folder = package name
   without the scope. Workspaces are `apps/*` and `packages/*`.
-- **Dependencies go one way:** `shared` at the bottom, apps above it, **never app → app**. An app may not
-  import another app's source, in `src/` or at runtime.
+- **Source imports go one way:** `web` and `server` import `shared`; `cli` imports nothing (it calls the REST
+  API over HTTP). **No app imports another app's source.** What exists between apps is build/runtime
+  *artifacts*, not imports, and is the whole list: `desktop` runs `apps/server/src/index.ts` in dev, bundles
+  the server and copies `apps/server/migrations` and `apps/web/dist` into the app; `server` serves
+  `apps/web/dist` (or `app/dist` in the image) at runtime.
 - **`apps/server` stays one package and one process** (mono-instance is intentional). Its three surfaces are
   visible as folders of `src/`: `rpc/` (the web's RPC), `rest/` (`/api/v1`, OpenAPI, API keys) and `mcp/`
   (`/mcp`); the shared use-cases stay in `handlers/`. The rest is grouped by layer: `auth/`, `db/`,
@@ -41,4 +44,4 @@ packages/shared @notara/shared  wire schemas, RPC contract, typed errors
 ## Known exception
 
 `apps/server/test/cli-parity.test.ts` imports `apps/cli/src/commands.ts` to prove every REST operation has a
-CLI command. It is a test-only app → app edge: it is what keeps the two in step, so it stays.
+CLI command. It is the one test-only source import between apps: it is what keeps the two in step, so it stays.

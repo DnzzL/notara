@@ -1,8 +1,9 @@
 # @notara/desktop
 
 Electron shell for macOS. It starts the Notara server as a child process (bun and the bundled server ship in the
-app's resources) and opens the built front on it. It imports no other workspace at runtime: the server and the
-front are copied in by the build.
+app's resources) and opens the built front on it. It imports no workspace's source; it depends on two build/runtime
+artifacts: the server (dev: runs `apps/server/src/index.ts`; build: a bundle plus `apps/server/migrations`) and the
+front (`apps/web/dist`).
 
 ```bash
 bun run dev:desktop      # from the repo root; runs apps/server/src/index.ts with bun --watch

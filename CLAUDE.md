@@ -144,9 +144,8 @@ packages/
   shared/src/    @notara/shared: schema.ts, api.ts (RPC), errors.ts, client.ts, field-types.ts;
                  subpath exports (@notara/shared/schema, /api, …) + root barrel
 
-Dependencies: shared at the bottom, apps above, NEVER app → app (one test-only exception, ADR-019).
+Dependencies: `web` and `server` import `shared`; `cli` talks to the server over HTTP only. No app imports another app's source. Artifact edges (not imports): `desktop` runs/bundles `server` and ships `web/dist`; `server` serves `web/dist`. One test-only import (ADR-019).
 docs/adr/        Live decisions only — a superseded ADR is deleted (git keeps it); index in docs/adr/README.md
-```
 ```
 
 ## 7. Known Debt (don't surprise me)

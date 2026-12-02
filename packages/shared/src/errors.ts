@@ -6,7 +6,7 @@
  * receives them decoded and can discriminate on `_tag` instead of matching
  * strings in a serialized cause. Anything else a handler can fail with
  * (SQL errors, bugs, missing headers) stays a defect on purpose — see
- * `dieUnlessApiError` in the server's rpc-handlers.
+ * `dieUnlessApiError` in the server's rpc/handlers.ts.
  *
  * They are `Schema.TaggedError` classes so the same class is used to fail on
  * the server, to encode on the wire, and to test with on the client.

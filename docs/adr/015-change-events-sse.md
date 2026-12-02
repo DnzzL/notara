@@ -12,7 +12,7 @@ Agents poll. They should react. Notara already has one SSE channel module (`real
 
 **`GET /api/v1/workspaces/:workspaceId/events`, server-sent events, API key or session.** One `change` event per create/update/delete of a page, block or record: `kind`, `op`, `id`, `pageId` (owner), `updatedBy` (user id, ADR-014), `workspaceId`.
 
-- **Generated, not emitted.** An operation declares `change: { kind, op, id }` in the table; `runOperation` publishes after a successful `run`. The UI's RPC door is not in the table, so `rpc-handlers.ts` wraps, once, every RPC tag named like an operation that declares `change`. No handler calls an emit function; a new operation gets events by declaring `change`.
+- **Generated, not emitted.** An operation declares `change: { kind, op, id }` in the table; `runOperation` publishes after a successful `run`. The UI's RPC door is not in the table, so `rpc/handlers.ts wraps, once, every RPC tag named like an operation that declares `change`. No handler calls an emit function; a new operation gets events by declaring `change`.
 - **Permissions at delivery.** Each subscriber's event is checked with the page-ACL (`canAccessPage`, viewer) under its own key subtree before it is sent. A scoped key hears nothing outside its subtree (ADR-012).
 - **Reuses `sseChannel`**: framing, keepalive, CORS and refusal are not redone.
 
