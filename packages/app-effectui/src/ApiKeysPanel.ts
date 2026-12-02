@@ -320,17 +320,16 @@ export const ApiKeysPanelNoDeps = Html.component({
 							.class("text-text-3 text-sm")
 							.attr("aria-busy", "true")
 							.children("Loading…"),
-					onFailure: (failure) =>
-						h.p
+					onFailure: (failure) => {
+						const label = failureLabel("Could not load API keys", failure);
+						return h.p
 							.class("auth-error")
 							.attr("role", "alert")
 
-							.attr("title", failureLabel("Could not load API keys", failure))
-							.attr(
-								"aria-label",
-								failureLabel("Could not load API keys", failure),
-							)
-							.children("Could not load API keys"),
+							.attr("title", label)
+							.attr("aria-label", label)
+							.children("Could not load API keys");
+					},
 					onSuccess: ({ value }) =>
 						value.length === 0
 							? h.div

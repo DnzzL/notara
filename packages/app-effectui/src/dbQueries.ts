@@ -7,6 +7,7 @@ import {
 	DatabasesTag,
 	RecordsTag,
 } from "./dbDomain.ts";
+import { reportFailure } from "./failure.ts";
 
 export class PageDatabases extends Query.Service<PageDatabases>()(
 	"notara/PageDatabases",
@@ -24,7 +25,7 @@ export class PageDatabases extends Query.Service<PageDatabases>()(
 			return ({ workspaceId, pageId }) =>
 				api
 					.pageDatabases(workspaceId, pageId)
-					.pipe(Effect.mapError((e) => e.message));
+					.pipe(Effect.mapError(reportFailure("listDatabases")));
 		}),
 	);
 }
@@ -45,7 +46,9 @@ export class DatabaseRows extends Query.Service<DatabaseRows>()(
 			return ({ workspaceId, databaseId }) =>
 				api
 					.contents(workspaceId, databaseId)
-					.pipe(Effect.mapError((e) => e.message));
+					.pipe(
+						Effect.mapError(reportFailure("listFields+listRecords+listViews")),
+					);
 		}),
 	);
 }
@@ -65,7 +68,9 @@ export class AllDatabases extends Query.Service<AllDatabases>()(
 		Effect.gen(function* () {
 			const api = yield* DbApi;
 			return ({ workspaceId }) =>
-				api.allDatabases(workspaceId).pipe(Effect.mapError((e) => e.message));
+				api
+					.allDatabases(workspaceId)
+					.pipe(Effect.mapError(reportFailure("listAllDatabases")));
 		}),
 	);
 }

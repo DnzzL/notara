@@ -1,6 +1,5 @@
 import { Cause } from "effect";
 import type { AsyncResult } from "effect/reactivity";
-import type { NotaraApiError } from "./NotaraApi.ts";
 
 const SHORT = 120;
 
@@ -12,7 +11,7 @@ const SHORT = 120;
  */
 export const reportFailure =
 	(rpc: string) =>
-	(e: NotaraApiError): string => {
+	(e: { readonly message: string; readonly cause?: unknown }): string => {
 		console.error(`[notara] ${rpc} failed`, e.message, e.cause ?? e);
 		const typed = (e.cause as { _tag?: unknown } | undefined)?._tag;
 		const tag = typeof typed === "string" ? ` ${typed}` : "";

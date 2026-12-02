@@ -6,6 +6,7 @@ import { api, setCurrentWorkspaceId } from "#rpc-client";
 // flattening of failures to a string.
 export class ShellApiError extends Data.TaggedError("ShellApiError")<{
 	readonly message: string;
+	readonly cause?: unknown;
 }> {}
 
 export const SearchHit = Schema.Struct({
@@ -37,6 +38,7 @@ const call = <A>(workspaceId: string, f: () => Promise<A>) =>
 		catch: (e) =>
 			new ShellApiError({
 				message: e instanceof Error ? e.message : String(e),
+				cause: e,
 			}),
 	});
 
@@ -65,7 +67,7 @@ const TrashContents = Schema.Struct({
 });
 const decodeTrash = Schema.decodeUnknownEffect(TrashContents);
 const invalid = (e: Schema.SchemaError) =>
-	new ShellApiError({ message: e.message });
+	new ShellApiError({ message: `invalid response: ${e.message}`, cause: e });
 
 const decodeHits = Schema.decodeUnknownEffect(Schema.Array(SearchHit));
 

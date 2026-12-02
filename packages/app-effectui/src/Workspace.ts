@@ -67,17 +67,16 @@ export const PageView = Html.component({
 				}),
 				AsyncResult.match(h.queries.blocks, {
 					onInitial: () => h.p.attr("aria-busy", "true").children("Loading…"),
-					onFailure: (failure) =>
-						h.p
+					onFailure: (failure) => {
+						const label = failureLabel("Could not load this page", failure);
+						return h.p
 							.class("auth-error")
 							.attr("role", "alert")
 
-							.attr("title", failureLabel("Could not load this page", failure))
-							.attr(
-								"aria-label",
-								failureLabel("Could not load this page", failure),
-							)
-							.children("Could not load this page"),
+							.attr("title", label)
+							.attr("aria-label", label)
+							.children("Could not load this page");
+					},
 					onSuccess: ({ value }) => {
 						const { workspaceId, page } = h.props;
 						const databases = AsyncResult.isSuccess(h.queries.databases)
@@ -352,7 +351,7 @@ export const WorkspaceRoute = Html.component({
 		view: (h) => {
 			// A way out when there is no workspace to show: the switcher (sign out,
 			// new/join workspace) and a link to the list, as packages/app offers.
-			const deadEnd = (message: string) =>
+			const deadEnd = (message: string, label: string = message) =>
 				h.div.children(
 					WorkspaceBar(h, {
 						key: "bar",
@@ -366,7 +365,12 @@ export const WorkspaceRoute = Html.component({
 					h.main
 						.class("workspaces-page")
 						.children(
-							h.p.class("auth-error").attr("role", "alert").children(message),
+							h.p
+								.class("auth-error")
+								.attr("role", "alert")
+								.attr("title", label)
+								.attr("aria-label", label)
+								.children(message),
 							h.a
 								.class("auth-toggle")
 								.attr("href", AppRoute.print(AppRoute.Workspaces()))
@@ -376,7 +380,10 @@ export const WorkspaceRoute = Html.component({
 			return AsyncResult.match(h.queries.workspaces, {
 				onInitial: () => h.p.attr("aria-busy", "true").children("Loading…"),
 				onFailure: (failure) =>
-					deadEnd(failureLabel("Could not load workspaces", failure)),
+					deadEnd(
+						"Could not load workspaces",
+						failureLabel("Could not load workspaces", failure),
+					),
 				onSuccess: ({ value }) => {
 					const workspace = value.find((w) => w.slug === h.props.slug);
 					return workspace === undefined

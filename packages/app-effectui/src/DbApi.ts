@@ -15,6 +15,7 @@ import {
 // service like ShellApi; same flattening of failures to a string.
 export class DbApiError extends Data.TaggedError("DbApiError")<{
 	readonly message: string;
+	readonly cause?: unknown;
 }> {}
 
 const call = <A>(workspaceId: string, f: () => Promise<A>) =>
@@ -24,11 +25,14 @@ const call = <A>(workspaceId: string, f: () => Promise<A>) =>
 			return f();
 		},
 		catch: (e) =>
-			new DbApiError({ message: e instanceof Error ? e.message : String(e) }),
+			new DbApiError({
+				message: e instanceof Error ? e.message : String(e),
+				cause: e,
+			}),
 	});
 
 const invalid = (e: Schema.SchemaError) =>
-	new DbApiError({ message: e.message });
+	new DbApiError({ message: `invalid response: ${e.message}`, cause: e });
 const decodeDatabases = Schema.decodeUnknownEffect(
 	Schema.Array(DatabaseSummary),
 );

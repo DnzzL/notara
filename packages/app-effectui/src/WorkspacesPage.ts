@@ -158,17 +158,16 @@ export const WorkspacesPageNoDeps = Html.component({
 			h.h1.children("Your workspaces"),
 			AsyncResult.match(h.queries.workspaces, {
 				onInitial: () => h.p.attr("aria-busy", "true").children("Loading…"),
-				onFailure: (failure) =>
-					h.p
+				onFailure: (failure) => {
+					const label = failureLabel("Could not load workspaces", failure);
+					return h.p
 						.class("auth-error")
 						.attr("role", "alert")
 
-						.attr("title", failureLabel("Could not load workspaces", failure))
-						.attr(
-							"aria-label",
-							failureLabel("Could not load workspaces", failure),
-						)
-						.children("Could not load workspaces"),
+						.attr("title", label)
+						.attr("aria-label", label)
+						.children("Could not load workspaces");
+				},
 				onSuccess: ({ value }) =>
 					h.div.class("workspace-list").children(
 						value.map((w) =>

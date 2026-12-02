@@ -1,6 +1,7 @@
 import { Query } from "@effect/ui";
 import { Effect, Schema } from "effect";
 import { MembersTag } from "./adminDomain.ts";
+import { reportFailure } from "./failure.ts";
 import { Member, PagePermissions, ShareApi } from "./ShareApi.ts";
 import {
 	Backlink,
@@ -70,7 +71,9 @@ export class SearchPages extends Query.Service<SearchPages>()(
 		Effect.gen(function* () {
 			const api = yield* ShellApi;
 			return ({ workspaceId, query }) =>
-				api.search(workspaceId, query).pipe(Effect.mapError((e) => e.message));
+				api
+					.search(workspaceId, query)
+					.pipe(Effect.mapError(reportFailure("globalSearch")));
 		}),
 	);
 }
@@ -89,7 +92,9 @@ export class TrashContents extends Query.Service<TrashContents>()(
 		Effect.gen(function* () {
 			const api = yield* ShellApi;
 			return ({ workspaceId }) =>
-				api.trash(workspaceId).pipe(Effect.mapError((e) => e.message));
+				api
+					.trash(workspaceId)
+					.pipe(Effect.mapError(reportFailure("listTrash")));
 		}),
 	);
 }
@@ -123,7 +128,9 @@ export class LockedPageIds extends Query.Service<LockedPageIds>()(
 		Effect.gen(function* () {
 			const api = yield* ShellApi;
 			return ({ workspaceId }) =>
-				api.lockedPageIds(workspaceId).pipe(Effect.mapError((e) => e.message));
+				api
+					.lockedPageIds(workspaceId)
+					.pipe(Effect.mapError(reportFailure("listLockedPageIds")));
 		}),
 	);
 }

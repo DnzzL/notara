@@ -23,6 +23,7 @@ import { ShowTitle } from "./dbFields.ts";
 import { DatabaseRows, PageDatabases } from "./dbQueries.ts";
 import { ui } from "./dbUi.ts";
 import { viewTypeTabs } from "./dbViewTypes.ts";
+import { failureLabel } from "./failure.ts";
 import { RecordPanel } from "./RecordPanel.ts";
 import { TableView } from "./TableView.ts";
 import * as kit from "./ui/index.ts";
@@ -552,14 +553,20 @@ export const DatabaseViewNoDeps = Html.component({
 						views: h.queries.contents.value.views,
 					}
 				: null;
-		if (
-			AsyncResult.isFailure(h.queries.databases) ||
-			AsyncResult.isFailure(h.queries.contents)
-		)
+		const failed = AsyncResult.isFailure(h.queries.databases)
+			? h.queries.databases
+			: AsyncResult.isFailure(h.queries.contents)
+				? h.queries.contents
+				: null;
+		if (failed !== null) {
+			const label = failureLabel("Could not load this database", failed);
 			return h.p
 				.class("auth-error")
 				.attr("role", "alert")
+				.attr("title", label)
+				.attr("aria-label", label)
 				.children("Could not load this database");
+		}
 		if (loaded === null)
 			return h.p.attr("aria-busy", "true").children("Loading…");
 		const { database, views } = loaded;

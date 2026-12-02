@@ -3,6 +3,7 @@ import { Html, HtmlCommand } from "@effect/ui/html";
 import { Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
 import type { PageSummary } from "./domain.ts";
+import { failureLabel } from "./failure.ts";
 import { WorkspacePages } from "./queries.ts";
 import { AppRoute } from "./routes.ts";
 import type { SearchHit } from "./ShellApi.ts";
@@ -223,10 +224,15 @@ export const SearchModalNoDeps = Html.component({
 												h.div
 													.attr("aria-busy", "true")
 													.children(message("Searching…")),
-											onFailure: () =>
-												h.div
+											onFailure: (failure) => {
+												const label = failureLabel("Search failed", failure);
+												return h.div
 													.attr("role", "alert")
-													.children(message("Search failed")),
+
+													.attr("title", label)
+													.attr("aria-label", label)
+													.children(message("Search failed"));
+											},
 											onSuccess: ({ value }) => {
 												const pages = value.filter((x) => x.type === "page");
 												const blocks = value.filter((x) => x.type === "block");

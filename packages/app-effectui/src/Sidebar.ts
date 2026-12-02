@@ -736,20 +736,16 @@ export const SidebarNoDeps = Html.component({
 										.class("px-2 py-3 text-text-sb-3 text-[12px]")
 										.attr("aria-busy", "true")
 										.children("Loading…"),
-								onFailure: (failure) =>
-									h.div
+								onFailure: (failure) => {
+									const label = failureLabel("Could not load pages", failure);
+									return h.div
 										.class("px-2 py-3 text-danger text-[12px]")
 										.attr("role", "alert")
 
-										.attr(
-											"title",
-											failureLabel("Could not load pages", failure),
-										)
-										.attr(
-											"aria-label",
-											failureLabel("Could not load pages", failure),
-										)
-										.children("Could not load pages"),
+										.attr("title", label)
+										.attr("aria-label", label)
+										.children("Could not load pages");
+								},
 								onSuccess: () =>
 									roots.length === 0
 										? h.div

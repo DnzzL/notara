@@ -2,6 +2,7 @@ import { Command, Component, UiSchema } from "@effect/ui";
 import { Html } from "@effect/ui/html";
 import { Effect, Layer, Schema } from "effect";
 import { AsyncResult } from "effect/reactivity";
+import { failureLabel } from "./failure.ts";
 import { PagesTag } from "./queries.ts";
 import { ShellApi, type TrashItem, TrashKind } from "./ShellApi.ts";
 import { TrashContents, TrashTag } from "./shellQueries.ts";
@@ -241,11 +242,16 @@ export const TrashModalNoDeps = Html.component({
 						.class("text-text-3 text-sm")
 						.attr("aria-busy", "true")
 						.children("Loading…"),
-				onFailure: () =>
-					h.p
+				onFailure: (failure) => {
+					const label = failureLabel("Couldn't load trash", failure);
+					return h.p
 						.class("text-danger text-sm")
 						.attr("role", "alert")
-						.children("Couldn't load trash"),
+
+						.attr("title", label)
+						.attr("aria-label", label)
+						.children("Couldn't load trash");
+				},
 				onSuccess: ({ value }) =>
 					value.length === 0
 						? h.div

@@ -264,17 +264,16 @@ export const MembersPanelNoDeps = Html.component({
 				h.h3.class(SECTION_TITLE).children("Members"),
 				AsyncResult.match(h.queries.members, {
 					onInitial: () => h.p.attr("aria-busy", "true").children("Loading…"),
-					onFailure: (failure) =>
-						h.p
+					onFailure: (failure) => {
+						const label = failureLabel("Could not load members", failure);
+						return h.p
 							.class("auth-error")
 							.attr("role", "alert")
 
-							.attr("title", failureLabel("Could not load members", failure))
-							.attr(
-								"aria-label",
-								failureLabel("Could not load members", failure),
-							)
-							.children("Could not load members"),
+							.attr("title", label)
+							.attr("aria-label", label)
+							.children("Could not load members");
+					},
 					onSuccess: ({ value }) =>
 						h.ul.class("list-none p-0 m-0 flex flex-col gap-1").children(
 							value.map((m) =>
