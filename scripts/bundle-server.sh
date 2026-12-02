@@ -6,7 +6,7 @@ ELECTRON_DIR="$ROOT_DIR/apps/desktop"
 RESOURCES_DIR="$ELECTRON_DIR/resources"
 SERVER_SRC="$ROOT_DIR/apps/server/src/index.ts"
 
-# Output to resources/dist/ so that path.join(__dirname, "../migrations")
+# Output to resources/dist/ so that db/migrations-dir.ts finds "../migrations"
 # resolves to resources/migrations/ (matching the pre-bundle layout).
 mkdir -p "$RESOURCES_DIR/dist"
 

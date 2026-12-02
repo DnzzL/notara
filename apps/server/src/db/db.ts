@@ -6,6 +6,7 @@ import { SqliteClient } from "@effect/sql-sqlite-bun";
 import { type Config, Context, Effect, Layer } from "effect";
 import type { SqlClient as SqlClientType } from "effect/sql";
 import { SqlClient } from "effect/sql";
+import { migrationsDir } from "./migrations-dir.js";
 import { applyMigrations } from "./platform-db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -72,7 +73,6 @@ export const WorkspaceDbLive = Layer.succeed(WorkspaceDb, {
 		const filename = workspaceDbFile(workspaceId);
 
 		// Run migrations on first open
-		const migrationsDir = path.join(__dirname, "../../migrations");
 		const db = new Database(filename);
 		applyMigrations(db, migrationsDir);
 		db.close();
@@ -86,7 +86,6 @@ export const WorkspaceDbLive = Layer.succeed(WorkspaceDb, {
 // Run migrations using a fresh Database connection with exec()
 // exec() handles multi-statement SQL including triggers with BEGIN...END
 export const runMigrations = Effect.gen(function* () {
-	const migrationsDir = path.join(__dirname, "../../migrations");
 	const files = fs
 		.readdirSync(migrationsDir)
 		.filter((f) => f.endsWith(".sql"))

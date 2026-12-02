@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Context, Layer } from "effect";
+import { migrationsDir } from "./migrations-dir.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -10,7 +11,7 @@ export const platformDbPath = process.env.DATA_DIR
 	? path.join(process.env.DATA_DIR, "platform.db")
 	: path.join(__dirname, "../../../../.data", "platform.db");
 
-const platformMigrationsDir = path.join(__dirname, "../../migrations/platform");
+const platformMigrationsDir = path.join(migrationsDir, "platform");
 
 // Ensure data directory exists before opening
 const dataDir = path.dirname(platformDbPath);
