@@ -2,6 +2,9 @@
 @import "./base.css";
 @import "./public.css";
 
+/* Tests quote class-like words ("block-1"): they are not markup, Tailwind must not read them. */
+@source not "./**/*.test.ts";
+
 /* Effect UI renders navigation as links where the shipping app uses buttons. */
 a.workspace-card {
   color: inherit;

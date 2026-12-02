@@ -321,7 +321,7 @@ function caretX(editor: Editor, pos: number): number | undefined {
 	}
 }
 
-/** The list-item node name for the block's list type, or null if it isn't a list. */
+/** The list item node name for the block's list type, or null if it isn't a list. */
 function itemNameForList(editor: Editor): "listItem" | "taskItem" | null {
 	const type = detectBlockTypeFromEditor(editor);
 	if (type === "todo") return "taskItem";
