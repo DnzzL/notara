@@ -1,4 +1,3 @@
-import { Query } from "effect/ui";
 import {
 	Database,
 	DatabaseField,
@@ -6,6 +5,7 @@ import {
 	fieldTypeSpec,
 } from "@notara/shared";
 import { Schema, Struct } from "effect";
+import { Query } from "effect/ui";
 import { applyFiltersAndSorts, type Filter, type Sort } from "#filter-engine";
 
 // The database views' models, derived from @notara/shared (see domain.ts).

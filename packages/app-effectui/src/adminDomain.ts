@@ -1,4 +1,3 @@
-import { Query } from "effect/ui";
 import {
 	ApiKeyCreated as ApiKeyCreatedRpc,
 	ApiKey as ApiKeyRpc,
@@ -8,6 +7,7 @@ import {
 	Workspace as WorkspaceRpc,
 } from "@notara/shared";
 import { Schema, Struct } from "effect";
+import { Query } from "effect/ui";
 
 // Cache tags: a write that changes a list invalidates the queries tagged with it.
 export const WorkspacesTag = Query.Tag("notara/workspaces");
