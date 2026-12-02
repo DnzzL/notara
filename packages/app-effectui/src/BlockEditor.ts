@@ -1344,7 +1344,7 @@ const SlashMenu = (
 		.attr("data-slash-menu", "")
 		.attr("role", "listbox")
 		.attr("aria-label", "Blocks")
-		.onMount(kit.FitInViewport())
+		.attr("data-fit", "")
 		.style({
 			position: "fixed",
 			top: `${slash.top}px`,

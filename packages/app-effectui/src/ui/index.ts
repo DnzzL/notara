@@ -5,9 +5,9 @@ export { MENU_KEYS, menu, menuItem, menuLink, stepMenu } from "./menu.ts";
 export { modal, quietModal, sheet } from "./modal.ts";
 export {
 	EDGE,
-	FitInViewport,
 	fitInViewport,
 	fitShift,
+	trackFloating,
 	watchFit,
 } from "./place.ts";
 export { tab } from "./tab.ts";

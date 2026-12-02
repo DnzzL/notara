@@ -769,7 +769,7 @@ describe("BlockEditor: right-click", () => {
 	};
 
 	it.effect(
-		"opens the block menu at the pointer, clamped to the viewport",
+		"opens the block menu at the pointer, a floating panel kept in the viewport",
 		() =>
 			Effect.gen(function* () {
 				(yield* HtmlScene.make(
@@ -778,10 +778,9 @@ describe("BlockEditor: right-click", () => {
 				))
 					.fire(Locator.attr("data-block-id", "b1"), "contextmenu", pointer)
 					.expect(HtmlLocator.role("menu"))
-					.toHaveStyle({
-						position: "fixed",
-						left: "min(300px, calc(100vw - 220px))",
-					})
+					.toHaveStyle({ position: "fixed", left: "300px", top: "200px" })
+					.expect(HtmlLocator.role("menu"))
+					.toHaveAttribute("data-fit", "")
 					.expect(HtmlLocator.role("menuitem"))
 					.toHaveCount(4);
 			}),

@@ -9,6 +9,9 @@ import { NotaraApi } from "./NotaraApi.ts";
 import { AppRoute } from "./routes.ts";
 import { ShareApi } from "./ShareApi.ts";
 import { ShellApi } from "./ShellApi.ts";
+import { trackFloating } from "./ui/place.ts";
+
+trackFloating();
 
 const Main = BrowserHost.mount(
 	App,

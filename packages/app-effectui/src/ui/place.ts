@@ -1,5 +1,4 @@
-import { Mount } from "@effect/ui";
-import { Effect, Stream } from "effect";
+import { stepMenu } from "./menu.ts";
 
 /** Gap kept between a floating panel and the viewport edge. */
 export const EDGE = 8;
@@ -50,19 +49,71 @@ export const watchFit = (node: HTMLElement) => {
 	};
 };
 
+/** A floating panel opts in with `data-fit`; `data-roving` adds arrow-key focus. */
+const PANEL = "[data-fit]";
+
 /**
- * The one placement rule of every floating panel: after it mounts, and when it
- * or the window resizes, shift it (and cap its height) so the whole panel stays
- * inside the viewport. `translate` leaves the panel's own `transform` alone.
+ * The one placement rule of every floating panel, installed once at boot (a
+ * Mount per panel would be one more thing each scene must acknowledge): a panel
+ * marked `data-fit` is kept inside the viewport from the moment it appears.
+ * With `data-roving` (a menu with no cursor in its model) arrows, Home and End
+ * move focus between its `menuitem` rows, and focus goes back to the opener
+ * when it closes.
  */
-export const FitInViewport = Mount.makeStream(
-	"FitInViewport",
-	{ args: {} },
-	(node: HTMLElement) =>
-		Stream.callback<never>(() =>
-			Effect.acquireRelease(
-				Effect.sync(() => watchFit(node)),
-				(stop) => Effect.sync(stop),
-			),
-		),
-);
+export const trackFloating = () => {
+	const live = new Map<
+		HTMLElement,
+		{ stop: () => void; opener: Element | null }
+	>();
+	const panelsIn = (n: Node) =>
+		n instanceof HTMLElement
+			? [n, ...n.querySelectorAll<HTMLElement>(PANEL)].filter((e) =>
+					e.matches(PANEL),
+				)
+			: [];
+	new MutationObserver((records) => {
+		for (const r of records) {
+			for (const n of r.removedNodes)
+				for (const [el, p] of live)
+					if (n === el || n.contains(el)) {
+						p.stop();
+						live.delete(el);
+						// Closed with focus on a row (now gone): back to the opener.
+						if (
+							document.activeElement === document.body &&
+							p.opener instanceof HTMLElement &&
+							p.opener.isConnected
+						)
+							p.opener.focus();
+					}
+			for (const n of r.addedNodes)
+				for (const el of panelsIn(n))
+					if (!live.has(el))
+						live.set(el, {
+							stop: watchFit(el),
+							opener: document.activeElement,
+						});
+		}
+	}).observe(document.body, { childList: true, subtree: true });
+	document.addEventListener("keydown", (e) => {
+		if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+		// A rename box inside the menu keeps its own arrows.
+		if (e.target instanceof HTMLInputElement) return;
+		const menu = [...live.keys()]
+			.filter((el) => el.matches("[data-roving]"))
+			.at(-1);
+		if (menu === undefined) return;
+		const rows = [
+			...menu.querySelectorAll<HTMLElement>("[role=menuitem]:not([disabled])"),
+		];
+		const at = rows.indexOf(document.activeElement as HTMLElement);
+		const next =
+			at < 0
+				? e.key === "ArrowUp" || e.key === "End"
+					? rows.length - 1
+					: 0
+				: stepMenu(e.key, at, rows.length);
+		e.preventDefault();
+		rows[next]?.focus();
+	});
+};
