@@ -18,10 +18,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
 
       # --ignore-scripts is belt and braces: the repo has no postinstall and no
-      # trustedDependencies, so no dependency runs code at install time. The
-      # msgpackr patch is applied explicitly — see CONTRIBUTING.md.
+      # trustedDependencies, so no dependency runs code at install time.
       - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run apply-patches
 
       # @notara/shared is consumed as built output by app-effectui and server.
       - run: bun run --filter @notara/shared build
@@ -65,7 +63,6 @@ jobs:
       - run: npm install -g bun
 
       - run: bun install --frozen-lockfile --ignore-scripts
-      - run: bun run apply-patches
       - run: bun run --filter @notara/shared build
 
       - name: image tag matches @playwright/test

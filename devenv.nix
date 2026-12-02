@@ -70,7 +70,6 @@ in
     # after a fresh clone (CONTRIBUTING.md) or after a dependency bump.
     bootstrap.exec = ''
       bun install --ignore-scripts
-      bun run apply-patches
       bunx simple-git-hooks
     '';
 

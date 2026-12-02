@@ -2,14 +2,14 @@
 // Run (repo root, 3 terminals, then the loop):
 //   1. server:      PORT=3100 DATA_DIR=/tmp/vd BETTER_AUTH_SECRET=<any 32+ chars> bun run --cwd packages/server dev
 //                   (build shared first; TRUSTED_ORIGINS must include http://localhost:5173, the seed's origin)
-//   2. old app:     NOTARA_SERVER=http://127.0.0.1:3100 ./node_modules/.bin/vite --config vite.vd.config.ts --port 5173 (cwd the old front)
-//   3. effect app:  bunx vite --config vite.dev.config.ts --port 5190 (cwd packages/app-effectui)
+//   2. baseline:    bunx vite --config vite.dev.config.ts --port 5173 (cwd packages/app-effectui of a checkout of the baseline, e.g. a worktree at main)
+//   3. candidate:   bunx vite --config vite.dev.config.ts --port 5190 (cwd packages/app-effectui of the change)
 //   4. node tools/visual-diff/seed.mjs http://127.0.0.1:3100 && node tools/visual-diff/shoot.mjs
 // Hover rows need a hover-capable pointer, which headless Chrome lacks (Tailwind wraps hover: in @media (hover: hover)):
 //   AGENT_BROWSER_ARGS=--blink-settings=primaryHoverType=2 (set it before the session starts).
-// VD_OLD_EFFECT=1: VD_OLD is another build of app-effectui (before/after of a change), so it takes the `newPath` routes.
-// Ports override: VD_OLD, VD_NEW (default http://localhost:5173 / :5190); VD_SESSION names the browser.
-// Shoots every route in both apps at desktop+mobile, diffs with pixelmatch,
+// Both sides are builds of app-effectui, so both take the `newPath` routes (the baseline is called "old" in file names, the candidate "new").
+// Ports override: VD_OLD (baseline), VD_NEW (candidate) (default http://localhost:5173 / :5190); VD_SESSION names the browser.
+// Shoots every route in both builds at desktop+mobile, diffs with pixelmatch,
 // writes out/<route>.<vp>.{old,new,diff}.png and out/report.md.
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -288,7 +288,7 @@ for (const auth of [false, true, "member"]) {
 	for (const route of ROUTES.filter((r) => r.auth === auth && (!only || r.name === only))) {
 		for (const vp of route.vps ?? Object.keys(VIEWPORTS)) {
 			const base = `${out}${route.name}.${vp}`;
-			const popOld = await shoot(OLD, route, vp, `${base}.old.png`, process.env.VD_OLD_EFFECT ? (route.newPath ?? route.path) : route.path);
+			const popOld = await shoot(OLD, route, vp, `${base}.old.png`, route.newPath ?? route.path);
 			const popNew = await shoot(NEW, route, vp, `${base}.new.png`, route.newPath ?? route.path);
 			const pop = popOld || popNew ? `${popOld} / ${popNew}` : "";
 			const a = PNG.sync.read(readFileSync(`${base}.old.png`));

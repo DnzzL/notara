@@ -10,10 +10,6 @@ FROM oven/bun:1-alpine AS builder
 
 WORKDIR /app
 
-# scripts/patch-msgpackr.sh has a `#!/usr/bin/env bash` shebang and alpine ships
-# only ash, so `bun run apply-patches` exits 127 without this.
-RUN apk add --no-cache bash
-
 # Copy dependency manifests first (Docker layer cache)
 COPY package.json bun.lock bunfig.toml ./
 COPY packages/shared/package.json ./packages/shared/
@@ -24,13 +20,9 @@ COPY packages/app-effectui/package.json ./packages/app-effectui/
 COPY packages/cli/package.json ./packages/cli/
 COPY packages/electron/package.json ./packages/electron/
 
-COPY scripts/ ./scripts/
-
 # --ignore-scripts is belt and braces: this repo has no postinstall and no
-# trustedDependencies, so nothing should run anyway. The msgpackr patch is
-# applied explicitly rather than by a lifecycle hook — see CONTRIBUTING.md.
+# trustedDependencies, so nothing should run anyway.
 RUN bun install --frozen-lockfile --no-cache --ignore-scripts
-RUN bun run apply-patches
 
 # Copy source
 # Every package tsconfig does `"extends": "../../tsconfig.base.json"`.

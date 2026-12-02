@@ -10,7 +10,7 @@ Back to the [README](../README.md).
 git clone https://github.com/dnzzl/notara
 cd notara
 bun install
-bun run setup   # patches a dependency, registers git hooks — see CONTRIBUTING.md
+bun run setup   # registers git hooks — see CONTRIBUTING.md
 
 # Terminal 1 — backend
 bun run dev:server
@@ -27,5 +27,5 @@ bun test                   # unit tests
 bunx playwright test       # E2E (requires built app)
 # Visual baselines come from CI's container, never a dev machine: regenerate with
 # docker run --rm -v "$PWD":/w -v /w/node_modules -w /w mcr.microsoft.com/playwright:v<@playwright/test version>-noble \
-#   sh -c "npm i -g bun && bun install --frozen-lockfile --ignore-scripts && bun run apply-patches && bun run --filter @notara/shared build && bunx playwright test --update-snapshots"
+#   sh -c "npm i -g bun && bun install --frozen-lockfile --ignore-scripts && bun run --filter @notara/shared build && bunx playwright test --update-snapshots"
 ```

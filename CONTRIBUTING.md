@@ -64,16 +64,13 @@ That is deliberate. A postinstall script is arbitrary code running with your cre
 and your network, triggered by a transitive version bump nobody read — the shape most
 recent npm supply-chain compromises have taken.
 
-The two things installing used to do are now one deliberate command:
+Registering the git hooks, which installing used to do, is now one deliberate command:
 
 ```bash
 bun run setup
 ```
 
-It runs `scripts/patch-msgpackr.sh` and registers the git hooks. The patch used to
-fix `@effect/platform`'s MsgPack export (an upstream bug that broke `@effect/rpc`);
-since Effect 4 folded that package into `effect` (ADR-011), there is nothing left to
-patch on a fresh install and the script is a no-op. Run `setup` once after cloning.
+Run `setup` once after cloning.
 
 **Do not add an entry to `trustedDependencies` without writing down why beside it**, and
 do not reintroduce a root `postinstall` — the convenience is not worth the surface.
