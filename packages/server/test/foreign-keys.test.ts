@@ -199,7 +199,7 @@ describe("checkForeignKeys", () => {
 });
 
 describe("checkForeignKeys repairs (ADR-013 amendment)", () => {
-	const lines = (spy: ReturnType<typeof spyOn>) =>
+	const lines = (spy: ReturnType<typeof spyOn>): string[] =>
 		spy.mock.calls.map((c: any[]) => String(c[0]));
 	const prodLike = () => {
 		const db = legacyDb();
